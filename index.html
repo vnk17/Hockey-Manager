@@ -9,7 +9,10 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
 .hd{flex:1;min-width:0;display:flex;flex-direction:column}.hd b{font-size:16px}.hd span{font-size:11.5px;color:var(--mut)}.bud{font-weight:700;color:var(--neon);text-align:right}.bud small{display:block;font-size:10px;color:var(--mut);font-weight:400}
 main{padding:10px 12px}.lg{object-fit:contain;flex:none;background:#f4f7f9;border-radius:50%;padding:2px}.lk{cursor:pointer}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:4px 0 10px;padding-bottom:2px}.chips.wrap{flex-wrap:wrap}.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;font-size:14px}.chip.on{background:var(--neon);color:#000;border-color:var(--neon);font-weight:700}
-.sortl{font-size:11px;color:var(--mut);margin:6px 2px -2px;text-transform:uppercase;letter-spacing:.4px}
+.sn{margin:2px 0 10px}.snb{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:#1b2530;color:var(--tx);border-radius:14px;padding:11px 14px;font-size:16px;text-align:left}.snb.on{border-color:var(--neon)}.snb .sni{font-size:20px}.snb b{font-weight:700;flex:1}.snb small{color:var(--mut);font-size:11px}.snb i{font-style:normal;color:var(--neon)}
+.sng{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;background:#141b22;border:1px solid var(--line);border-radius:16px;padding:10px;animation:mnup .14s ease-out}
+.snt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;font-size:13px;font-weight:600;padding:8px 4px}.snt span{font-size:24px}.snt.on{background:var(--neon);color:#000;border-color:var(--neon)}
+.frow{display:flex;gap:8px;margin:4px 0 10px;align-items:center}.frow select{margin:0;flex:1;min-width:0;padding:10px 8px;font-size:14px}.dirb{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--neon);border-radius:12px;font-size:20px;font-weight:700}
 .hint{margin:8px 0}.hint summary,details.sec summary{cursor:pointer;list-style:none;color:var(--mut);font-size:12.5px;padding:6px 2px}.hint summary::-webkit-details-marker,details.sec summary::-webkit-details-marker{display:none}.hint>div{background:#141b22;border-radius:10px;padding:8px 12px;font-size:12px;color:#aab8c3;line-height:1.5;text-align:left}.hint>div p{margin:0 0 6px}
 details.sec{margin:12px 0 8px}details.sec>summary{color:var(--neon);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:8px 2px;border-bottom:1px solid var(--line);margin-bottom:8px}details.sec>summary::after{content:" ▾";color:var(--mut)}details.sec[open]>summary::after{content:" ▴"}
 .nx{display:flex;align-items:center;gap:12px;background:linear-gradient(#1d2832,#141b22);border:1px solid #2a343e;border-left:4px solid var(--neon);border-radius:14px;padding:12px;margin-bottom:10px}.nx small{display:block;color:var(--mut);font-size:11px}.nx b{display:block;font-size:16px}.fd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:3px;background:#3a1c20}.fd.w{background:#5fe08a}.fd.l{background:#ff6b6b}
@@ -19,7 +22,7 @@ details.sec{margin:12px 0 8px}details.sec>summary{color:var(--neon);font-size:14
 .sep{height:8px}.muted{color:var(--mut)}.sm{font-size:12px}h4{margin:16px 2px 8px;color:var(--neon);font-size:14px;text-transform:uppercase;letter-spacing:.5px}h3{margin:16px 2px 8px}
 .mini,.pr,.fr{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:6px}.mini.mineRow{outline:1px solid #5fe08a}.grow{flex:1;min-width:0}.grow small,.pr small{display:block;color:var(--mut);font-size:11px}.w28{width:28px;text-align:center;color:var(--mut)}.sc{color:var(--neon);font-size:16px;min-width:34px;text-align:right}
 .pr.sel{outline:2px solid var(--neon);background:#23310f}.num{width:28px;text-align:center;color:var(--mut);font-weight:700}.ovr{min-width:36px;text-align:center;border-radius:8px;padding:3px 0;background:#223;color:#fff}
-.pr .pb{width:26px;flex:none;text-align:center}.pr em.up{font-style:normal;color:#5fe08a;font-size:10.5px;margin-left:4px}.mb.dis{background:#2b3742;color:#7d8a95}
+.pr .pb{width:26px;flex:none;text-align:center}.mb.dis{background:#2b3742;color:#7d8a95}
 .card.mkt{padding:10px 12px}.mrow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;text-align:center}.mrow small{display:block;color:var(--mut);font-size:10.5px}.mrow b{font-size:17px;color:var(--neon)}
 .tprev{background:#141b22;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.tprev small{display:block;margin-top:2px}
 .st{display:grid;grid-template-columns:22px 24px 1fr repeat(3,26px) 34px 28px;align-items:center;gap:3px;background:var(--card);border-radius:10px;padding:7px 8px;margin-bottom:5px;font-size:13px;text-align:center}.st .grow{text-align:left}.st b{color:var(--neon)}.sth{background:none;color:var(--mut);font-size:11px;padding:2px 8px}.pos{color:#5fe08a}.neg{color:#ff6b6b}
@@ -343,14 +346,17 @@ function nextPair(s){const pat=s.need===4?[0,0,1,1,0,1,0]:[0,1,0];return pat[s.g
 function serRecord(s,home,ga,gb,ot){const win=ga>gb?home:(home===s.a?s.b:s.a);s.wins[win===s.a?0:1]++;s.games.push([home,ga,gb,ot]);
  if(Math.max(...s.wins)===s.need){s.winner=win;s.loser=win===s.a?s.b:s.a}}
 function mkPost(seeds){const po={seeds,stages:[],champion:null,finalist:null,results:{},seed:{}};seeds.forEach((n,i)=>po.seed[n]=i+1);seeds.slice(10).forEach(n=>po.results[n]="Не попал в плей-офф");
- po.stages.push({name:"Плей-ин",series:[mkSeries(seeds[6],seeds[7],2,"Плей-ин 7–8"),mkSeries(seeds[8],seeds[9],2,"Плей-ин 9–10")]});return po}
+ // плей-ин: 7-е место против 10-го и 8-е против 9-го (серии до двух побед)
+ po.stages.push({name:"Плей-ин",series:[mkSeries(seeds[6],seeds[9],2,"Плей-ин 7–10"),mkSeries(seeds[7],seeds[8],2,"Плей-ин 8–9")]});return po}
 const poCur=po=>po.stages[po.stages.length-1], poToday=po=>poCur(po).series.filter(s=>!s.winner);
 const poUser=(po,u)=>poToday(po).find(s=>nextPair(s).includes(u))||null;
 function poAdvance(po){const out=[],st=poCur(po),S=st.series,ord=(a,b)=>po.seed[a]<po.seed[b]?[a,b]:[b,a];
- if(st.name==="Плей-ин"){po.results[S[1].loser]="Плей-ин";po.seven=S[0].winner;po.stages.push({name:"Плей-ин (финал)",series:[mkSeries(S[0].loser,S[1].winner,2,"Плей-ин за 8-е место")]});
-  out.push(`${S[0].winner} — 7-й посев; ${S[1].loser} выбывает`)}
- else if(st.name==="Плей-ин (финал)"){po.results[S[0].loser]="Плей-ин";const e=S[0].winner,s=po.seeds;
-  po.stages.push({name:"1/4 финала",series:[mkSeries(s[0],e,4,"1/4 финала"),mkSeries(s[1],po.seven,4,"1/4 финала"),mkSeries(s[2],s[5],4,"1/4 финала"),mkSeries(s[3],s[4],4,"1/4 финала")]});out.push("8-й посев: "+e)}
+ const quarters=(seven,eight)=>{const s=po.seeds;return{name:"1/4 финала",series:[mkSeries(s[0],eight,4,"1/4 финала"),mkSeries(s[1],seven,4,"1/4 финала"),mkSeries(s[2],s[5],4,"1/4 финала"),mkSeries(s[3],s[4],4,"1/4 финала")]}};
+ if(st.name==="Плей-ин"){
+  // победители серий 7–10 и 8–9: тот, кто был выше в таблице, получает 7-й посев, другой — 8-й
+  S.forEach(x=>po.results[x.loser]="Плей-ин");const [seven,eight]=ord(S[0].winner,S[1].winner);po.stages.push(quarters(seven,eight));
+  out.push(`${seven} — 7-й посев, ${eight} — 8-й посев; ${S[0].loser} и ${S[1].loser} выбывают`)}
+ else if(st.name==="Плей-ин (финал)"){po.results[S[0].loser]="Плей-ин";po.stages.push(quarters(po.seven,S[0].winner));out.push("8-й посев: "+S[0].winner)}
  else if(st.name==="1/4 финала"){S.forEach(x=>po.results[x.loser]="1/4 финала");const w=S.map(x=>x.winner);
   po.stages.push({name:"1/2 финала",series:[mkSeries(...ord(w[0],w[3]),4,"1/2 финала"),mkSeries(...ord(w[1],w[2]),4,"1/2 финала")]})}
  else if(st.name==="1/2 финала"){S.forEach(x=>po.results[x.loser]="1/2 финала");po.stages.push({name:"Финал",series:[mkSeries(...ord(S[0].winner,S[1].winner),4,"Финал")]})}
@@ -445,7 +451,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="hk_save_v6",OLDKEY="hk_save_v5";
 let G=null,LIVE=null,PD=null;
-const UI={tab:"liga",sub:{liga:"table",team:"roster",more:"stats"},sel:null,mk:"fa",tc:null,want:null,give:null,draft:null,tname:"",msg:"",cash:0,ss:"pts",sp:"all",gs:"sv",as:"avg",ay:"cur",cs:"ct",tn:null,tt:"ov",ext:0,ts:"pts",sd:"2",tour:null,tourTab:"table",mf:"all",ms:"ovr",mr:false};
+const UI={tab:"liga",sub:{liga:"table",team:"roster",more:"stats"},sel:null,mk:"fa",tc:null,want:null,give:null,draft:null,tname:"",msg:"",cash:0,ss:"pts",sp:"all",gs:"sv",as:"avg",ay:"cur",cs:"ct",tn:null,tt:"ov",ext:0,ts:"pts",sd:"2",tour:null,tourTab:"table",mf:"all",ms:"ovr",mr:false,so:null};
 const save=()=>{try{G.nid=NID;localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
 const logoN=(n,s=26)=>`<img class="lg" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
 const logo=(n,s=26)=>`<img class="lg lk" data-t="${esc(n)}" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
@@ -453,7 +459,14 @@ const all=t=>[...t.p.G,...t.p.D,...t.p.F];
 const me=()=>G.teams[G.user];
 const hint=(t,l)=>`<details class="hint"><summary>ℹ️ ${l||"Пояснения"}</summary><div>${t}</div></details>`;
 const chips=(items,cur,fn)=>`<div class="chips">${items.map(([k,l])=>`<button class="chip ${k===cur?"on":""}" onclick="${fn}('${k}')">${l}</button>`).join("")}</div>`;
+const sel=(opts,cur,fn)=>`<select onchange="${fn}(this.value)">${opts.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(cur)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
 const setSub=(t,k)=>{UI.sub[t]=k;UI.msg="";render()};
+const SUBFN={liga:k=>setSub("liga",k),more:k=>setSub("more",k),tour:k=>setTourTab(k),club:k=>setTT(k),
+ team:k=>{UI.sub.team=k;UI.msg="";if(["fa","sell","trade"].includes(k)){UI.mk=k;UI.ms="ovr";UI.mr=false}render()}};
+function subnav(id,items,cur){const open=UI.so===id,c=items.find(x=>x[0]===cur)||items[0];
+ return `<div class="sn"><button class="snb ${open?"on":""}" onclick="toggleSub('${id}')"><span class="sni">${c[2]}</span><b>${c[1]}</b><small>разделы</small><i>${open?"▴":"▾"}</i></button>${open?`<div class="sng">${items.map(([k,l,ic])=>`<button class="snt ${k===cur?"on":""}" onclick="pickSub('${id}','${k}')"><span>${ic}</span>${l}</button>`).join("")}</div>`:""}</div>`}
+function toggleSub(id){UI.so=UI.so===id?null:id;if(id==="club")renderT();else render()}
+function pickSub(id,k){UI.so=null;SUBFN[id](k)}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
 const hasSave=()=>{try{return !!(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY))}catch(e){return false}};
 const DIFFS=[["0","Лёгкая"],["1","Нормальная"],["2","Сложная"]];
@@ -465,11 +478,10 @@ function renderStart(){
  <h3>Новая игра</h3><div class="card" style="text-align:left"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[+UI.sd][1]}</b></div>${chips(DIFFS,UI.sd,"setStartDiff")}<p class="muted sm" style="margin:0">Выбирается один раз при старте и потом не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
  <h3>Выберите клуб</h3><div class="clubs">${Object.entries(DATA.clubs).sort((a,b)=>b[1][0]-a[1][0]).map(([n,[r,c]])=>`<button class="club" onclick="startGame('${n}')">${logoN(n,40)}<span>${n}</span><small>сила ${r} · ${c} мест</small></button>`).join("")}</div></div>`;
  $("nav").innerHTML="";$("fab").innerHTML="";closeMenu()}
-function startGame(n){G=newGame(n,+UI.sd);UI.tab="liga";UI.sub={liga:"table",team:"roster",more:"stats"};UI.tour=null;save();render()}
+function startGame(n){G=newGame(n,+UI.sd);UI.tab="liga";UI.sub={liga:"table",team:"roster",more:"stats"};UI.tour=null;UI.so=null;save();render()}
 function loadGame(){try{G=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(!G||!G.teams)throw 0;migrate(G);save();render()}catch(e){toast("Сохранение повреждено");G=null;render()}}
-// ---------- нижнее меню: одна кнопка, выпадающая панель с плитками
 const TABS=[["liga","🏒","Лига"],["team","👥","Команда"],["fin","💰","Финансы"],["tour","📜","Турниры"],["more","📊","Статистика"],["menu","🚪","Выход"]];
-function goTab(k){UI.tab=k;UI.msg="";if(k==="tour")UI.tour=null;render()}
+function goTab(k){UI.tab=k;UI.msg="";UI.so=null;if(k==="tour")UI.tour=null;render()}
 function closeMenu(){const m=$("mn");m.className="";m.innerHTML=""}
 function openMenu(){const m=$("mn");if(m.className==="on"){closeMenu();return}
  m.innerHTML=`<div class="mnb" onclick="closeMenu()"></div><div class="mnp"><div class="mng">${TABS.map(([k,i,l])=>`<button class="mnt ${UI.tab===k?"on":""}" onclick="goTab('${k}')"><span>${i}</span>${l}</button>`).join("")}</div></div>`;m.className="on"}
@@ -477,6 +489,7 @@ function render(){
  if(!G)return renderStart();
  closeMenu();
  if(UI.tab==="more"&&["awards","menu","hist","tour"].includes(UI.sub.more))UI.sub.more="sum";
+ if(UI.sub.team==="market")UI.sub.team=UI.mk||"fa";
  const st=standings(G),place=st.findIndex(t=>t.name===G.user)+1;
  const head=`<header>${logo(G.user,34)}<div class="hd"><b>${G.user}</b><span>${seasonLabel(G)} · тур ${G.round}/${G.schedule.length} · ${place}-е место</span></div><div class="bud">${Math.round(G.budget)}<small>тыс.$</small></div></header>`;
  const scr={liga:screenLiga,team:screenTeam,fin:screenFin,more:screenMore,tour:screenTour,menu:screenMenu}[UI.tab]();
@@ -507,19 +520,19 @@ function screenLiga(){
  if(s==="table"){const st=standings(G);
   b=nextCard()+`<div class="tbl"><div class="th"><span></span><span></span><span class="nm">Команда</span><span>И</span><span>В</span><span>ВО</span><span>ПО</span><span>П</span><span>О</span></div>`+
   st.map((t,i)=>`${i===6||i===10?'<div class="sep"></div>':""}<div class="tr lk ${t.name===G.user?"me":""}" onclick="openT('${t.name}')"><span class="pl z-${zone(i+1)}">${i+1}</span>${logo(t.name,24)}<span class="nm">${t.name}<small>${t.GF}-${t.GA}</small></span><span>${t.GP}</span><span>${t.W}</span><span>${t.OTW}</span><span>${t.OTL}</span><span>${t.L}</span><b>${t.PTS}</b></div>`).join("")+
-  `</div><p class="muted sm"><span class="z-playoff">■</span> 1–6 — сразу в плей-офф · <span class="z-playin">■</span> 7–10 — плей-ин</p>`+hint("Нажмите на команду в таблице — откроется её страница. Победа — 2 очка (в основное время, ОТ или по буллитам), поражение в ОТ или по буллитам — 1, поражение — 0. И — игры, В — победы, ВО — победы в ОТ/по буллитам, ПО — поражения в ОТ/по буллитам, П — поражения, О — очки.")}
+  `</div><p class="muted sm"><span class="z-playoff">■</span> 1–6 — сразу в плей-офф · <span class="z-playin">■</span> 7–10 — плей-ин: 7-е место играет с 10-м, 8-е с 9-м</p>`+hint("Нажмите на команду в таблице — откроется её страница. Победа — 2 очка (в основное время, ОТ или по буллитам), поражение в ОТ или по буллитам — 1, поражение — 0. И — игры, В — победы, ВО — победы в ОТ/по буллитам, ПО — поражения в ОТ/по буллитам, П — поражения, О — очки.")}
  else if(s==="bracket"){const po=G.post;
-  if(!po){const st=standings(G);b=`<p class="muted">Сетка появится после регулярного чемпионата. Сейчас:</p><h4>Прямой выход в 1/4</h4>`+st.slice(0,6).map((t,i)=>`<div class="mini lk" onclick="openT('${t.name}')">${i+1}. ${logo(t.name,20)} ${t.name}</div>`).join("")+`<h4>Плей-ин</h4>`+st.slice(6,10).map((t,i)=>`<div class="mini lk" onclick="openT('${t.name}')">${i+7}. ${logo(t.name,20)} ${t.name}</div>`).join("")}
+  if(!po){const st=standings(G);b=`<p class="muted">Сетка появится после регулярного чемпионата. Сейчас:</p><h4>Прямой выход в 1/4</h4>`+st.slice(0,6).map((t,i)=>`<div class="mini lk" onclick="openT('${t.name}')">${i+1}. ${logo(t.name,20)} ${t.name}</div>`).join("")+`<h4>Плей-ин (7–10 и 8–9)</h4>`+st.slice(6,10).map((t,i)=>`<div class="mini lk" onclick="openT('${t.name}')">${i+7}. ${logo(t.name,20)} ${t.name}</div>`).join("")}
   else b=po.stages.map(st=>`<h4>${st.name}</h4>`+st.series.map(s=>`<div class="ser ${!s.winner&&poToday(po).includes(s)?"act":""}"><small>${s.label}${s.winner?"":" · игра "+(s.games.length+1)}</small>`+[[s.a,s.wins[0]],[s.b,s.wins[1]]].map(([n,w])=>`<div class="sr lk ${s.winner===n?"win":s.winner?"lose":""} ${n===G.user?"mine":""}" onclick="openT('${n}')">${logo(n,20)}<span>${po.seed[n]} ${n}</span><b>${w}</b></div>`).join("")+`</div>`).join("")).join("")+(po.champion?`<div class="champ">🏆 Чемпион: ${po.champion}</div>`:"")}
  else b=calendar();
- return chips([["table","Таблица"],["bracket","Плей-офф"],["cal","Календарь"]],s,"setSub.bind(null,'liga')")+b}
+ return subnav("liga",[["table","Таблица","📊"],["bracket","Плей-офф","🏆"],["cal","Календарь","📅"]],s)+b}
 const short=n=>{const w=n.split(" ");return w.length>1?w[0][0]+". "+w.slice(1).join(" "):n};
 const condCol=c=>c>=60?"#5fe08a":c>=30?"#f2c94c":"#ff6b6b";
 function pcard(p,pos,i,tag,ro){const s=!ro&&UI.sel&&UI.sel[0]===pos&&UI.sel[1]===i,inj=(p.inj||0)>0,c=cond(p);
  return `<div class="pc c-${pos} ${s?"sel":""} ${inj?"injd":""}" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}"><em>${tag||"&nbsp;"}${inj?` · 🩹${p.inj}`:""}${(p.ct||0)<=1?" · ⏳":""}</em><b>${esc(short(p.n))}</b><span class="po"><u>${p.ovr}</u><small>${ageTxt(p)} л.</small></span><i class="fb"><s style="width:${c}%;background:${condCol(c)}"></s></i></div>`}
 function lineupView(T,ro){const w=lineW(T.tac),F=T.p.F,D=T.p.D,Gk=T.p.G,dw=[45,35,20];
- const sel=!ro&&UI.sel?T.p[UI.sel[0]][UI.sel[1]]:null,hurt=all(T).filter(p=>p.inj>0);
- let h=sel?`<div class="msg">Выбран <b>${esc(sel.n)}</b> — нажмите замену той же позиции (или его самого для отмены).</div>`:"";
+ const sel_=!ro&&UI.sel?T.p[UI.sel[0]][UI.sel[1]]:null,hurt=all(T).filter(p=>p.inj>0);
+ let h=sel_?`<div class="msg">Выбран <b>${esc(sel_.n)}</b> — нажмите замену той же позиции (или его самого для отмены).</div>`:"";
  h+=hint(ro?`Расстановка звеньев клуба «${esc(T.name)}» (тактика: ${esc(T.tacName||"—")}). Нажмите игрока — откроется его карточка.`:"Нажмите на игрока — откроется его карточка. Чтобы поменять игроков местами, нажмите «Заменить в составе» в карточке. Полоска — состояние (зелёная — свеж), 🩹 — травма, ⏳ — контракт истекает в конце сезона, ≈ — возраст приблизительный.","Как читать состав");
  if(hurt.length)h+=`<div class="msg">🩹 Травмированы: ${hurt.map(p=>esc(short(p.n))+" ("+p.inj+")").join(", ")}.${ro?"":" Перед матчем их заменят запасные."}</div>`;
  h+=`<div class="tsec">Нападающие</div><div class="trunk">`;
@@ -539,53 +552,51 @@ function screenContracts(){const T=me(),L=all(T),posO={G:0,D:1,F:2};
  const total=L.reduce((s,p)=>s+annual(p),0),ex=L.filter(p=>p.ct<=1);
  return `<div class="card"><div class="big2">${total} <small>тыс.$ в сезон — фонд зарплат</small></div><p class="muted sm" style="margin:6px 0 0">${L.length} игроков · контракт истекает у <b style="color:${ex.length?"#ff8f8f":"inherit"}">${ex.length}</b></p></div>`+
  hint("Игрок с истекающим контрактом уйдёт в агенты в начале нового сезона, и его могут подписать соперники. Нажмите игрока, чтобы продлить контракт. Зарплата — тыс.$ за сезон.","О контрактах")+
- chips([["ct","По сроку"],["sal","По зарплате"],["pos","По позиции"],["ovr","По OVR"]],UI.cs,"setCS")+
+ `<div class="frow">${sel([["ct","Сначала истекающие"],["sal","По зарплате"],["pos","По позиции"],["ovr","По рейтингу"]],UI.cs,"setCS")}</div>`+
  `<div class="st ctr sth"><span></span><span>Игрок</span><span>OVR</span><span>Зарп.</span><span>До</span></div>`+
  L.map(p=>`<div class="st ctr ${p.ct<=1?"expw":""}" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л.${p.inj>0?" · 🩹 "+p.inj:""}${p.nsal!=null?" · продлён":""}</small></span><b>${p.ovr}</b><span>${annual(p)}</span><span class="${p.ct<=1?"neg":""}">${endYear(G,p)}<small class="inl">${p.ct} ${yrs(p.ct)}</small></span></div>`).join("")}
 const setCS=k=>{UI.cs=k;render()};
 const setMF=k=>{UI.mf=k;render()};
-const posChips=()=>chips([["all","Все"],["G","Вратари"],["D","Защитники"],["F","Нападающие"]],UI.mf,"setMF");
-function refOvr(T,pos){const L=T.p[pos].map(p=>p.ovr).sort((a,b)=>b-a);return L[Math.min(STARTERS[pos],L.length)-1]||0}
-const upgD=(T,p)=>p.ovr-refOvr(T,p.pos);
-const upgTxt=(T,p)=>{const d=upgD(T,p);return d>0?`<em class="up">+${d} к составу</em>`:""};
-const MSORT={ovr:["Рейтинг",true,(a,b)=>b.ovr-a.ovr||value(b)-value(a)],upg:["Усилят состав",true,(a,b,T)=>upgD(T,b)-upgD(T,a)||b.ovr-a.ovr],price:["Цена",false,(a,b)=>value(a)-value(b)||b.ovr-a.ovr],age:["Возраст",false,(a,b)=>a.age-b.age||b.ovr-a.ovr],ct:["Контракт",false,(a,b)=>a.ct-b.ct||a.ovr-b.ovr]};
-const setMS=k=>{if(UI.ms===k)UI.mr=!UI.mr;else{UI.ms=k;UI.mr=false}render()};
-function sortBar(keys){if(!keys.includes(UI.ms)){UI.ms=keys[0];UI.mr=false}
- return `<div class="sortl">Сортировка · нажмите ещё раз, чтобы развернуть</div>`+chips(keys.map(k=>{const [l,nd]=MSORT[k],act=k===UI.ms,down=nd!==UI.mr;return[k,l+(act?(down?" ↓":" ↑"):"")]}),UI.ms,"setMS")}
-const sorter=T=>(a,b)=>MSORT[UI.ms][2](a,b,T)*(UI.mr?-1:1);
+const MSORT={ovr:["Рейтинг",true,(a,b)=>b.ovr-a.ovr||value(b)-value(a)],age:["Возраст",false,(a,b)=>a.age-b.age||b.ovr-a.ovr],ct:["Контракт",false,(a,b)=>a.ct-b.ct||a.ovr-b.ovr]};
+const setMS=k=>{UI.ms=k;UI.mr=false;render()};
+const flipMS=()=>{UI.mr=!UI.mr;render()};
+function mktFilters(keys){if(!keys.includes(UI.ms)){UI.ms=keys[0];UI.mr=false}
+ const down=MSORT[UI.ms][1]!==UI.mr;
+ return `<div class="frow">${sel([["all","Все позиции"],["G","Вратари"],["D","Защитники"],["F","Нападающие"]],UI.mf,"setMF")}${sel(keys.map(k=>[k,"По: "+MSORT[k][0].toLowerCase()]),UI.ms,"setMS")}<button class="dirb" onclick="flipMS()" title="Порядок сортировки">${down?"↓":"↑"}</button></div>`}
+const sorter=()=>(a,b)=>MSORT[UI.ms][2](a,b)*(UI.mr?-1:1);
 function mktSummary(T){const cnt=pos=>T.p[pos].length;
  return `<div class="card mkt"><div class="mrow"><div><small>Касса, тыс.$</small><b>${Math.round(G.budget)}</b></div><div><small>Заявка</small><b>${all(T).length}/${MAXR}</b></div><div><small>Вр / Защ / Нап</small><b>${cnt("G")} / ${cnt("D")} / ${cnt("F")}</b></div></div><p class="muted sm" style="margin:8px 0 0">Минимум в составе: ${NEED.G} вратаря, ${NEED.D} защитников, ${NEED.F} нападающих.</p></div>`}
-function mktFA(T){let L=G.fa.slice();if(UI.mf!=="all")L=L.filter(p=>p.pos===UI.mf);L.sort(sorter(T));
- return sortBar(["ovr","upg","price","age"])+(L.length?L.map(p=>{const pr=value(p),ok=pr<=G.budget&&all(T).length<MAXR;
-  return `<div class="pr lk" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · зарплата ≈${Math.round(salary(p)*26)}/сез ${upgTxt(T,p)}</small></span><b class="ovr">${p.ovr}</b><button class="mb ${ok?"":"dis"}" onclick="event.stopPropagation();buy(${G.fa.indexOf(p)})">${pr}</button></div>`}).join(""):`<p class="muted sm">Нет свободных агентов с такой позицией.</p>`)+
- hint("На кнопке — цена трансфера (тыс.$). «+N к составу» — на сколько игрок сильнее худшего игрока вашей основы на этой позиции. Нажмите на строку, чтобы открыть карточку игрока. Серая кнопка — не хватает денег или заявка полна.")}
-function mktSell(T){let L=all(T);if(UI.mf!=="all")L=L.filter(p=>p.pos===UI.mf);L.sort(sorter(T));
- return sortBar(["ovr","price","age","ct"])+L.map(p=>{const can=canRemove(T,p),pr=Math.floor(value(p)*.7);
+function mktFA(T){let L=G.fa.slice();if(UI.mf!=="all")L=L.filter(p=>p.pos===UI.mf);L.sort(sorter());
+ return mktFilters(["ovr","age"])+(L.length?L.map(p=>{const pr=value(p),ok=pr<=G.budget&&all(T).length<MAXR;
+  return `<div class="pr lk" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · зарплата ≈${Math.round(salary(p)*26)}/сез</small></span><b class="ovr">${p.ovr}</b><button class="mb ${ok?"":"dis"}" onclick="event.stopPropagation();buy(${G.fa.indexOf(p)})">${pr}</button></div>`}).join(""):`<p class="muted sm">Нет свободных агентов с такой позицией.</p>`)+
+ hint("На кнопке — цена трансфера (тыс.$). Нажмите на строку, чтобы открыть карточку игрока. Серая кнопка — не хватает денег или заявка полна.")}
+function mktSell(T){let L=all(T);if(UI.mf!=="all")L=L.filter(p=>p.pos===UI.mf);L.sort(sorter());
+ return mktFilters(["ovr","age","ct"])+L.map(p=>{const can=canRemove(T,p),pr=Math.floor(value(p)*.7);
   return `<div class="pr lk" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · до ${endYear(G,p)}${p.inj>0?" · 🩹":""}${can?"":" · нужен по минимуму"}</small></span><b class="ovr">${p.ovr}</b><button class="mb ${can?"":"dis"}" onclick="event.stopPropagation();sell('${p.pos}',${T.p[p.pos].indexOf(p)})">+${pr}</button></div>`}).join("")+
- hint("На кнопке — сколько денег получите за продажу (70% цены игрока). Проданный игрок уходит в агенты. Нельзя продать, если после этого на позиции станет меньше минимума.")}
+ hint("На кнопке — сколько денег получите за продажу. Проданный игрок уходит в агенты. Нельзя продать, если после этого на позиции станет меньше минимума.")}
 function tradePrev(){const O=G.teams[UI.tc];if(!UI.want)return `<div class="tprev"><small class="muted">Выберите игрока, которого хотите получить.</small></div>`;
  const need=Math.round(value(UI.want)*1.1),offer=(UI.give?value(UI.give):0)+(UI.cash||0),err=checkTrade(G,O,UI.want,UI.give,UI.cash||0),pct=Math.min(100,Math.round(offer/Math.max(1,need)*100));
  return `<div class="tprev"><div class="cbh"><span>Ценность вашего предложения</span><b>${offer} / ${need}</b></div><div class="cbt"><s style="width:${pct}%;${err?"background:linear-gradient(90deg,#a33,#e55)":""}"></s></div><small class="${err?"neg":"pos"}">${err?esc(err):"Клуб согласен — можно предлагать ✓"}</small>${offer<need?`<button class="mb ghost" style="margin-top:6px" onclick="fillCash(${need-offer})">Доплатить ${need-offer} тыс.$</button>`:""}</div>`}
 function updPrev(){const e=$("tprev");if(e)e.innerHTML=tradePrev()}
 function fillCash(n){UI.cash=(UI.cash||0)+n;render()}
+function setTC(v){UI.tc=v;UI.want=UI.give=null;render()}
 function mktTrade(T){const clubs=Object.keys(G.teams).filter(n=>n!==G.user);UI.tc=UI.tc||clubs[0];const O=G.teams[UI.tc];
  let W=all(O),Gv=all(T);if(UI.mf!=="all"){W=W.filter(p=>p.pos===UI.mf);Gv=Gv.filter(p=>p.pos===UI.mf)}
- W.sort(sorter(T));Gv.sort(sorter(T));
- return `<select onchange="UI.tc=this.value;UI.want=UI.give=null;render()">${clubs.map(n=>`<option ${n===UI.tc?"selected":""}>${n}</option>`).join("")}</select>`+
- sortBar(["ovr","price","age","ct"])+
+ W.sort(sorter());Gv.sort(sorter());
+ return `<div class="frow">${sel(clubs.map(n=>[n,n]),UI.tc,"setTC")}</div>`+mktFilters(["ovr","age","ct"])+
  `<div class="tpv" id="tprev">${tradePrev()}</div>`+
- `<h4>Хотим получить ${UI.want?"— "+esc(UI.want.n):""}</h4>`+W.map(p=>`<div class="pr ${UI.want===p?"sel":""}" onclick="UI.want=G.teams['${UI.tc}'].p['${p.pos}'][${O.p[p.pos].indexOf(p)}];render()"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · цена ${value(p)} · до ${endYear(G,p)} ${upgTxt(T,p)}</small></span><button class="mb ghost" onclick="event.stopPropagation();openP(${p.id})">ⓘ</button><b class="ovr">${p.ovr}</b></div>`).join("")+
- `<h4>Отдаём (необязательно) ${UI.give?"— "+esc(UI.give.n):""}</h4>`+Gv.map(p=>`<div class="pr ${UI.give===p?"sel":""}" onclick="UI.give=UI.give===G.teams[G.user].p['${p.pos}'][${T.p[p.pos].indexOf(p)}]?null:G.teams[G.user].p['${p.pos}'][${T.p[p.pos].indexOf(p)}];render()"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>цена ${value(p)} · до ${endYear(G,p)}</small></span><b class="ovr">${p.ovr}</b></div>`).join("")+
+ `<h4>Хотим получить ${UI.want?"— "+esc(UI.want.n):""}</h4>`+W.map(p=>`<div class="pr ${UI.want===p?"sel":""}" onclick="UI.want=G.teams['${UI.tc}'].p['${p.pos}'][${O.p[p.pos].indexOf(p)}];render()"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · до ${endYear(G,p)}</small></span><button class="mb ghost" onclick="event.stopPropagation();openP(${p.id})">ⓘ</button><b class="ovr">${p.ovr}</b></div>`).join("")+
+ `<h4>Отдаём (необязательно) ${UI.give?"— "+esc(UI.give.n):""}</h4>`+Gv.map(p=>`<div class="pr ${UI.give===p?"sel":""}" onclick="UI.give=UI.give===G.teams[G.user].p['${p.pos}'][${T.p[p.pos].indexOf(p)}]?null:G.teams[G.user].p['${p.pos}'][${T.p[p.pos].indexOf(p)}];render()"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · до ${endYear(G,p)}</small></span><b class="ovr">${p.ovr}</b></div>`).join("")+
  `<div class="row"><input id="cash" type="number" inputmode="numeric" placeholder="Доплата, тыс.$" value="${UI.cash||""}" oninput="UI.cash=+this.value||0;updPrev()"><button class="btn" onclick="doTradeUI()">Предложить обмен</button></div>`+
- hint("Клуб соглашается, если ценность вашего предложения (цена отдаваемого игрока плюс доплата) не меньше 110% цены нужного игрока. Шкала сверху показывает это в реальном времени, кнопка «Доплатить» добавит недостающую сумму.")}
-function screenMarket(){const T=me();return mktSummary(T)+chips([["fa","Агенты"],["sell","Продажа"],["trade","Обмен"]],UI.mk,"setMk")+posChips()+(UI.mk==="fa"?mktFA(T):UI.mk==="sell"?mktSell(T):mktTrade(T))}
-function screenTeam(){const s=UI.sub.team;let b="";const ex=expiring(G).length;
+ hint("Клуб соглашается, если ценность вашего предложения (стоимость отдаваемого игрока плюс доплата) не меньше 110% стоимости нужного игрока. Шкала сверху показывает это в реальном времени, кнопка «Доплатить» добавит недостающую сумму.")}
+const TEAM_ITEMS=[["contracts","Игроки","👥"],["roster","Состав","🧩"],["tactic","Тактика","⚙️"],["fa","Агенты","🆓"],["sell","Продажа","💵"],["trade","Обмен","🔁"]];
+function screenTeam(){const s=UI.sub.team;let b="";const T=me(),ex=expiring(G).length;
  if(s==="roster")b=rosterTree();
  else if(s==="contracts")b=screenContracts();
  else if(s==="tactic")b=tacScreen();
- else b=screenMarket();
- return chips([["contracts","Игроки"+(lateSeason()&&ex?` ⏳${ex}`:"")],["roster","Состав"],["tactic","Тактика"],["market","Рынок"]],s,"setSub.bind(null,'team')")+(UI.msg?`<div class="msg">${esc(UI.msg)}</div>`:"")+b}
-const setMk=k=>{UI.mk=k;UI.ms="ovr";UI.mr=false;render()};
+ else{UI.mk=s;b=mktSummary(T)+(s==="fa"?mktFA(T):s==="sell"?mktSell(T):mktTrade(T))}
+ const items=TEAM_ITEMS.map(x=>x[0]==="contracts"&&lateSeason()&&ex?[x[0],"Игроки ⏳"+ex,x[2]]:x);
+ return subnav("team",items,s)+(UI.msg?`<div class="msg">${esc(UI.msg)}</div>`:"")+b}
 function tapPlayer(pos,i){const L=me().p[pos];
  if(!UI.sel){openP(L[i].id);return}
  if(UI.sel[0]===pos&&UI.sel[1]===i)UI.sel=null;
@@ -601,7 +612,7 @@ function doTradeUI(){if(!UI.want)return toast("Выберите игрока, к
 function tacScreen(){
  if(!UI.draft){UI.draft={...G.tactics[G.tactic]};UI.tname=G.tactic}
  const names=Object.keys(G.tactics),custom=n=>!(n in PRESETS);
- return `<div class="chips wrap">${names.map(n=>`<button class="chip ${n===G.tactic?"on":""}" onclick="useTactic(${JSON.stringify(n).replace(/"/g,"&quot;")})">${custom(n)?"★ ":""}${esc(n)}</button>`).join("")}</div>`+
+ return `<div class="frow">${sel(names.map(n=>[n,(custom(n)?"★ ":"")+n]),G.tactic,"useTactic")}</div>`+
  TK.map(([k,l,d])=>`<div class="sl"><div class="slh"><b>${l}</b><span id="v_${k}">${UI.draft[k]}</span></div><input type="range" min="0" max="100" value="${UI.draft[k]}" oninput="UI.draft['${k}']=+this.value;$('v_${k}').textContent=this.value;$('fx').textContent=tacText(UI.draft)"></div>`).join("")+
  `<pre id="fx" class="fx">${tacText(UI.draft)}</pre>`+hint(TK.map(([k,l,d])=>`<p><b>${l}.</b> ${d}</p>`).join("")+`<p>Соперники подстраиваются под вашу тактику (на уровне «Сложная» — и по ходу матча), поэтому не повторяйте одну и ту же. Тактику можно менять во время матча кнопкой «Тактика».</p>`,"Что значат ползунки")+
  `<input id="tn" class="txt" maxlength="28" placeholder="Название своей тактики" value="${esc(UI.tname)}" oninput="UI.tname=this.value">
@@ -690,12 +701,12 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  const sc=$("pd").scrollTop,open=[...($("pd").querySelectorAll?$("pd").querySelectorAll("details.sec[open]"):[])].map(d=>d.firstChild&&d.firstChild.textContent);
  $("pd").innerHTML=h;$("pd").className="on";if(open.length&&$("pd").querySelectorAll)$("pd").querySelectorAll("details.sec").forEach(d=>{if(d.firstChild&&open.includes(d.firstChild.textContent))d.open=true});$("pd").scrollTop=sc}
 function doExtend(id,y){const f=findP(id);if(!f)return;const err=extendContract(G,f.p,y);if(err)return toast(err);UI.ext=0;save();render();renderP();toast(`${f.p.n}: контракт продлён до ${endYear(G,f.p)}`)}
-function startSwap(id){const f=findP(id);if(!f||!f.t)return;UI.sel=[f.pos,f.i];UI.tab="team";UI.sub.team="roster";closeP();closeT();render()}
+function startSwap(id){const f=findP(id);if(!f||!f.t)return;UI.sel=[f.pos,f.i];UI.tab="team";UI.sub.team="roster";UI.so=null;closeP();closeT();render()}
 function sellId(id){const f=findP(id);if(!f||!f.t)return;sell(f.pos,f.i);closeP()}
 function buyId(id){const f=findP(id);if(!f||!f.fa)return;buy(f.i);closeP()}
-function reqTrade(id){const f=findP(id);if(!f||!f.t)return;UI.tc=f.t.name;UI.want=f.p;UI.tab="team";UI.sub.team="market";UI.mk="trade";UI.mf="all";closeP();closeT();render()}
-function openT(n){if(!G||!G.teams[n])return;if(PD!==null)closeP();if(UI.tn!==n)UI.tt="ov";UI.tn=n;renderT()}
-function closeT(){UI.tn=null;$("td").className="";$("td").innerHTML=""}
+function reqTrade(id){const f=findP(id);if(!f||!f.t)return;UI.tc=f.t.name;UI.want=f.p;UI.tab="team";UI.sub.team="trade";UI.mk="trade";UI.mf="all";UI.ms="ovr";UI.mr=false;UI.so=null;closeP();closeT();render()}
+function openT(n){if(!G||!G.teams[n])return;if(PD!==null)closeP();if(UI.tn!==n)UI.tt="ov";UI.tn=n;UI.so=null;renderT()}
+function closeT(){UI.tn=null;if(UI.so==="club")UI.so=null;$("td").className="";$("td").innerHTML=""}
 const setTT=k=>{UI.tt=k;renderT()};
 const setTS=k=>{UI.ts=k;renderT()};
 function clubGames(n){return G.results.filter(r=>r[1]===n||r[2]===n).map(r=>{const home=r[1]===n,gf=home?r[3]:r[4],ga=home?r[4]:r[3];return{home,gf,ga,ot:r[5],opp:home?r[2]:r[1],w:gf>ga}})}
@@ -707,13 +718,13 @@ function clubPlayers(t){
   L.map(p=>`<div class="st ps" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · ${p.gp} игр${G_?"":" · "+p.g+"+"+p.a}${p.inj>0?" · 🩹":""}</small></span><b>${p.ovr}</b><span>${G_?(p.sa?(svp(p)*100).toFixed(1):"—"):pts(p)}</span><span class="${G_?"":(p.pm||0)>=0?"pos":"neg"}">${G_?(p.gp?f2(gaa(p)):"—"):pmTxt(p)}</span><span>${annual(p)}</span><span class="${p.ct<=1?"neg":""}">${endYear(G,p)}</span></div>`).join("")};
  const payroll=pl.reduce((s,p)=>s+annual(p),0),ag=pl.reduce((s,p)=>s+p.age,0)/pl.length,ov=pl.reduce((s,p)=>s+p.ovr,0)/pl.length,ex=pl.filter(p=>p.ct<=1).length;
  return `<div class="sg">${box(payroll,"Фонд зарплат, тыс.$","hl")+box(ag.toFixed(1),"Средний возраст")+box(ov.toFixed(1),"Средний OVR")}</div>
- <div style="height:10px"></div>`+chips([["pts","Результат"],["ovr","OVR"],["sal","Зарплата"],["ct","Срок"]],UI.ts,"setTS")+sec("F","Нападающие")+sec("D","Защитники")+sec("G","Вратари")+hint("О — очки, +/- — полезность, % и КН — у вратарей, Зарп. — тыс.$ за сезон, До — год окончания контракта. Контрактов истекает: "+ex+". Нажмите игрока для карточки.")}
+ <div style="height:10px"></div><div class="frow">${sel([["pts","По результату"],["ovr","По рейтингу"],["sal","По зарплате"],["ct","По сроку контракта"]],UI.ts,"setTS")}</div>`+sec("F","Нападающие")+sec("D","Защитники")+sec("G","Вратари")+hint("О — очки, +/- — полезность, % и КН — у вратарей, Зарп. — тыс.$ за сезон, До — год окончания контракта. Контрактов истекает: "+ex+". Нажмите игрока для карточки.")}
 function renderT(){const n=UI.tn,t=G.teams[n];if(!t){closeT();return}
  const st=standings(G),place=st.findIndex(x=>x.name===n)+1,tr=trophies(G)[n],pl=all(t),isU=n===G.user,games=clubGames(n);
  const sk=pl.filter(p=>p.pos!=="G"&&p.gp>0),gk=t.p.G.filter(p=>p.sa>0);
  let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeT()">← Назад</button><span>Страница клуба</span></div>
  <div class="th2">${logoN(n,72)}<div class="grow"><b class="pdn">${esc(n)}</b><div class="tags"><span class="tg">${place}-е место</span><span class="tg">${t.PTS} очк.</span>${isU?`<span class="tg me">ваш клуб</span>`:""}</div><small>Сила состава ${Math.round(strength(t))} · арена ${DATA.clubs[n][1]} мест</small></div></div>`+
- chips([["ov","Обзор"],["lin","Состав"],["pl","Игроки"],["tr","Трофеи"],["hi","История"]],UI.tt,"setTT");
+ subnav("club",[["ov","Обзор","📋"],["lin","Состав","🧩"],["pl","Игроки","👥"],["tr","Трофеи","🏆"],["hi","История","📜"]],UI.tt);
  if(UI.tt==="ov"){
   const form=games.slice(-5),att=t.attN>0?[t.attS/t.attN,t.fillS/t.attN*100]:null;
   h+=`<div class="sg">${box(t.GP,"Игры")+box(t.W+"–"+t.OTW+"–"+t.OTL+"–"+t.L,"В–ВО–ПО–П")+box(t.PTS,"Очки","hl")+box(t.GF+":"+t.GA,"Шайбы")+box(((t.GF-t.GA)>0?"+":"")+(t.GF-t.GA),"Разница",(t.GF-t.GA)>=0?"pos":"neg")+box(att?Math.round(att[0]):"—","Зрителей в среднем")}</div>
@@ -766,21 +777,21 @@ function statsSkaters(){let sk=[];for(const t of Object.values(G.teams))for(cons
  sk.sort((a,b)=>M.f(b[0])-M.f(a[0])||M.t(b[0])-M.t(a[0]));sk=sk.slice(0,20);const mx=Math.max(1,sk.length?M.f(sk[0][0]):1);
  const items=sk.map(([p,club])=>({id:p.id,club,name:p.n,short:short(p.n),me:club===G.user,sub:`${p.pos==="F"?"Нап":"Защ"} · ${club} · ${p.gp} игр`,val:UI.ss==="pm"?pmTxt(p):M.f(p),lab:M.lab,pct:Math.max(0,M.f(p))/mx*100,
   pills:UI.ss==="ht"?[["СП",p.ht||0],["О",pts(p)]]:[["Г",p.g],["П",p.a],["+/-",pmTxt(p),(p.pm||0)>=0?"pos":"neg"]]}));
- return chips([["pts","Очки"],["g","Голы"],["pm","+/-"],["ht","Силовые"]],UI.ss,"setSS")+chips([["all","Все"],["F","Нападающие"],["D","Защитники"]],UI.sp,"setSP")+board(items)+
+ return `<div class="frow">${sel([["pts","По очкам"],["g","По голам"],["pm","По +/-"],["ht","По силовым"]],UI.ss,"setSS")}${sel([["all","Все игроки"],["F","Нападающие"],["D","Защитники"]],UI.sp,"setSP")}</div>`+board(items)+
  hint("Нажмите игрока — откроется его карточка, эмблему — страница клуба. Г — голы, П — передачи, О — очки, +/- — разница шайб при игроке на льду, СП — силовые приёмы. Показаны 20 лучших.")}
 function statsGoalies(){const gl=[];for(const t of Object.values(G.teams))for(const p of t.p.G)if(p.sa>0)gl.push([p,t.name]);
  const key={sv:x=>svp(x[0]),kn:x=>-gaa(x[0]),gp:x=>x[0].gp,sa:x=>x[0].sa}[UI.gs];gl.sort((a,b)=>key(b)-key(a));
  const maxsv=gl.length?Math.max(...gl.map(x=>svp(x[0]))):.92,minkn=gl.length?Math.min(...gl.map(x=>gaa(x[0]))):2,mxgp=Math.max(1,...gl.map(x=>x[0].gp)),mxsa=Math.max(1,...gl.map(x=>x[0].sa));
  const items=gl.map(([p,club])=>{const v={sv:[(svp(p)*100).toFixed(1)+"%","отражено",Math.max(0,(svp(p)-.85)/Math.max(.001,maxsv-.85))*100],kn:[gaa(p).toFixed(2),"КН",minkn/Math.max(.01,gaa(p))*100],gp:[p.gp,"игр",p.gp/mxgp*100],sa:[p.sa,"бросков",p.sa/mxsa*100]}[UI.gs];
   return{id:p.id,club,name:p.n,short:short(p.n),me:club===G.user,sub:`${club} · ${p.gp} игр`,val:v[0],lab:v[1],pct:v[2],pills:[["Бр",p.sa],["ПШ",p.ga],["КН",gaa(p).toFixed(2)],["СМ",p.so||0]]}});
- return chips([["sv","% отражённых"],["kn","КН"],["gp","Игры"],["sa","Броски"]],UI.gs,"setGS")+board(items)+
+ return `<div class="frow">${sel([["sv","По % отражённых"],["kn","По КН"],["gp","По играм"],["sa","По броскам"]],UI.gs,"setGS")}</div>`+board(items)+
  hint("Бр — броски по воротам, ПШ — пропущено шайб, КН — коэффициент надёжности (пропущенные за игру, чем меньше, тем лучше), СМ — сухие матчи.")}
-function statsAtt(){const yrsL=[["cur","Этот сезон"],...[...G.history].reverse().map(h=>[h.season,h.season])];
+function statsAtt(){const yrsL=[["cur","Этот сезон"],...[...G.history].reverse().map(h=>[h.season,"Сезон "+h.season])];
  const rows=(UI.ay==="cur"?attTable(G):(G.history.find(h=>h.season===UI.ay)||{att:[]}).att).slice();
  const key={avg:r=>r.avg,fill:r=>r.fill,max:r=>r.max,sum:r=>r.sum}[UI.as];rows.sort((a,b)=>key(b)-key(a));const mx=Math.max(1,rows.length?key(rows[0]):1);
  const items=rows.map(r=>({club:r.name,name:r.name,me:r.name===G.user,sub:`${r.n} дом. игр · вместимость ${r.cap}`,val:UI.as==="fill"?Math.round(r.fill)+"%":UI.as==="avg"?Math.round(r.avg):UI.as==="max"?r.max:Math.round(r.sum).toLocaleString("ru"),lab:{avg:"в среднем",fill:"заполнение",max:"максимум",sum:"всего зрителей"}[UI.as],pct:key(r)/mx*100,
   pills:[["Сред.",Math.round(r.avg)],["Заполн.",Math.round(r.fill)+"%"],["Макс.",r.max]]}));
- return (G.history.length?chips(yrsL,UI.ay,"setAY"):"")+chips([["avg","Средняя"],["fill","Заполнение"],["max","Максимум"],["sum","Всего"]],UI.as,"setAS")+board(items)}
+ return `<div class="frow">${G.history.length?sel(yrsL,UI.ay,"setAY"):""}${sel([["avg","Средняя"],["fill","Заполнение"],["max","Максимум"],["sum","Всего"]],UI.as,"setAS")}</div>`+board(items)}
 function screenSum(){const reg=G.awardsReg||regAwards(G),sea=G.awardsSea||seasonAwards(G);
  let b=`<h4>Награды сезона ${seasonLabel(G)}</h4>`+(G.awardsReg?"":`<p class="muted sm">Пока это лидеры на текущий момент.</p>`)+awRows(AW_REG,reg)+awRows(AW_SEA,sea)+
   hint("КН — пропущенные шайбы за игру, чем меньше, тем лучше. Полезность — разница заброшенных и пропущенных шайб, пока игрок на льду. Награды «сезона» считаются с учётом плей-офф. Лучший тренер — клуб, который больше всех превзошёл ожидания по месту в таблице и результату в плей-офф. Итоги прошлых сезонов — в разделе «Турниры».","Как выбираются награды");
@@ -789,7 +800,7 @@ function screenSum(){const reg=G.awardsReg||regAwards(G),sea=G.awardsSea||season
 function tourData(k){
  if(k==="cur"){const st=standings(G),po=G.post;return{season:seasonLabel(G),live:true,table:st.map(t=>[t.name,t.GP,t.W,t.OTW,t.OTL,t.L,t.GF,t.GA,t.PTS]),bracket:po?packBracket(po):null,leaders:seasonLeaders(G),awardsReg:G.awardsReg||regAwards(G),awardsSea:G.awardsSea||seasonAwards(G),champion:G.champion,finalist:po&&po.finalist,userPlace:st.findIndex(t=>t.name===G.user)+1,userResult:po?userResult(G):"регулярный чемпионат",user:G.user}}
  return G.history.find(h=>h.season===k)}
-function openTour(k){UI.tour=k;UI.tourTab="table";UI.tab="tour";render()}
+function openTour(k){UI.tour=k;UI.tourTab="table";UI.tab="tour";UI.so=null;render()}
 const setTourTab=k=>{UI.tourTab=k;render()};
 function tourTable(d){const user=d.user||G.user;
  if(d.table)return `<div class="tbl"><div class="th"><span></span><span></span><span class="nm">Команда</span><span>И</span><span>В</span><span>ВО</span><span>ПО</span><span>П</span><span>О</span></div>`+d.table.map((r,i)=>`${i===6||i===10?'<div class="sep"></div>':""}<div class="tr lk ${r[0]===user?"me":""}" onclick="openT('${r[0]}')"><span class="pl z-${zone(i+1)}">${i+1}</span>${logo(r[0],24)}<span class="nm">${r[0]}<small>${r[6]}-${r[7]}</small></span><span>${r[1]}</span><span>${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span><span>${r[5]}</span><b>${r[8]}</b></div>`).join("")+`</div>`;
@@ -814,17 +825,17 @@ function screenTour(){
  const tab=UI.tourTab;let b="";
  if(tab==="table")b=tourTable(d);else if(tab==="po")b=tourBracket(d);else if(tab==="lead")b=tourLeaders(d);
  else b=`<h4>Регулярный чемпионат</h4>`+awRows(AW_REG,d.awardsReg||{})+`<h4>Итоги сезона</h4>`+awRows(AW_SEA,d.awardsSea||{});
- return `<button class="back" style="margin:2px 0 10px" onclick="UI.tour=null;render()">← Все турниры</button>
+ return `<button class="back" style="margin:2px 0 10px" onclick="UI.tour=null;UI.so=null;render()">← Все турниры</button>
  <div class="tdh"><b>Сезон ${d.season}${d.live?" · идёт":""}</b>${d.champion?`<div class="tdc">${logo(d.champion,34)}<span>🏆 ${d.champion}</span></div><small>Финалист: ${d.finalist||"—"}</small>`:`<small>Чемпион ещё не определён</small>`}<small>${d.user&&d.user!==G.user?esc(d.user)+": ":"Ваш результат: "}${d.userPlace}-е место · ${d.userResult}</small></div>`+
- chips([["table","Таблица"],["po","Плей-офф"],["lead","Лидеры"],["aw","Награды"]],tab,"setTourTab")+b}
+ subnav("tour",[["table","Таблица","📊"],["po","Плей-офф","🏆"],["lead","Лидеры","🥇"],["aw","Награды","🏅"]],tab)+b}
 function screenMore(){const s=UI.sub.more;let b="";
  if(s==="stats")b=statsSkaters();else if(s==="goalies")b=statsGoalies();else if(s==="att")b=statsAtt();else b=screenSum();
- return `<h3 style="margin-top:4px">Статистика</h3>`+chips([["stats","Игроки"],["goalies","Вратари"],["att","Зрители"],["sum","Итоги"]],s,"setSub.bind(null,'more')")+b}
+ return `<h3 style="margin-top:4px">Статистика</h3>`+subnav("more",[["stats","Игроки","🏒"],["goalies","Вратари","🥅"],["att","Зрители","🎟️"],["sum","Итоги","🏅"]],s)+b}
 function screenMenu(){return `<h3 style="margin-top:4px">Выход</h3>
   <div class="card"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[G.diff==null?2:G.diff][1]}</b></div><p class="muted sm" style="margin:6px 0 0">Выбирается при старте новой игры и после этого не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
   <div class="card"><p style="margin-top:0">Игра сохраняется автоматически после каждого матча и действия, так что из игры можно просто выходить.</p><button class="btn" onclick="exportSave()">Экспорт сохранения (файл)</button><label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Импорт сохранения<input type="file" accept=".json" hidden onchange="importSave(this)"></label>
   <button class="btn ghost" style="margin-top:8px" onclick="simSeason()">Досимулировать сезон</button><button class="btn danger" style="margin-top:8px" onclick="if(confirm('Начать новую игру? Текущее сохранение будет удалено.')){localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);G=null;render()}">Новая игра</button></div>
-  <details class="sec"><summary>Как играть</summary><div class="card tips"><p>☰ <b>Меню:</b> нижняя кнопка открывает плитки разделов — Лига, Команда, Финансы, Турниры, Статистика и Выход.</p><p>🏒 <b>Матч:</b> зелёная кнопка внизу играет следующий матч. В матче можно менять тактику, ускорять или пропускать игру. Если в регулярном сезоне ничья после овертайма, играется серия буллитов.</p><p>🛡 <b>Команда:</b> «Игроки» — зарплаты и продление контрактов, «Состав» — звенья, «Тактика» — настройки игры, «Рынок» — агенты, продажа и обмен с сортировкой по рейтингу, цене и возрасту.</p><p>🧠 <b>Соперники умные:</b> они подстраиваются под вашу тактику, поэтому не повторяйте одну и ту же. После матча в результатах видно, как играл соперник.</p><p>👆 <b>Нажмите на эмблему клуба или имя игрока</b> — откроется страница клуба или карточка игрока.</p><p>📜 <b>Турниры:</b> история всех сезонов, таблицы, сетки плей-офф, лидеры и награды.</p><p>💰 <b>Финансы:</b> следите за кассой и ценой билета. Контракты, которые заканчиваются, продлевайте до конца сезона — иначе игрока могут подписать соперники.</p></div></details>
+  <details class="sec"><summary>Как играть</summary><div class="card tips"><p>☰ <b>Меню:</b> нижняя кнопка открывает плитки разделов — Лига, Команда, Финансы, Турниры, Статистика и Выход. Внутри раздела верхняя кнопка с названием тоже открывает плитки его подразделов, а фильтры и сортировка собраны в выпадающие списки.</p><p>🏒 <b>Матч:</b> зелёная кнопка внизу играет следующий матч. В матче можно менять тактику, ускорять или пропускать игру. Если в регулярном сезоне ничья после овертайма, играется серия буллитов.</p><p>🛡 <b>Команда:</b> «Игроки» — зарплаты и продление контрактов, «Состав» — звенья, «Тактика» — настройки игры, «Агенты», «Продажа» и «Обмен» — рынок с сортировкой по рейтингу, возрасту и контракту.</p><p>🏆 <b>Плей-ин:</b> серии до двух побед — 7-е место против 10-го и 8-е против 9-го. Победители выходят в плей-офф (тот, кто выше в таблице, получает 7-й посев, другой — 8-й), проигравшие выбывают.</p><p>🧠 <b>Соперники умные:</b> они подстраиваются под вашу тактику, поэтому не повторяйте одну и ту же. После матча в результатах видно, как играл соперник.</p><p>👆 <b>Нажмите на эмблему клуба или имя игрока</b> — откроется страница клуба или карточка игрока.</p><p>📜 <b>Турниры:</b> история всех сезонов, таблицы, сетки плей-офф, лидеры и награды.</p><p>💰 <b>Финансы:</b> следите за кассой и ценой билета. Контракты, которые заканчиваются, продлевайте до конца сезона — иначе игрока могут подписать соперники.</p></div></details>
   <details class="sec"><summary>О данных</summary><p class="muted sm">Возраст игроков — реальный на декабрь 2026 (r-hockey.ru, sports.ru), знак ≈ — оценка там, где данных нет. Рейтинги игроков, зарплаты и сроки контрактов — игровые, не реальные.</p></details>`}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:"application/json"}));a.download="hockey-manager-save.json";a.click()}
 function importSave(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const g=JSON.parse(r.result);if(!g.teams)throw 0;G=migrate(g);save();render();toast("Сохранение загружено")}catch(e){toast("Не удалось прочитать файл")}};r.readAsText(f)}
@@ -833,7 +844,7 @@ function showInfo(title,text){const ov=$("ov");ov.innerHTML=`<div class="sheet">
 function playNext(){
  closeMenu();
  if(G.phase==="done"){const ex=expiring(G);
-  if(ex.length&&!confirm(`Сезон ${seasonLabel(G)} завершён. Чемпион: ${G.champion}.\n\nКонтракт заканчивается у ${ex.length} игроков вашей команды: ${ex.slice(0,8).map(p=>short(p.n)).join(", ")}${ex.length>8?"…":""}.\n\nОК — начать новый сезон (они уйдут, и их могут подписать соперники), Отмена — перейти к списку игроков и продлить контракты.`)){UI.tab="team";UI.sub.team="contracts";UI.cs="ct";render();return}
+  if(ex.length&&!confirm(`Сезон ${seasonLabel(G)} завершён. Чемпион: ${G.champion}.\n\nКонтракт заканчивается у ${ex.length} игроков вашей команды: ${ex.slice(0,8).map(p=>short(p.n)).join(", ")}${ex.length>8?"…":""}.\n\nОК — начать новый сезон (они уйдут, и их могут подписать соперники), Отмена — перейти к списку игроков и продлить контракты.`)){UI.tab="team";UI.sub.team="contracts";UI.cs="ct";UI.so=null;render();return}
   if(!ex.length&&!confirm(`Сезон ${seasonLabel(G)} завершён. Чемпион: ${G.champion}. Начать новый сезон?`))return;
   newSeason(G);save();render();if(G.note)showInfo("Новый сезон "+seasonLabel(G),G.note);return}
  const info=G.phase==="regular"?stepRound(G):stepPost(G);
@@ -849,13 +860,13 @@ function showSheet(info){const ov=$("ov"),g=info.games||[],mine=g.filter(x=>x.me
  `<button class="btn big" onclick="closeOv()">Продолжить</button></div>`;ov.className="on";ov.scrollTop=0}
 function closeOv(){$("ov").className="";$("ov").innerHTML="";LIVE=null;render()}
 function openTac(){if(!LIVE)return;LIVE.paused=true;const U=me();
- $("tp").innerHTML=`<div class="tpin"><h3>Тактика на матч</h3><div class="chips wrap">${Object.keys(G.tactics).map(n=>`<button class="chip ${n===G.tactic?"on":""}" onclick="liveTac(${JSON.stringify(n).replace(/"/g,"&quot;")})">${n in PRESETS?"":"★ "}${esc(n)}</button>`).join("")}</div>
+ $("tp").innerHTML=`<div class="tpin"><h3>Тактика на матч</h3><div class="frow">${sel(Object.keys(G.tactics).map(n=>[n,(n in PRESETS?"":"★ ")+n]),G.tactic,"liveTac")}</div>
  <div class="row"><button class="btn" onclick="nudge(1)">⚔ Больше атаки</button><button class="btn" onclick="nudge(-1)">🛡 Держать счёт</button></div><pre class="fx" id="tfx">${tacText(U.tac)}</pre><button class="btn big" onclick="closeTac()">Продолжить матч</button></div>`;
  $("tp").className="tp on"}
 function closeTac(){$("tp").className="tp";if(LIVE){LIVE.paused=false;LIVE.resume=true}}
 function liveTac(n){G.tactic=n;applyTactic(G);refreshTac()}
 function nudge(d){const t=me().tac,c=v=>Math.max(0,Math.min(100,v));t.attack=c(t.attack+15*d);t.defence=c(t.defence-15*d);t.risk=c(t.risk+10*d);t.tempo=c(t.tempo+5*d);me().tacName="Живая ("+G.tactic+")";refreshTac()}
-function refreshTac(){if(!$("tfx"))return;$("tfx").textContent=tacText(me().tac);$("tacn").textContent=me().tacName;document.querySelectorAll("#tp .chip").forEach(c=>c.classList.toggle("on",c.textContent.replace("★ ","")===G.tactic))}
+function refreshTac(){if(!$("tfx"))return;$("tfx").textContent=tacText(me().tac);$("tacn").textContent=me().tacName}
 
 function runMatch(info){
  const {a,b,rec,M}=info.mine,T=G.teams,pc=n=>(PAL[n]||["#44505c","#ddd"])[0],ov=$("ov");
