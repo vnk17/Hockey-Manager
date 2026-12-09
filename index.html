@@ -12,7 +12,8 @@ main{padding:10px 12px}.lg{object-fit:contain;flex:none;background:#f4f7f9;borde
 .sn{margin:2px 0 10px}.snb{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:#1b2530;color:var(--tx);border-radius:14px;padding:11px 14px;font-size:16px;text-align:left}.snb.on{border-color:var(--neon)}.snb .sni{font-size:20px;display:flex;align-items:center}.snb b{font-weight:700;flex:1}.snb small{color:var(--mut);font-size:11px}.snb i{font-style:normal;color:var(--neon)}
 .sng{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;background:#141b22;border:1px solid var(--line);border-radius:16px;padding:10px;animation:mnup .14s ease-out}
 .snt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;font-size:13px;font-weight:600;padding:8px 4px}.snt span{font-size:24px;display:flex;align-items:center;justify-content:center;min-height:30px}.snt.on{background:var(--neon);color:#000;border-color:var(--neon)}
-.frow{display:flex;gap:8px;margin:4px 0 10px;align-items:center}.frow select{margin:0;flex:1;min-width:0;padding:10px 8px;font-size:14px}.dirb{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--neon);border-radius:12px;font-size:20px;font-weight:700}
+.frow{display:flex;gap:8px;margin:4px 0 10px;align-items:center}.frow select{margin:0;flex:1;min-width:0;padding:10px 8px;font-size:14px}
+.trg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.trg>div{min-width:0}.trg label{display:block;font-size:11px;color:var(--mut);margin:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trg select{margin:0;padding:10px 6px;font-size:13.5px;width:100%;text-overflow:ellipsis}
 .hint{margin:8px 0}.hint summary,details.sec summary{cursor:pointer;list-style:none;color:var(--mut);font-size:12.5px;padding:6px 2px}.hint summary::-webkit-details-marker,details.sec summary::-webkit-details-marker{display:none}.hint>div{background:#141b22;border-radius:10px;padding:8px 12px;font-size:12px;color:#aab8c3;line-height:1.5;text-align:left}.hint>div p{margin:0 0 6px}
 details.sec{margin:12px 0 8px}details.sec>summary{color:var(--neon);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:8px 2px;border-bottom:1px solid var(--line);margin-bottom:8px}details.sec>summary::after{content:" ▾";color:var(--mut)}details.sec[open]>summary::after{content:" ▴"}
 .nx{display:flex;align-items:center;gap:12px;background:linear-gradient(#1d2832,#141b22);border:1px solid #2a343e;border-left:4px solid var(--neon);border-radius:14px;padding:12px;margin-bottom:10px}.nx small{display:block;color:var(--mut);font-size:11px}.nx b{display:block;font-size:16px}.fd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:3px;background:#3a1c20}.fd.w{background:#5fe08a}.fd.l{background:#ff6b6b}
@@ -22,7 +23,7 @@ details.sec{margin:12px 0 8px}details.sec>summary{color:var(--neon);font-size:14
 .sep{height:8px}.muted{color:var(--mut)}.sm{font-size:12px}h4{margin:16px 2px 8px;color:var(--neon);font-size:14px;text-transform:uppercase;letter-spacing:.5px}h3{margin:16px 2px 8px}
 .mini,.pr,.fr{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:6px}.mini.mineRow{outline:1px solid #5fe08a}.grow{flex:1;min-width:0}.grow small,.pr small{display:block;color:var(--mut);font-size:11px}.w28{width:28px;text-align:center;color:var(--mut)}.sc{color:var(--neon);font-size:16px;min-width:34px;text-align:right}
 .pr.sel{outline:2px solid var(--neon);background:#23310f}.num{width:28px;text-align:center;color:var(--mut);font-weight:700}.ovr{min-width:36px;text-align:center;border-radius:8px;padding:3px 0;background:#223;color:#fff}
-.pr .pb{width:26px;flex:none;text-align:center}.mb.dis{background:#2b3742;color:#7d8a95}
+.pr .pb{width:26px;flex:none;text-align:center}
 .card.mkt{padding:10px 12px}.mrow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;text-align:center}.mrow small{display:block;color:var(--mut);font-size:10.5px}.mrow b{font-size:17px;color:var(--neon)}
 .tprev{background:#141b22;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.tprev small{display:block;margin-top:2px}
 .st{display:grid;grid-template-columns:22px 24px 1fr repeat(3,26px) 34px 28px;align-items:center;gap:3px;background:var(--card);border-radius:10px;padding:7px 8px;margin-bottom:5px;font-size:13px;text-align:center}.st .grow{text-align:left}.st b{color:var(--neon)}.sth{background:none;color:var(--mut);font-size:11px;padding:2px 8px}.pos{color:#5fe08a}.neg{color:#ff6b6b}
@@ -446,7 +447,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="hk_save_v6",OLDKEY="hk_save_v5";
 let G=null,LIVE=null,PD=null;
-const UI={tab:"liga",sub:{liga:"table",team:"roster",more:"stats"},sel:null,tc:null,want:null,give:null,draft:null,tname:"",msg:"",cash:0,ss:"pts",sp:"all",gs:"sv",as:"avg",ay:"cur",cs:"ovr",cd:"desc",tn:null,tt:"ov",ext:0,ts:"pts",sd:"2",tour:null,tourTab:"table",mf:"all",ms:"ovr",mr:false,so:null};
+const UI={tab:"liga",sub:{liga:"table",team:"roster",more:"stats"},sel:null,tc:null,want:null,give:null,draft:null,tname:"",msg:"",cash:0,ss:"pts",sp:"all",gs:"sv",as:"avg",ay:"cur",cs:"ovr",cd:"desc",tn:null,tt:"ov",ext:0,ts:"pts",sd:"2",tour:null,tourTab:"table",so:null};
 const save=()=>{try{G.nid=NID;localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
 const logoN=(n,s=26)=>`<img class="lg" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
 const logo=(n,s=26)=>`<img class="lg lk" data-t="${esc(n)}" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
@@ -457,7 +458,7 @@ const chips=(items,cur,fn)=>`<div class="chips">${items.map(([k,l])=>`<button cl
 const sel=(opts,cur,fn)=>`<select onchange="${fn}(this.value)">${opts.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(cur)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
 const setSub=(t,k)=>{UI.sub[t]=k;UI.msg="";render()};
 const SUBFN={liga:k=>setSub("liga",k),more:k=>setSub("more",k),tour:k=>setTourTab(k),club:k=>setTT(k),
- team:k=>{UI.sub.team=k;UI.msg="";UI.sel=null;if(k==="trade"){UI.ms="ovr";UI.mr=false}render()}};
+ team:k=>{UI.sub.team=k;UI.msg="";UI.sel=null;render()}};
 function subnav(id,items,cur){const open=UI.so===id,c=items.find(x=>x[0]===cur)||items[0];
  return `<div class="sn"><button class="snb ${open?"on":""}" onclick="toggleSub('${id}')"><span class="sni">${c[2]}</span><b>${c[1]}</b><small>разделы</small><i>${open?"▴":"▾"}</i></button>${open?`<div class="sng">${items.map(([k,l,ic])=>`<button class="snt ${k===cur?"on":""}" onclick="pickSub('${id}','${k}')"><span>${ic}</span>${l}</button>`).join("")}</div>`:""}</div>`}
 function toggleSub(id){UI.so=UI.so===id?null:id;if(id==="club")renderT();else render()}
@@ -473,7 +474,7 @@ function renderStart(){
  <h3>Новая игра</h3><div class="card" style="text-align:left"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[+UI.sd][1]}</b></div>${chips(DIFFS,UI.sd,"setStartDiff")}<p class="muted sm" style="margin:0">Выбирается один раз при старте и потом не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
  <h3>Выберите клуб</h3><div class="clubs">${Object.entries(DATA.clubs).sort((a,b)=>b[1][0]-a[1][0]).map(([n,[r,c]])=>`<button class="club" onclick="startGame('${n}')">${logoN(n,40)}<span>${n}</span><small>сила ${r} · ${c} мест</small></button>`).join("")}</div></div>`;
  $("nav").innerHTML="";$("fab").innerHTML="";closeMenu()}
-function startGame(n){G=newGame(n,+UI.sd);UI.tab="liga";UI.sub={liga:"table",team:"roster",more:"stats"};UI.tour=null;UI.so=null;save();render()}
+function startGame(n){G=newGame(n,+UI.sd);UI.tab="liga";UI.sub={liga:"table",team:"roster",more:"stats"};UI.tour=null;UI.so=null;UI.want=UI.give=null;UI.tc=null;save();render()}
 function loadGame(){try{G=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(!G||!G.teams)throw 0;migrate(G);save();render()}catch(e){toast("Сохранение повреждено");G=null;render()}}
 const TABS=[["liga","🏒","Лига"],["team","👥","Команда"],["fin","💰","Финансы"],["tour","📜","Турниры"],["more","📊","Статистика"],["menu","🚪","Выход"]];
 function tabIco(k,i){return k==="liga"?`<span class="ico"><img class="bl" src="${DATA.logos.tournament}" alt=""></span>`:k==="team"?`<span class="ico">${logoN(G.user,36)}</span>`:`<span>${i}</span>`}
@@ -486,6 +487,7 @@ function render(){
  closeMenu();
  if(UI.tab==="more"&&["awards","menu","hist","tour"].includes(UI.sub.more))UI.sub.more="sum";
  if(["market","fa","sell"].includes(UI.sub.team))UI.sub.team="trade";
+ if(UI.cs==="ct"){UI.cs="ovr";UI.cd="desc"}
  const st=standings(G),place=st.findIndex(t=>t.name===G.user)+1;
  const head=`<header>${logo(G.user,34)}<div class="hd"><b>${G.user}</b><span>${seasonLabel(G)} · тур ${G.round}/${G.schedule.length} · ${place}-е место</span></div><div class="bud">${Math.round(G.budget)}<small>тыс.$</small></div></header>`;
  const scr={liga:screenLiga,team:screenTeam,fin:screenFin,more:screenMore,tour:screenTour,menu:screenMenu}[UI.tab]();
@@ -543,31 +545,21 @@ function lineupView(T,ro){const w=lineW(T.tac),F=T.p.F,D=T.p.D,Gk=T.p.G,dw=[45,3
  return h}
 const rosterTree=()=>lineupView(me(),false)+`<button class="btn" style="margin-top:12px" onclick="autoSort()">Авто: самые свежие и сильные</button>`;
 const yrs=y=>y===1?"сезон":"сезона";
-// сортировка списка игроков нажатием на заголовок столбца
-const CS_DEF={name:"asc",pos:"asc",age:"asc",sal:"desc",ovr:"desc",ct:"asc"};
+const CS_DEF={name:"asc",pos:"asc",age:"asc",sal:"desc",ovr:"desc"};
 function setCS(k){if(UI.cs===k)UI.cd=UI.cd==="asc"?"desc":"asc";else{UI.cs=k;UI.cd=CS_DEF[k]||"desc"}render()}
 function screenContracts(){const T=me(),L=all(T),posO={G:0,D:1,F:2};
- const base={name:(a,b)=>a.n.localeCompare(b.n,"ru"),pos:(a,b)=>posO[a.pos]-posO[b.pos]||b.ovr-a.ovr,age:(a,b)=>a.age-b.age,sal:(a,b)=>pay(a)-pay(b),ovr:(a,b)=>a.ovr-b.ovr,ct:(a,b)=>a.ct-b.ct||b.ovr-a.ovr}[UI.cs];
+ const base={name:(a,b)=>a.n.localeCompare(b.n,"ru"),pos:(a,b)=>posO[a.pos]-posO[b.pos]||b.ovr-a.ovr,age:(a,b)=>a.age-b.age,sal:(a,b)=>pay(a)-pay(b),ovr:(a,b)=>a.ovr-b.ovr}[UI.cs];
  const dir=UI.cd==="asc"?1:-1;L.sort((a,b)=>dir*base(a,b)||a.n.localeCompare(b.n,"ru"));
  const total=L.reduce((s,p)=>s+annual(p),0),ex=L.filter(p=>p.ct<=1),old=L.filter(p=>retireChance(p.age+1)>0);
  const th=(k,t)=>`<span class="shd ${UI.cs===k?"on":""}" onclick="setCS('${k}')">${t}${UI.cs===k?`<i>${UI.cd==="asc"?"▲":"▼"}</i>`:""}</span>`;
  return `<div class="card"><div class="big2">${total} <small>тыс.$ в сезон — фонд зарплат</small></div><p class="muted sm" style="margin:6px 0 0">${L.length} игроков · контракт истекает у <b style="color:${ex.length?"#ff8f8f":"inherit"}">${ex.length}</b> · могут завершить карьеру: ${old.length}</p></div>`+
  hint("Нажмите на заголовок столбца, чтобы отсортировать список: «Игрок» — по алфавиту, «Возраст» — по возрасту, «Зарп.» — по зарплате, «Рейтинг» — по рейтингу, «Поз.» — по позиции. Повторное нажатие меняет порядок. Под именем — год окончания контракта (красным, если он истекает в конце сезона). Если контракт заканчивается, игрок остаётся и автоматически продлевается на 1–3 сезона по рыночной зарплате. Чтобы зафиксировать условия заранее, нажмите игрока и продлите контракт. Игроки от 35 лет могут завершить карьеру — тогда они «перерождаются»: остаются в клубе молодыми и слабее. Зарплата — тыс.$ за сезон.","О списке и контрактах")+
- `<div class="chips"><button class="chip ${UI.cs==="ct"?"on":""}" onclick="setCS('ct')">⏳ Сначала истекающие${UI.cs==="ct"?(UI.cd==="asc"?" ▲":" ▼"):""}</button></div>`+
  `<div class="st ctr sth">${th("pos","Поз.")}${th("name","Игрок")}${th("age","Возраст")}${th("sal","Зарп.")}${th("ovr","Рейтинг")}</div>`+
  L.map(p=>`<div class="st ctr" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>до <span class="${p.ct<=1?"neg":""}">${endYear(G,p)}</span>${p.inj>0?" · 🩹 "+p.inj:""}${p.nsal!=null?" · продлён":""}${p.reb?" · 🔄"+(p.reb>1?"×"+p.reb:""):""}</small></span><span>${ageTxt(p)}</span><span>${annual(p)}</span><b>${p.ovr}</b></div>`).join("")}
-const setMF=k=>{UI.mf=k;render()};
-const MSORT={ovr:["Рейтинг",true,(a,b)=>b.ovr-a.ovr||value(b)-value(a)],age:["Возраст",false,(a,b)=>a.age-b.age||b.ovr-a.ovr],ct:["Контракт",false,(a,b)=>a.ct-b.ct||a.ovr-b.ovr]};
-const setMS=k=>{UI.ms=k;UI.mr=false;render()};
-const flipMS=()=>{UI.mr=!UI.mr;render()};
-function mktFilters(keys){if(!keys.includes(UI.ms)){UI.ms=keys[0];UI.mr=false}
- const down=MSORT[UI.ms][1]!==UI.mr;
- return `<div class="frow">${sel([["all","Все позиции"],["G","Вратари"],["D","Защитники"],["F","Нападающие"]],UI.mf,"setMF")}${sel(keys.map(k=>[k,"По: "+MSORT[k][0].toLowerCase()]),UI.ms,"setMS")}<button class="dirb" onclick="flipMS()" title="Порядок сортировки">${down?"↓":"↑"}</button></div>`}
-const sorter=()=>(a,b)=>MSORT[UI.ms][2](a,b)*(UI.mr?-1:1);
 function mktSummary(T){const cnt=pos=>T.p[pos].length;
  return `<div class="card mkt"><div class="mrow"><div><small>Касса, тыс.$</small><b>${Math.round(G.budget)}</b></div><div><small>Заявка</small><b>${all(T).length}/${MAXR}</b></div><div><small>Вр / Защ / Нап</small><b>${cnt("G")} / ${cnt("D")} / ${cnt("F")}</b></div></div><p class="muted sm" style="margin:8px 0 0">Минимум в составе: ${NEED.G} вратаря, ${NEED.D} защитников, ${NEED.F} нападающих.</p></div>`}
 function tradeState(){return UI.want?negState(G,"trade",UI.want):null}
-function tradePrev(){const O=G.teams[UI.tc];if(!UI.want)return `<div class="tprev"><small class="muted">Выберите игрока, которого хотите получить.</small></div>`;
+function tradePrev(){const O=G.teams[UI.tc];if(!UI.want)return "";
  const s=tradeState(),offer=(UI.give?value(UI.give):0)+(UI.cash||0),err=checkTrade(G,O,UI.want,UI.give,UI.cash||0),need=s.last,pct=Math.min(100,Math.round(offer/Math.max(1,need)*100)),pips=[0,1,2].map(i=>`<i class="${i<s.pat?"on":""}"></i>`).join("");
  if(negLocked(G,s))return `<div class="tprev"><small class="neg">${esc(O.name)} не хочет говорить об этом игроке ещё ${s.until-clock(G)} мат.</small></div>`;
  const ok=offer>=need;
@@ -575,15 +567,21 @@ function tradePrev(){const O=G.teams[UI.tc];if(!UI.want)return `<div class="tpre
 function updPrev(){const e=$("tprev");if(e)e.innerHTML=tradePrev()}
 function fillCash(n){UI.cash=(UI.cash||0)+n;render()}
 function setTC(v){UI.tc=v;UI.want=UI.give=null;render()}
-function mktTrade(T){const clubs=Object.keys(G.teams).filter(n=>n!==G.user);UI.tc=UI.tc||clubs[0];const O=G.teams[UI.tc];
- let W=all(O),Gv=all(T);if(UI.mf!=="all"){W=W.filter(p=>p.pos===UI.mf);Gv=Gv.filter(p=>p.pos===UI.mf)}
- W.sort(sorter());Gv.sort(sorter());
- return `<div class="frow">${sel(clubs.map(n=>[n,n]),UI.tc,"setTC")}</div>`+mktFilters(["ovr","age","ct"])+
+function setWant(v){const O=G.teams[UI.tc];UI.want=v?all(O).find(p=>p.id===+v)||null:null;render()}
+function setGive(v){UI.give=v?all(me()).find(p=>p.id===+v)||null:null;render()}
+// выпадающий список игроков команды, сгруппированный по позициям
+function playerSel(T,cur,empty,fn){const names={F:"Нападающие",D:"Защитники",G:"Вратари"};
+ return `<select onchange="${fn}(this.value)"><option value="">${empty}</option>`+["F","D","G"].map(pos=>`<optgroup label="${names[pos]}">`+T.p[pos].slice().sort((a,b)=>b.ovr-a.ovr).map(p=>{const lk=negPeek(G,"trade",p);return `<option value="${p.id}" ${cur&&cur.id===p.id?"selected":""}>${esc(p.n)} · ${p.ovr}${lk?" · ⏳":""}</option>`}).join("")+`</optgroup>`).join("")+`</select>`}
+function mktTrade(T){const clubs=Object.keys(G.teams).filter(n=>n!==G.user);if(!UI.tc||!clubs.includes(UI.tc))UI.tc=clubs[0];const O=G.teams[UI.tc];
+ if(UI.want&&!O.p[UI.want.pos].includes(UI.want))UI.want=null;
+ if(UI.give&&!T.p[UI.give.pos].includes(UI.give))UI.give=null;
+ const row=(p,pre)=>p?`<div class="pr lk" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${pre} · ${ageTxt(p)} л. · до ${endYear(G,p)} · ценность ${value(p)}</small></span><b class="ovr">${p.ovr}</b></div>`:"";
+ return `<div class="frow">${sel(clubs.map(n=>[n,n]),UI.tc,"setTC")}</div>`+
+ `<div class="trg"><div><label>Отдаю · ${esc(G.user)}</label>${playerSel(T,UI.give,"Никого (только доплата)","setGive")}</div><div><label>Получаю · ${esc(UI.tc)}</label>${playerSel(O,UI.want,"Игрок не выбран","setWant")}</div></div>`+
+ row(UI.give,"Отдаём")+row(UI.want,"Получаем")+
  `<div class="tpv" id="tprev">${tradePrev()}</div>`+
- `<h4>Хотим получить ${UI.want?"— "+esc(UI.want.n):""}</h4>`+W.map(p=>{const lk=negPeek(G,"trade",p);return `<div class="pr ${UI.want===p?"sel":""}" onclick="UI.want=G.teams['${UI.tc}'].p['${p.pos}'][${O.p[p.pos].indexOf(p)}];render()"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · до ${endYear(G,p)}${lk?" · не торгуется ещё "+(lk.until-clock(G))+" мат.":""}</small></span><button class="mb ghost" onclick="event.stopPropagation();openP(${p.id})">ⓘ</button><b class="ovr">${p.ovr}</b></div>`}).join("")+
- `<h4>Отдаём (необязательно) ${UI.give?"— "+esc(UI.give.n):""}</h4>`+Gv.map(p=>`<div class="pr ${UI.give===p?"sel":""}" onclick="UI.give=UI.give===G.teams[G.user].p['${p.pos}'][${T.p[p.pos].indexOf(p)}]?null:G.teams[G.user].p['${p.pos}'][${T.p[p.pos].indexOf(p)}];render()"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · до ${endYear(G,p)}</small></span><b class="ovr">${p.ovr}</b></div>`).join("")+
  `<div class="row"><input id="cash" type="number" inputmode="numeric" placeholder="Доплата, тыс.$" value="${UI.cash||""}" oninput="UI.cash=+this.value||0;updPrev()"><button class="btn" onclick="doTradeUI()">Предложить трансфер</button></div>`+
- hint("Клуб оценивает игрока и хочет получить взамен ценность не ниже скрытого порога (обычно 100–120% его стоимости, на сложных уровнях выше). Ценность вашего предложения — стоимость отдаваемого игрока плюс доплата. Если предложение недостаточно, клуб называет, сколько хочет, и теряет терпение: на каждого игрока даётся 3 попытки, а слишком низкое предложение тратит сразу две. После отказа клуб не будет говорить об этом игроке 3 матча. Трансфер — единственный способ получить игрока из другого клуба.","О трансферах")}
+ hint("Выберите клуб, затем в левом списке — игрока своей команды (можно никого), в правом — игрока соперника. Клуб оценивает игрока и хочет получить взамен ценность не ниже скрытого порога (обычно 100–120% его стоимости, на сложных уровнях выше). Ценность вашего предложения — стоимость отдаваемого игрока плюс доплата. Если предложение недостаточно, клуб называет, сколько хочет, и теряет терпение: на каждого игрока даётся 3 попытки, а слишком низкое предложение тратит сразу две. После отказа клуб не будет говорить об этом игроке 3 матча (⏳ в списке). Трансфер — единственный способ получить игрока из другого клуба.","О трансферах")}
 const TEAM_ITEMS=[["contracts","Игроки","👥"],["roster","Состав","🧩"],["tactic","Тактика","⚙️"],["trade","Трансферы","🔁"]];
 function screenTeam(){const s=UI.sub.team;let b="";const T=me(),ex=expiring(G).length;
  if(s==="roster")b=rosterTree();
@@ -691,7 +689,7 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  $("pd").innerHTML=h;$("pd").className="on";if(open.length&&$("pd").querySelectorAll)$("pd").querySelectorAll("details.sec").forEach(d=>{if(d.firstChild&&open.includes(d.firstChild.textContent))d.open=true});$("pd").scrollTop=sc}
 function doExtend(id,y){const f=findP(id);if(!f)return;const err=extendContract(G,f.p,y);if(err)return toast(err);UI.ext=0;save();render();renderP();toast(`${f.p.n}: контракт продлён до ${endYear(G,f.p)}`)}
 function startSwap(id){const f=findP(id);if(!f||f.t.name!==G.user)return;UI.sel=[f.pos,f.i];UI.tab="team";UI.sub.team="roster";UI.so=null;closeP();closeT();render()}
-function reqTrade(id){const f=findP(id);if(!f||f.t.name===G.user)return;UI.tc=f.t.name;UI.want=f.p;UI.tab="team";UI.sub.team="trade";UI.mf="all";UI.ms="ovr";UI.mr=false;UI.so=null;closeP();closeT();render()}
+function reqTrade(id){const f=findP(id);if(!f||f.t.name===G.user)return;UI.tc=f.t.name;UI.want=f.p;UI.give=null;UI.tab="team";UI.sub.team="trade";UI.so=null;closeP();closeT();render()}
 function openT(n){if(!G||!G.teams[n])return;if(PD!==null)closeP();if(UI.tn!==n)UI.tt="ov";UI.tn=n;UI.so=null;renderT()}
 function closeT(){UI.tn=null;if(UI.so==="club")UI.so=null;$("td").className="";$("td").innerHTML=""}
 const setTT=k=>{UI.tt=k;renderT()};
@@ -817,7 +815,7 @@ function screenMenu(){return `<h3 style="margin-top:4px">Выход</h3>
   <div class="card"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[G.diff==null?2:G.diff][1]}</b></div><p class="muted sm" style="margin:6px 0 0">Выбирается при старте новой игры и после этого не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
   <div class="card"><p style="margin-top:0">Игра сохраняется автоматически после каждого матча и действия, так что из игры можно просто выходить.</p><button class="btn" onclick="exportSave()">Экспорт сохранения (файл)</button><label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Импорт сохранения<input type="file" accept=".json" hidden onchange="importSave(this)"></label>
   <button class="btn ghost" style="margin-top:8px" onclick="simSeason()">Досимулировать сезон</button><button class="btn danger" style="margin-top:8px" onclick="if(confirm('Начать новую игру? Текущее сохранение будет удалено.')){localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);G=null;render()}">Новая игра</button></div>
-  <details class="sec"><summary>Как играть</summary><div class="card tips"><p>☰ <b>Меню:</b> нижняя кнопка открывает плитки разделов — Лига, Команда, Финансы, Турниры, Статистика и Выход. Внутри раздела верхняя кнопка с названием тоже открывает плитки его подразделов, а фильтры и сортировка собраны в выпадающие списки.</p><p>🏒 <b>Матч:</b> зелёная кнопка внизу играет следующий матч. В матче можно менять тактику и звенья, ускорять или пропускать игру. Звенья, изменённые в матче, действуют только в нём: после финальной сирены состав возвращается к тому, что стоял в разделе «Состав». Если в регулярном сезоне ничья после овертайма, играется серия буллитов: по 5 бросков у каждой команды, а при равенстве — дополнительные по одному до первого перевеса.</p><p>🛡 <b>Команда:</b> «Игроки» — список с возрастом, зарплатой и рейтингом; нажмите на заголовок столбца, чтобы отсортировать («Игрок» — по алфавиту), а на самого игрока — чтобы открыть карточку и продлить контракт. «Состав» — звенья: нажмите игрока, затем другого той же позиции, и они поменяются местами. «Тактика» — настройки игры, «Трансферы» — обмен игроками с другими клубами. Свободных агентов в лиге нет, продать игрока нельзя: состав меняется только через трансферы.</p><p>🔄 <b>Перерождение:</b> игроки от 35 лет в конце сезона могут завершить карьеру (в 39 — обязательно). Они остаются в том же клубе, но перерождаются: возраст 18–20 лет и рейтинг ниже прежнего. Дальше они растут как молодые. Контракт, который заканчивается, автоматически продлевается на 1–3 сезона по рыночной зарплате.</p><p>🤝 <b>Трансферы:</b> цены не фиксированы. У клуба есть скрытый порог ценности, а у вас — 3 попытки на каждого игрока. Предлагайте ценность ближе к порогу, но не слишком грубую: за неё теряются сразу 2 попытки, а после провала клуб не говорит с вами об этом игроке 3 матча. На высокой сложности торг жёстче.</p><p>🏆 <b>Плей-ин:</b> серии до двух побед — 7-е место против 10-го и 8-е против 9-го. Победители выходят в плей-офф (тот, кто выше в таблице, получает 7-й посев, другой — 8-й), проигравшие выбывают.</p><p>🧠 <b>Соперники умные:</b> они подстраиваются под вашу тактику, поэтому не повторяйте одну и ту же. После матча в итогах видно, как играл соперник.</p><p>👆 <b>Нажмите на эмблему клуба или имя игрока</b> — откроется страница клуба или карточка игрока.</p><p>📜 <b>Турниры:</b> история всех сезонов, таблицы, сетки плей-офф, лидеры и награды.</p><p>💰 <b>Финансы:</b> следите за кассой и ценой билета.</p></div></details>
+  <details class="sec"><summary>Как играть</summary><div class="card tips"><p>☰ <b>Меню:</b> нижняя кнопка открывает плитки разделов — Лига, Команда, Финансы, Турниры, Статистика и Выход. Внутри раздела верхняя кнопка с названием тоже открывает плитки его подразделов.</p><p>🏒 <b>Матч:</b> зелёная кнопка внизу играет следующий матч. В матче можно менять тактику и звенья, ускорять или пропускать игру. Звенья, изменённые в матче, действуют только в нём: после финальной сирены состав возвращается к тому, что стоял в разделе «Состав». Если в регулярном сезоне ничья после овертайма, играется серия буллитов: по 5 бросков у каждой команды, а при равенстве — дополнительные по одному до первого перевеса.</p><p>🛡 <b>Команда:</b> «Игроки» — список с возрастом, зарплатой и рейтингом; нажмите на заголовок столбца, чтобы отсортировать («Игрок» — по алфавиту), а на самого игрока — чтобы открыть карточку и продлить контракт. «Состав» — звенья: нажмите игрока, затем другого той же позиции, и они поменяются местами. «Тактика» — настройки игры. «Трансферы» — обмен игроками с другими клубами: выберите клуб, затем игрока своей команды и игрока соперника в двух выпадающих списках. Свободных агентов в лиге нет, продать игрока нельзя: состав меняется только через трансферы.</p><p>🔄 <b>Перерождение:</b> игроки от 35 лет в конце сезона могут завершить карьеру (в 39 — обязательно). Они остаются в том же клубе, но перерождаются: возраст 18–20 лет и рейтинг ниже прежнего. Дальше они растут как молодые. Контракт, который заканчивается, автоматически продлевается на 1–3 сезона по рыночной зарплате.</p><p>🤝 <b>Торг:</b> у клуба есть скрытый порог ценности, а у вас — 3 попытки на каждого игрока. Предлагайте ценность ближе к порогу, но не слишком грубую: за неё теряются сразу 2 попытки, а после провала клуб не говорит с вами об этом игроке 3 матча. На высокой сложности торг жёстче.</p><p>🏆 <b>Плей-ин:</b> серии до двух побед — 7-е место против 10-го и 8-е против 9-го. Победители выходят в плей-офф (тот, кто выше в таблице, получает 7-й посев, другой — 8-й), проигравшие выбывают.</p><p>🧠 <b>Соперники умные:</b> они подстраиваются под вашу тактику, поэтому не повторяйте одну и ту же. После матча в итогах видно, как играл соперник.</p><p>👆 <b>Нажмите на эмблему клуба или имя игрока</b> — откроется страница клуба или карточка игрока.</p><p>📜 <b>Турниры:</b> история всех сезонов, таблицы, сетки плей-офф, лидеры и награды.</p><p>💰 <b>Финансы:</b> следите за кассой и ценой билета.</p></div></details>
   <details class="sec"><summary>О данных</summary><p class="muted sm">Возраст игроков — реальный на декабрь 2026 (r-hockey.ru, sports.ru), знак ≈ — оценка там, где данных нет. Рейтинги игроков, зарплаты и сроки контрактов — игровые, не реальные.</p></details>`}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:"application/json"}));a.download="hockey-manager-save.json";a.click()}
 function importSave(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const g=JSON.parse(r.result);if(!g.teams)throw 0;G=migrate(g);save();render();toast("Сохранение загружено")}catch(e){toast("Не удалось прочитать файл")}};r.readAsText(f)}
@@ -827,7 +825,7 @@ function playNext(){
  closeMenu();
  if(G.phase==="done"){const old=all(me()).filter(p=>retireChance(p.age+1)>=1);
   if(!confirm(`Сезон ${seasonLabel(G)} завершён. Чемпион: ${G.champion}.\n\nНачать новый сезон? Контракты, которые заканчиваются, продлятся автоматически.${old.length?"\nЗавершат карьеру и переродятся: "+old.map(p=>short(p.n)).join(", ")+".":""}`))return;
-  newSeason(G);save();render();if(G.note)showInfo("Новый сезон "+seasonLabel(G),G.note);return}
+  newSeason(G);UI.want=UI.give=null;save();render();if(G.note)showInfo("Новый сезон "+seasonLabel(G),G.note);return}
  const info=G.phase==="regular"?stepRound(G):stepPost(G);
  if(info.mine)runMatch(info);else{save();showSheet(info)}}
 function gameCard(g){const w0=g.ga>g.gb;
