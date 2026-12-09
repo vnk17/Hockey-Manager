@@ -110,7 +110,7 @@ nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#10161c;bor
 .match{max-width:560px;margin:0 auto;padding:10px 0 30px;position:relative}.sb{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#1d2832,#0b0f13);border-bottom:3px solid var(--neon);padding:10px 8px}.sbt{display:flex;flex-direction:column;align-items:center;gap:4px;width:30%;text-align:center;font-size:12px}.mid{text-align:center}.per{color:#ff8a00;font-weight:700;font-size:12px}.scr{font-size:44px;font-weight:800;color:var(--neon);line-height:1.1}.clk{font:700 16px ui-monospace,Menlo,monospace}
 .sub{font-size:11px;color:var(--mut);text-align:center;padding:6px 8px}#cv{display:block;margin:0 auto;background:#0b1015}.feed{max-height:110px;overflow-y:auto;background:#10161c;margin:8px 10px;border-radius:10px;padding:6px 10px;font-size:13px;min-height:40px}.feed div{display:flex;align-items:center;gap:6px;padding:2px 0}.feed .fm{color:var(--neon);font-weight:700}.feed small{color:var(--mut)}.ctl{display:flex;gap:8px;padding:0 10px 8px}.ctl .btn{padding:12px 8px;font-size:13px}.ctl .btn:disabled{opacity:.4}.tacbtn{background:#2a3a14;border:1px solid var(--neon)}
 .sob{display:none;margin:8px 10px 0;background:#10161c;border-radius:10px;padding:6px 10px;border-left:3px solid #ff8a00}.sob.on{display:block}.sor{display:flex;align-items:center;gap:8px;padding:3px 0}.son{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sod i{font-style:normal;margin-left:6px;color:#4b5a66;font-size:14px}.sod i.g{color:#5fe08a}.sod i.m{color:#ff6b6b}.sor b{color:var(--neon);min-width:18px;text-align:right;font-size:16px}
-.tp{position:fixed;inset:0;z-index:60;background:rgba(5,8,11,.92);display:none;overflow-y:auto}.tp.on{display:block}.tpin{max-width:520px;margin:0 auto;padding:24px 16px}
+.tp{position:fixed;inset:0;z-index:60;background:rgba(5,8,11,.94);display:none;overflow-y:auto}.tp.on{display:block}.tpin{max-width:520px;margin:0 auto;padding:24px 16px}
 #toast{position:fixed;left:50%;bottom:calc(140px + var(--safe-b));transform:translateX(-50%);background:#e8ffb0;color:#000;padding:10px 16px;border-radius:20px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;font-weight:600}#toast.show{opacity:1}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="pd"></div><div id="ng"></div><div id="toast"></div>
@@ -193,6 +193,10 @@ function mkMatch(A,B,playoff){
  const M={A,B,playoff,min:0,score:[0,0],shots:[0,0],hits:[0,0],ev:[],ot:"",done:false,side:[A,B],P:[params(A),params(B)],pts:{},
   dyn:[A.ai&&DIFF>=2?{...A.tac}:null,B.ai&&DIFF>=2?{...B.tac}:null],pull:[false,false],pe:[false,false],so:null,soScore:null};
  M.P.forEach(P=>[].concat(...P.fl,...P.dl,[P.Gp]).forEach(p=>p.gp++));return M}
+// смена звеньев прямо во время матча (действует только на эту игру)
+function relineM(M,i){const t=M.side[i],old=M.P[i],had=new Set([].concat(...old.fl,...old.dl,[old.Gp])),P=params(t);P.w=old.w;
+ [].concat(...P.fl,...P.dl,[P.Gp]).forEach(p=>{if(!had.has(p))p.gp++});
+ P.ga0=P.Gp===old.Gp?old.ga0:P.Gp.ga;M.P[i]=P}
 const tacOf=(M,i)=>M.dyn[i]||M.side[i].tac;
 const pushLg=(p,v)=>{(p.lg=p.lg||[]).push(v);if(p.lg.length>20)p.lg.shift()};
 const endM=M=>{if(M.done)return;M.done=true;M.P.forEach(P=>{if(P.Gp.ga===P.ga0)P.Gp.so=(P.Gp.so||0)+1;pushLg(P.Gp,P.Gp.ga-P.ga0);
@@ -405,7 +409,6 @@ function autoStep(G){const i=G.phase==="regular"?stepRound(G):stepPost(G);if(i.m
 function simAll(G){while(G.phase!=="done")autoStep(G)}
 const all_=t=>[...t.p.G,...t.p.D,...t.p.F];
 const expiring=(G)=>all_(G.teams[G.user]).filter(p=>(p.ct||0)<=1);
-// ---------- завершение карьеры и «перерождение»
 const retireChance=a=>a>=39?1:a===38?.7:a===37?.35:a===36?.12:a===35?.04:0;
 function rebirth(p){const o={age:p.age,ovr:p.ovr};
  p.ovr=Math.max(34,Math.min(o.ovr-6,Math.round(gauss(o.ovr*.72,3))));p.age=ri(18,20);p.real=0;p.ct=ri(2,3);p.sal=salary(p);p.nsal=null;p.reb=(p.reb||0)+1;p.fat=0;p.inj=0;return o}
@@ -425,7 +428,6 @@ function newSeason(G){const lab=seasonLabel(G);G.season++;const reb=[],renew=[];
  G.note=(reb.length?"Завершили карьеру и переродились в вашей команде: "+reb.join("; ")+". Проверьте состав. ":"")+(renew.length?"Контракты продлены автоматически по рыночной зарплате: "+renew.length+" игр. ":"")+(rebAll-reb.length>0?"В других клубах переродились: "+(rebAll-reb.length)+".":"");
  assignAI(G);applyTactic(G);startSeason(G)}
 const canRemove=(t,p)=>t.p[p.pos].length-1>=NEED[p.pos];
-// ---------- переговоры: у каждой сделки есть скрытый предел собеседника и 3 попытки
 const clock=G=>G.round+(G.poGames||0);
 const negKey=(G,kind,id)=>G.season+":"+kind+":"+id;
 function negState(G,kind,p){G.neg=G.neg||{};const k=negKey(G,kind,p.id);let s=G.neg[k];
@@ -535,11 +537,11 @@ function screenLiga(){
 const short=n=>{const w=n.split(" ");return w.length>1?w[0][0]+". "+w.slice(1).join(" "):n};
 const condCol=c=>c>=60?"#5fe08a":c>=30?"#f2c94c":"#ff6b6b";
 function pcard(p,pos,i,tag,ro){const s=!ro&&UI.sel&&UI.sel[0]===pos&&UI.sel[1]===i,inj=(p.inj||0)>0,c=cond(p);
- return `<div class="pc c-${pos} ${s?"sel":""} ${inj?"injd":""}" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}"><em>${tag||"&nbsp;"}${inj?` · 🩹${p.inj}`:""}${(p.ct||0)<=1?" · ⏳":""}${p.reb?" · 🔄":""}</em><b>${esc(short(p.n))}</b><span class="po"><u>${p.ovr}</u><small>${ageTxt(p)} л.</small></span><i class="fb"><s style="width:${c}%;background:${condCol(c)}"></s></i></div>`}
+ return `<div class="pc c-${pos} ${s?"sel":""} ${inj?"injd":""}" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}"><em>${tag||"&nbsp;"}${inj?` · 🩹${p.inj}`:""}${p.reb?" · 🔄":""}</em><b>${esc(short(p.n))}</b><span class="po"><u>${p.ovr}</u><small>${ageTxt(p)} л.</small></span><i class="fb"><s style="width:${c}%;background:${condCol(c)}"></s></i></div>`}
 function lineupView(T,ro){const w=lineW(T.tac),F=T.p.F,D=T.p.D,Gk=T.p.G,dw=[45,35,20];
  const sel_=!ro&&UI.sel?T.p[UI.sel[0]][UI.sel[1]]:null,hurt=all(T).filter(p=>p.inj>0);
  let h=sel_?`<div class="msg">Выбран <b>${esc(sel_.n)}</b> — нажмите замену той же позиции (или его самого для отмены).</div>`:"";
- h+=hint(ro?`Расстановка звеньев клуба «${esc(T.name)}» (тактика: ${esc(T.tacName||"—")}). Нажмите игрока — откроется его карточка.`:"Нажмите на игрока — откроется его карточка. Чтобы поменять игроков местами, нажмите «Заменить в составе» в карточке. Полоска — состояние (зелёная — свеж), 🩹 — травма, ⏳ — контракт истекает в конце сезона, 🔄 — игрок уже перерождался после окончания карьеры, ≈ — возраст приблизительный.","Как читать состав");
+ h+=hint(ro?`Расстановка звеньев клуба «${esc(T.name)}» (тактика: ${esc(T.tacName||"—")}). Нажмите игрока — откроется его карточка.`:"Нажмите на игрока — откроется его карточка. Чтобы поменять игроков местами, нажмите «Заменить в составе» в карточке. Полоска — состояние (зелёная — свеж), 🩹 — травма, 🔄 — игрок уже перерождался после окончания карьеры, ≈ — возраст приблизительный. Звенья можно менять и прямо во время матча кнопкой «Звенья» — но только на этот матч.","Как читать состав");
  if(hurt.length)h+=`<div class="msg">🩹 Травмированы: ${hurt.map(p=>esc(short(p.n))+" ("+p.inj+")").join(", ")}.${ro?"":" Перед матчем их заменят запасные."}</div>`;
  h+=`<div class="tsec">Нападающие</div><div class="trunk">`;
  for(let r=0;r<4;r++){const g=F.slice(r*3,r*3+3);if(g.length<3)break;
@@ -577,7 +579,6 @@ function mktSell(T){let L=all(T);if(UI.mf!=="all")L=L.filter(p=>p.pos===UI.mf);L
  return mktFilters(["ovr","age","ct"])+L.map(p=>{const can=canRemove(T,p),lk=negPeek(G,"sell",p);
   return `<div class="pr lk" onclick="openP(${p.id})"><span class="pb c-${p.pos}">${p.pos}</span><span class="grow">${esc(p.n)}<small>${ageTxt(p)} л. · до ${endYear(G,p)}${p.inj>0?" · 🩹":""}${can?"":" · нужен по минимуму"}${lk?" · покупатели ушли на "+(lk.until-clock(G))+" мат.":""}</small></span><b class="ovr">${p.ovr}</b><button class="mb ${can&&!lk?"":"dis"}" onclick="event.stopPropagation();openNeg('sell',${p.id})">${lk?lockTxt(lk):"Торг"}</button></div>`}).join("")+
  hint("Нажмите «Торг» — покупатель назовёт свою цену, а вы попросите больше. У него есть скрытый предел: если попросить в его пределах, сделка состоится сразу, если выше — он поторгуется. На каждого игрока даётся 3 попытки; перегнёте цену — покупатель уйдёт на 3 матча. Проданный игрок переходит в другой клуб лиги. Нельзя продать, если после этого на позиции станет меньше минимума.")}
-// ---------- окно переговоров (продажа игрока)
 function openNeg(kind,id){const f=findP(id);if(!f||!f.t||f.t.name!==G.user)return;const T=me();
  if(!canRemove(T,f.p))return toast(`Нужно минимум ${NEED[f.pos]} игроков позиции ${f.pos}`);
  const s=negState(G,"sell",f.p);if(negLocked(G,s))return toast(`Разговор не получится ещё ${s.until-clock(G)} мат.`);
@@ -609,7 +610,6 @@ function negMake(v){if(!NEG)return;const f=findP(NEG.id);if(!f)return closeNeg()
  save();renderNeg()}
 function negAccept(){if(!NEG)return;const f=findP(NEG.id);if(!f)return closeNeg();const s=negState(G,"sell",f.p);if(negLocked(G,s))return;
  if(negDone(f,s.last)){closeNeg();closeP();save();render()}else renderNeg()}
-// ---------- обмен
 function tradeState(){return UI.want?negState(G,"trade",UI.want):null}
 function tradePrev(){const O=G.teams[UI.tc];if(!UI.want)return `<div class="tprev"><small class="muted">Выберите игрока, которого хотите получить.</small></div>`;
  const s=tradeState(),offer=(UI.give?value(UI.give):0)+(UI.cash||0),err=checkTrade(G,O,UI.want,UI.give,UI.cash||0),need=s.last,pct=Math.min(100,Math.round(offer/Math.max(1,need)*100)),pips=[0,1,2].map(i=>`<i class="${i<s.pat?"on":""}"></i>`).join("");
@@ -680,8 +680,6 @@ function radar(ax,size=260){const n=ax.length,cx=size/2,cy=size/2,R=size/2-52;
  return s+"</svg>"}
 const leagueOf=isG=>{const L=[];for(const t of Object.values(G.teams))for(const q of all(t))if((q.pos==="G")===isG&&q.gp>0)L.push(q);return L};
 const pctOf=(L,f,v,inv)=>L.length<2?.5:L.filter(x=>inv?f(x)>=v:f(x)<=v).length/L.length;
-function cmpBar(l,v,av,mx,fmt){const w=mx>0?Math.max(0,Math.min(100,v/mx*100)):0,m=mx>0?Math.max(0,Math.min(100,av/mx*100)):0;
- return `<div class="cb"><div class="cbh"><span>${l}</span><b>${fmt(v)}</b></div><div class="cbt"><s style="width:${w}%"></s><i style="left:${m}%"></i></div><small>среднее по лиге ${fmt(av)} · лидер ${fmt(mx)}</small></div>`}
 function formChart(p,isG){const a=(p.lg||[]).slice(-15);if(!a.length)return`<p class="muted sm">Пока нет сыгранных матчей в этом сезоне.</p>`;const mx=Math.max(isG?5:3,...a);
  return `<div class="fc">${a.map(v=>{const h=Math.max(6,v/mx*70),col=isG?(v<=1?"#5fe08a":v<=3?"#f2c94c":"#ff6b6b"):(v===0?"#35424d":v===1?"#7bd37f":"#b4ff00");return `<div class="fcb"><b>${v}</b><s style="height:${h}px;background:${col}"></s></div>`}).join("")}</div><p class="muted sm">${isG?"Пропущено шайб в последних "+a.length+" матчах (меньше — лучше).":"Очки (голы + передачи) в последних "+a.length+" матчах."}</p>`}
 function careerChart(rows,isG){const vals=rows.map(r=>isG?(r.sa?(1-r.ga/r.sa)*100:0):r.g+r.a),mn=isG?Math.min(85,...vals.filter(v=>v>0)):0,mx=Math.max(isG?95:5,...vals);
@@ -695,15 +693,11 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  const {p,t,pos,i}=f,mine=t.name===G.user,posN={G:"Вратарь",D:"Защитник",F:"Нападающий"}[pos],c=cond(p),isG=pos==="G";
  const role=pos==="F"?(i<12?`${Math.floor(i/3)+1}-е звено`:"запас"):pos==="D"?(i<6?`${Math.floor(i/2)+1}-я пара`:"запас"):(i===0?"основной вратарь":i===1?"запасной вратарь":"запас");
  const L=leagueOf(isG),gp=Math.max(1,p.gp),has=p.gp>0;
- let ax,cmp="";
+ let ax;
  if(isG){const fs={sv:q=>svp(q),kn:q=>gaa(q),so:q=>(q.so||0)/Math.max(1,q.gp),ld:q=>q.sa/Math.max(1,q.gp),xp:q=>q.gp};
-  ax=[{l:"Отражение",v:has&&p.sa?pctOf(L,fs.sv,fs.sv(p)):0,t:p.sa?(svp(p)*100).toFixed(1)+"%":"—"},{l:"Надёжность",v:has?pctOf(L,fs.kn,fs.kn(p),true):0,t:has?"КН "+f2(gaa(p)):"—"},{l:"Сухие матчи",v:has?pctOf(L,fs.so,fs.so(p)):0,t:(p.so||0)+" шт."},{l:"Нагрузка",v:has?pctOf(L,fs.ld,fs.ld(p)):0,t:has?(p.sa/gp).toFixed(1)+" бр/и":"—"},{l:"Опыт",v:has?pctOf(L,fs.xp,fs.xp(p)):0,t:p.gp+" игр"},{l:"Форма",v:c/100,t:c+"%"}];
-  const av=k=>L.length?L.reduce((s,q)=>s+k(q),0)/L.length:0,mxv=k=>L.length?Math.max(...L.map(k)):0;
-  cmp=cmpBar("Процент отражённых",has&&p.sa?svp(p)*100:0,av(q=>svp(q)*100),mxv(q=>svp(q)*100),v=>v.toFixed(1)+"%")+cmpBar("Пропущено за игру (КН)",has?gaa(p):0,av(gaa),Math.max(...L.map(gaa),1),f2)+cmpBar("Бросков за игру",has?p.sa/gp:0,av(q=>q.sa/Math.max(1,q.gp)),mxv(q=>q.sa/Math.max(1,q.gp)),v=>v.toFixed(1))}
- else{const fs={g:q=>q.g/Math.max(1,q.gp),a:q=>q.a/Math.max(1,q.gp),fin:q=>q.sh>=5?q.g/q.sh:0,ht:q=>(q.ht||0)/Math.max(1,q.gp),pm:q=>(q.pm||0)/Math.max(1,q.gp),pt:q=>(q.g+q.a)/Math.max(1,q.gp)};
-  ax=[{l:"Голы",v:has?pctOf(L,fs.g,fs.g(p)):0,t:f2(fs.g(p))+"/и"},{l:"Передачи",v:has?pctOf(L,fs.a,fs.a(p)):0,t:f2(fs.a(p))+"/и"},{l:"Реализация",v:has?pctOf(L,fs.fin,fs.fin(p)):0,t:p.sh>=5?(p.g/p.sh*100).toFixed(0)+"%":"—"},{l:"Силовая",v:has?pctOf(L,fs.ht,fs.ht(p)):0,t:f2(fs.ht(p))+"/и"},{l:"Полезность",v:has?pctOf(L,fs.pm,fs.pm(p)):0,t:pmTxt(p)},{l:"Форма",v:c/100,t:c+"%"}];
-  const av=k=>L.length?L.reduce((s,q)=>s+k(q),0)/L.length:0,mxv=k=>L.length?Math.max(...L.map(k)):0;
-  cmp=cmpBar("Очков за игру",has?fs.pt(p):0,av(fs.pt),mxv(fs.pt),f2)+cmpBar("Голов за игру",has?fs.g(p):0,av(fs.g),mxv(fs.g),f2)+cmpBar("Силовых за игру",has?fs.ht(p):0,av(fs.ht),mxv(fs.ht),f2)+cmpBar("Полезность за игру",has?Math.max(0,fs.pm(p)):0,av(q=>Math.max(0,fs.pm(q))),mxv(q=>Math.max(0,fs.pm(q))),f2)}
+  ax=[{l:"Отражение",v:has&&p.sa?pctOf(L,fs.sv,fs.sv(p)):0,t:p.sa?(svp(p)*100).toFixed(1)+"%":"—"},{l:"Надёжность",v:has?pctOf(L,fs.kn,fs.kn(p),true):0,t:has?"КН "+f2(gaa(p)):"—"},{l:"Сухие матчи",v:has?pctOf(L,fs.so,fs.so(p)):0,t:(p.so||0)+" шт."},{l:"Нагрузка",v:has?pctOf(L,fs.ld,fs.ld(p)):0,t:has?(p.sa/gp).toFixed(1)+" бр/и":"—"},{l:"Опыт",v:has?pctOf(L,fs.xp,fs.xp(p)):0,t:p.gp+" игр"},{l:"Форма",v:c/100,t:c+"%"}]}
+ else{const fs={g:q=>q.g/Math.max(1,q.gp),a:q=>q.a/Math.max(1,q.gp),fin:q=>q.sh>=5?q.g/q.sh:0,ht:q=>(q.ht||0)/Math.max(1,q.gp),pm:q=>(q.pm||0)/Math.max(1,q.gp)};
+  ax=[{l:"Голы",v:has?pctOf(L,fs.g,fs.g(p)):0,t:f2(fs.g(p))+"/и"},{l:"Передачи",v:has?pctOf(L,fs.a,fs.a(p)):0,t:f2(fs.a(p))+"/и"},{l:"Реализация",v:has?pctOf(L,fs.fin,fs.fin(p)):0,t:p.sh>=5?(p.g/p.sh*100).toFixed(0)+"%":"—"},{l:"Силовая",v:has?pctOf(L,fs.ht,fs.ht(p)):0,t:f2(fs.ht(p))+"/и"},{l:"Полезность",v:has?pctOf(L,fs.pm,fs.pm(p)):0,t:pmTxt(p)},{l:"Форма",v:c/100,t:c+"%"}]}
  const cur={s:seasonLabel(G)+" (сейчас)",t:t.name,gp:p.gp,g:p.g,a:p.a,pm:p.pm||0,ht:p.ht||0,sh:p.sh||0,sa:p.sa,ga:p.ga,so:p.so||0};
  const rows=[...(p.hist||[]),cur],tot=rows.reduce((s,r)=>({gp:s.gp+r.gp,g:s.g+r.g,a:s.a+r.a,pm:s.pm+r.pm,ht:s.ht+r.ht,sh:s.sh+(r.sh||0),sa:s.sa+r.sa,ga:s.ga+r.ga,so:s.so+(r.so||0)}),{gp:0,g:0,a:0,pm:0,ht:0,sh:0,sa:0,ga:0,so:0});
  const sv=r=>r.sa?(100-r.ga/r.sa*100).toFixed(1):"—",kn=r=>r.gp?f2(r.ga/r.gp):"—";
@@ -712,13 +706,12 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  const ovCol=p.ovr>=75?"#b4ff00":p.ovr>=65?"#7bd37f":p.ovr>=55?"#f2c94c":"#ff9f6b";
  const mkt=Math.round(salary(p)*26),sal=annual(p),ratio=mkt?sal/mkt:1;
  let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeP()">← Назад</button><span>Карточка игрока</span></div>
- <div class="pdh">${ring(p.ovr,99,96,ovCol,p.ovr,"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags"><span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div><div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div><small>${prog[0]} · ${prog[1]}${end?"<br>⏳ "+end:""}</small></div></div>
+ <div class="pdh">${ring(p.ovr,99,96,ovCol,p.ovr,"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags"><span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div><div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div><small>${prog[0]} · ${prog[1]}${end?"<br>"+end:""}</small></div></div>
  <div class="pdcond"><div class="pcr"><small>Состояние</small><b style="color:${condCol(c)}">${c}%</b></div><i class="fb big"><s style="width:${c}%;background:${condCol(c)}"></s></i>${p.inj>0?`<div class="msg" style="margin-top:8px">🩹 Травма: пропустит ещё ${p.inj} ${matches(p.inj)}</div>`:""}</div>
  <h4>Статистика сезона</h4><div class="sg">`+(isG?box(p.gp,"Игры")+box(p.sa,"Броски по воротам")+box(p.sa-p.ga,"Отражено")+box(p.ga,"Пропущено")+box(sv(p)+(p.sa?"%":""),"% отражённых","hl")+box(kn(p),"КН")+box(p.so||0,"Сухие матчи")+box(p.sa&&p.gp?(p.sa/p.gp).toFixed(1):"—","Бросков за игру"):
   box(p.gp,"Игры")+box(p.g,"Голы")+box(p.a,"Передачи")+box(p.g+p.a,"Очки","hl")+box(p.gp?f2((p.g+p.a)/p.gp):"—","Очков за игру")+box(pmTxt(p),"+/-",(p.pm||0)>=0?"pos":"neg")+box(p.ht||0,"Силовые")+box(p.sh||0,"Броски")+box(p.sh?(p.g/p.sh*100).toFixed(1)+"%":"—","Реализация"))+`</div>
  <h4>Профиль игрока</h4><div class="card rc">${has?"":`<p class="muted sm" style="text-align:center">Игрок ещё не играл в этом сезоне — график заполнится после матчей.</p>`}${radar(ax)}<p class="muted sm" style="text-align:center">Чем дальше точка от центра, тем лучше игрок среди ${isG?"вратарей":"полевых игроков"} лиги.</p></div>
  <h4>Форма</h4><div class="card">${formChart(p,isG)}</div>
- <details class="sec"><summary>Сравнение с лигой</summary><div class="card">${cmp}</div></details>
  <details class="sec"><summary>Карьера по сезонам</summary><div class="card">${careerChart(rows,isG)}<p class="muted sm" style="text-align:center">${isG?"Процент отражённых бросков":"Очки"} по сезонам</p></div>
  <div class="st cr sth"><span>Сезон</span><span>И</span>${isG?"<span>Бр</span><span>%</span><span>КН</span>":"<span>Г</span><span>П</span><span>О</span>"}<span>${isG?"СМ":"+/-"}</span></div>`+
  rows.map(r=>`<div class="st cr"><span class="grow">${r.s}<small>${r.t}</small></span><span>${r.gp}</span>${isG?`<span>${r.sa}</span><span>${sv(r)}</span><span>${kn(r)}</span><span>${r.so||0}</span>`:`<span>${r.g}</span><span>${r.a}</span><b>${r.g+r.a}</b><span>${(r.pm>0?"+":"")+r.pm}</span>`}</div>`).join("")+
@@ -871,7 +864,7 @@ function screenMenu(){return `<h3 style="margin-top:4px">Выход</h3>
   <div class="card"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[G.diff==null?2:G.diff][1]}</b></div><p class="muted sm" style="margin:6px 0 0">Выбирается при старте новой игры и после этого не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
   <div class="card"><p style="margin-top:0">Игра сохраняется автоматически после каждого матча и действия, так что из игры можно просто выходить.</p><button class="btn" onclick="exportSave()">Экспорт сохранения (файл)</button><label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Импорт сохранения<input type="file" accept=".json" hidden onchange="importSave(this)"></label>
   <button class="btn ghost" style="margin-top:8px" onclick="simSeason()">Досимулировать сезон</button><button class="btn danger" style="margin-top:8px" onclick="if(confirm('Начать новую игру? Текущее сохранение будет удалено.')){localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);G=null;render()}">Новая игра</button></div>
-  <details class="sec"><summary>Как играть</summary><div class="card tips"><p>☰ <b>Меню:</b> нижняя кнопка открывает плитки разделов — Лига, Команда, Финансы, Турниры, Статистика и Выход. Внутри раздела верхняя кнопка с названием тоже открывает плитки его подразделов, а фильтры и сортировка собраны в выпадающие списки.</p><p>🏒 <b>Матч:</b> зелёная кнопка внизу играет следующий матч. В матче можно менять тактику, ускорять или пропускать игру. Если в регулярном сезоне ничья после овертайма, играется серия буллитов.</p><p>🛡 <b>Команда:</b> «Игроки» — зарплаты и продление контрактов, «Состав» — звенья, «Тактика» — настройки игры, «Продажа» и «Обмен» — рынок с сортировкой по рейтингу, возрасту и контракту. Свободных агентов в лиге нет: игроков можно только продать другому клубу или обменять.</p><p>🔄 <b>Перерождение:</b> игроки от 35 лет в конце сезона могут завершить карьеру (в 39 — обязательно). Они остаются в том же клубе, но перерождаются: возраст 18–20 лет и рейтинг ниже прежнего. Дальше они растут как молодые. Контракт, который заканчивается, автоматически продлевается на 1–3 сезона по рыночной зарплате.</p><p>🤝 <b>Переговоры:</b> цены не фиксированы. У покупателя или клуба есть скрытый предел, а у вас — 3 попытки. Предлагайте цену ближе к пределу, но не слишком грубую: за неё теряются сразу 2 попытки, а после провала собеседник не говорит с вами 3 матча. На высокой сложности торг жёстче.</p><p>🏆 <b>Плей-ин:</b> серии до двух побед — 7-е место против 10-го и 8-е против 9-го. Победители выходят в плей-офф (тот, кто выше в таблице, получает 7-й посев, другой — 8-й), проигравшие выбывают.</p><p>🧠 <b>Соперники умные:</b> они подстраиваются под вашу тактику, поэтому не повторяйте одну и ту же. После матча в результатах видно, как играл соперник.</p><p>👆 <b>Нажмите на эмблему клуба или имя игрока</b> — откроется страница клуба или карточка игрока.</p><p>📜 <b>Турниры:</b> история всех сезонов, таблицы, сетки плей-офф, лидеры и награды.</p><p>💰 <b>Финансы:</b> следите за кассой и ценой билета.</p></div></details>
+  <details class="sec"><summary>Как играть</summary><div class="card tips"><p>☰ <b>Меню:</b> нижняя кнопка открывает плитки разделов — Лига, Команда, Финансы, Турниры, Статистика и Выход. Внутри раздела верхняя кнопка с названием тоже открывает плитки его подразделов, а фильтры и сортировка собраны в выпадающие списки.</p><p>🏒 <b>Матч:</b> зелёная кнопка внизу играет следующий матч. В матче можно менять тактику и звенья, ускорять или пропускать игру. Звенья, изменённые в матче, действуют только в нём: после финальной сирены состав возвращается к тому, что стоял в разделе «Состав». Если в регулярном сезоне ничья после овертайма, играется серия буллитов.</p><p>🛡 <b>Команда:</b> «Игроки» — зарплаты и продление контрактов, «Состав» — звенья, «Тактика» — настройки игры, «Продажа» и «Обмен» — рынок с сортировкой по рейтингу, возрасту и контракту. Свободных агентов в лиге нет: игроков можно только продать другому клубу или обменять.</p><p>🔄 <b>Перерождение:</b> игроки от 35 лет в конце сезона могут завершить карьеру (в 39 — обязательно). Они остаются в том же клубе, но перерождаются: возраст 18–20 лет и рейтинг ниже прежнего. Дальше они растут как молодые. Контракт, который заканчивается, автоматически продлевается на 1–3 сезона по рыночной зарплате.</p><p>🤝 <b>Переговоры:</b> цены не фиксированы. У покупателя или клуба есть скрытый предел, а у вас — 3 попытки. Предлагайте цену ближе к пределу, но не слишком грубую: за неё теряются сразу 2 попытки, а после провала собеседник не говорит с вами 3 матча. На высокой сложности торг жёстче.</p><p>🏆 <b>Плей-ин:</b> серии до двух побед — 7-е место против 10-го и 8-е против 9-го. Победители выходят в плей-офф (тот, кто выше в таблице, получает 7-й посев, другой — 8-й), проигравшие выбывают.</p><p>🧠 <b>Соперники умные:</b> они подстраиваются под вашу тактику, поэтому не повторяйте одну и ту же. После матча в результатах видно, как играл соперник.</p><p>👆 <b>Нажмите на эмблему клуба или имя игрока</b> — откроется страница клуба или карточка игрока.</p><p>📜 <b>Турниры:</b> история всех сезонов, таблицы, сетки плей-офф, лидеры и награды.</p><p>💰 <b>Финансы:</b> следите за кассой и ценой билета.</p></div></details>
   <details class="sec"><summary>О данных</summary><p class="muted sm">Возраст игроков — реальный на декабрь 2026 (r-hockey.ru, sports.ru), знак ≈ — оценка там, где данных нет. Рейтинги игроков, зарплаты и сроки контрактов — игровые, не реальные.</p></details>`}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:"application/json"}));a.download="hockey-manager-save.json";a.click()}
 function importSave(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const g=JSON.parse(r.result);if(!g.teams)throw 0;G=migrate(g);save();render();toast("Сохранение загружено")}catch(e){toast("Не удалось прочитать файл")}};r.readAsText(f)}
@@ -902,14 +895,38 @@ function closeTac(){$("tp").className="tp";if(LIVE){LIVE.paused=false;LIVE.resum
 function liveTac(n){G.tactic=n;applyTactic(G);refreshTac()}
 function nudge(d){const t=me().tac,c=v=>Math.max(0,Math.min(100,v));t.attack=c(t.attack+15*d);t.defence=c(t.defence-15*d);t.risk=c(t.risk+10*d);t.tempo=c(t.tempo+5*d);me().tacName="Живая ("+G.tactic+")";refreshTac()}
 function refreshTac(){if(!$("tfx"))return;$("tfx").textContent=tacText(me().tac);$("tacn").textContent=me().tacName}
+// ---- звенья прямо в матче: только на эту игру
+function lpCard(p,pos,i,tag){const s=LIVE.lsel&&LIVE.lsel[0]===pos&&LIVE.lsel[1]===i,inj=(p.inj||0)>0,c=cond(p);
+ return `<div class="pc c-${pos} ${s?"sel":""} ${inj?"injd":""}" onclick="lpTap('${pos}',${i})"><em>${tag||"&nbsp;"}${inj?` · 🩹${p.inj}`:""}</em><b>${esc(short(p.n))}</b><span class="po"><u>${p.ovr}</u><small>${ageTxt(p)} л.</small></span><i class="fb"><s style="width:${c}%;background:${condCol(c)}"></s></i></div>`}
+function lpRender(){const U=me(),F=U.p.F,D=U.p.D,Gk=U.p.G,w=lineW(U.tac),dw=[45,35,20];
+ const rowsOf=(L,per,n,names,pos,title,wf)=>{let h="";for(let r=0;r*per<n&&r*per<L.length;r++){const g=L.slice(r*per,r*per+per);if(g.length<per)break;
+  h+=`<div class="tl"><div class="tlh"><b>${title} ${r+1}</b><small>~${wf(r)}% · Ø ${Math.round(avg(g))}</small></div><div class="tc c${per}">${g.map((p,k)=>lpCard(p,pos,r*per+k,names[k])).join("")}</div></div>`}return h};
+ let h=`<div class="tpin"><h3>Звенья на этот матч</h3><p class="muted sm" style="margin-top:0">Нажмите игрока, затем того, с кем его поменять (той же позиции). Изменения действуют только в этом матче — после игры состав вернётся прежним.</p>
+ ${LIVE.lsel?`<div class="msg">Выбран: <b>${esc(U.p[LIVE.lsel[0]][LIVE.lsel[1]].n)}</b></div>`:""}
+ <div class="tsec">Нападающие</div><div class="trunk">${rowsOf(F,3,12,["ЛН","Ц","ПН"],"F","Звено",r=>Math.round(w[r]*100))}</div>
+ <div class="tsec">Защитники</div><div class="trunk">${rowsOf(D,2,6,["ЛЗ","ПЗ"],"D","Пара",r=>dw[r])}</div>
+ <div class="tsec">Вратари</div><div class="trunk"><div class="tl"><div class="tc c2">${Gk.slice(0,2).map((p,k)=>lpCard(p,"G",k,["Основной","Запасной"][k])).join("")}</div></div></div>`;
+ const bench=[["F",F.slice(12),12],["D",D.slice(6),6],["G",Gk.slice(2),2]].filter(x=>x[1].length);
+ if(bench.length)h+=`<div class="tsec">Запас</div>`+bench.map(([pos,L,st])=>`<div class="tc c3 bn">${L.map((p,k)=>lpCard(p,pos,st+k,pos==="F"?"Нап":pos==="D"?"Защ":"Вр")).join("")}</div>`).join("");
+ h+=`<div class="row"><button class="btn ghost" onclick="lpReset()">Вернуть исходные</button><button class="btn big" onclick="lpClose()">Продолжить матч</button></div></div>`;
+ $("lp").innerHTML=h}
+function lpOpen(){if(!LIVE||LIVE.end)return;LIVE.paused=true;LIVE.lsel=null;lpRender();$("lp").className="tp on"}
+function lpClose(){$("lp").className="tp";if(LIVE){LIVE.lsel=null;LIVE.paused=false;LIVE.resume=true}}
+function lpApply(){relineM(LIVE.M,LIVE.us);LIVE.reNums&&LIVE.reNums()}
+function lpTap(pos,i){if(!LIVE)return;const L=me().p[pos];
+ if(!LIVE.lsel){LIVE.lsel=[pos,i];lpRender();return}
+ if(LIVE.lsel[0]!==pos){toast("Меняйте игроков одной позиции");LIVE.lsel=[pos,i];lpRender();return}
+ if(LIVE.lsel[1]!==i){const j=LIVE.lsel[1];[L[j],L[i]]=[L[i],L[j]];lpApply()}
+ LIVE.lsel=null;lpRender()}
+function lpReset(){if(!LIVE)return;const U=me();for(const k of["G","D","F"]){U.p[k].length=0;U.p[k].push(...LIVE.snap[k])}LIVE.lsel=null;lpApply();lpRender();toast("Исходные звенья возвращены")}
 
 function runMatch(info){
  const {a,b,rec,M}=info.mine,T=G.teams,pc=n=>(PAL[n]||["#44505c","#ddd"])[0],ov=$("ov");
  LIVE={paused:false};
  ov.innerHTML=`<div class="match"><div class="sb"><div class="sbt">${logoN(a,52)}<b>${a}</b></div><div class="mid"><div class="per" id="per">1-й ПЕРИОД</div><div class="scr"><span id="sa">0</span>:<span id="sb">0</span></div><div class="clk" id="clk">20:00</div></div><div class="sbt">${logoN(b,52)}<b>${b}</b></div></div>
  <div class="sub">${info.mine.sub?esc(info.mine.sub)+" · ":""}Зрители: ${rec.att} из ${rec.cap} (${Math.round(rec.fill*100)}%)</div>
- <canvas id="cv"></canvas><div class="sob" id="sob"></div><div class="feed" id="feed"></div><div class="ctl"><button class="btn tacbtn" id="tacb" onclick="openTac()">⚙ Тактика: <b id="tacn">${esc(me().tacName)}</b></button></div><div class="ctl"><button class="btn ghost" id="spd">Скорость: нормально</button><button class="btn ghost" id="skip">Пропустить ⏭</button><button class="btn" id="cls" disabled>Закрыть</button></div>
- <div class="tp" id="tp"></div></div>`;
+ <canvas id="cv"></canvas><div class="sob" id="sob"></div><div class="feed" id="feed"></div><div class="ctl"><button class="btn tacbtn" id="tacb" onclick="openTac()">⚙ Тактика: <b id="tacn">${esc(me().tacName)}</b></button><button class="btn tacbtn" id="lnb" onclick="lpOpen()">👥 Звенья</button></div><div class="ctl"><button class="btn ghost" id="spd">Скорость: нормально</button><button class="btn ghost" id="skip">Пропустить ⏭</button><button class="btn" id="cls" disabled>Закрыть</button></div>
+ <div class="tp" id="tp"></div><div class="tp" id="lp"></div></div>`;
  ov.className="on";
  const cv=$("cv"),cw=Math.min(window.innerWidth,560),dpr=window.devicePixelRatio||1,W=800,H=400;cv.style.width=cw+"px";cv.style.height=cw/2+"px";cv.width=cw*dpr;cv.height=cw/2*dpr;
  const ctx=cv.getContext("2d"),sc=cw*dpr/W;
@@ -940,6 +957,9 @@ function runMatch(info){
  const setNums=(side,fi,di)=>{const {fl,dl}=lines(T[names[side]]);const F=fl[fi],D=dl[di];[F[1],F[0],F[2],D[0],D[1]].forEach((p,i)=>sk[side].team[i].n=p.num||"")};
  const shift=[0,1].map(()=>({fi:0,di:0,nf:2.2+rnd()*1.4,nd:3+rnd()*2}));setNums(0,0,0);setNums(1,0,0);
  const S=LIVE;Object.assign(S,{gm:0,cur:-1,score:[0,0],hold:0,after:null,path:[],gdone:true,sdone:true,celebrate:0,puck:[CX,CY],trail:[],over:null,overT:0,end:false,speed:1,parts:[],lamp:null,so:false,fin:false,dead:false,soMode:false,soI:0,soT:0,soDone:-1,soRes:[[],[]]});
+ // звенья на один матч: запоминаем исходный порядок и вернём его после игры
+ const U=T[G.user];Object.assign(S,{M,us:a===G.user?0:1,lsel:null,snap:{G:U.p.G.slice(),D:U.p.D.slice(),F:U.p.F.slice()}});
+ S.reNums=()=>setNums(S.us,shift[S.us].fi,shift[S.us].di);
  const SP=[1.6,3.2,9],SPN=["медленно","нормально","быстро"],SOS=[.7,1,2.4];
  $("spd").onclick=()=>{S.speed=(S.speed+1)%3;$("spd").textContent="Скорость: "+SPN[S.speed]};
  const feed=$("feed");
@@ -991,14 +1011,15 @@ function runMatch(info){
   over("ГОЛ!",e.scorer+" • "+e.team+(e.ass.length?"\nассистенты: "+e.ass.join(", "):"")+(e.en?"\nв пустые ворота":""),"#b4ff00",2400);
   const now=performance.now();S.celebrate=now+2400;S.hold=now+2400;S.after="goal";S.lamp=[e.side,now+2400];
   for(let i=0;i<70;i++)S.parts.push({x:S.puck[0],y:S.puck[1],vx:(rnd()-.5)*8,vy:-1-rnd()*7,l:35+rnd()*25,c:pick(["#b4ff00","#fff","#ff8a00",pc(a),pc(b)])})}
+ function restoreLines(){for(const k of["G","D","F"]){U.p[k].length=0;U.p[k].push(...S.snap[k])}}
  function finishAll(){if(S.end)return;S.end=true;S.soMode=false;S.score=[M.score[0],M.score[1]];setScore();
   $("per").textContent="МАТЧ ОКОНЧЕН"+(M.ot==="ОТ"?" (ОТ)":M.ot==="Б"?" (БУЛЛИТЫ)":"");$("clk").textContent="00:00";
   const w=M.score[0]>M.score[1]?a:b;over("ФИНИШ","Победа: "+w+"  "+M.score[0]+":"+M.score[1],"#b4ff00",1e9);S.celebrate=performance.now()+3000;
-  $("cls").disabled=false;$("spd").disabled=true;$("skip").disabled=true;$("tacb").disabled=true;$("tp").className="tp";
+  $("cls").disabled=false;$("spd").disabled=true;$("skip").disabled=true;$("tacb").disabled=true;$("lnb").disabled=true;$("tp").className="tp";$("lp").className="tp";
   feed.innerHTML="";M.ev.forEach(addFeed);
   if(M.so){S.soRes=[[],[]];M.so.forEach(x=>S.soRes[x.side].push(x.goal));renderSob();const dd=document.createElement("div");dd.innerHTML=`🥅 <b>Серия буллитов ${M.soScore[0]}:${M.soScore[1]}</b>`;feed.appendChild(dd)}
-  if(!S.fin){S.fin=true;info.finish();save()}}
- $("skip").onclick=()=>{if(S.end)return;S.paused=false;S.soMode=false;$("tp").className="tp";while(!M.done)matchStep(M);S.parts=[];finishAll()};
+  if(!S.fin){S.fin=true;info.finish();restoreLines();save()}}
+ $("skip").onclick=()=>{if(S.end)return;S.paused=false;S.soMode=false;$("tp").className="tp";$("lp").className="tp";while(!M.done)matchStep(M);S.parts=[];finishAll()};
  $("cls").onclick=()=>{S.dead=true;$("ov").className="";$("ov").innerHTML="";showSheet(info)};
  let last=performance.now();
  function frame(ts){
