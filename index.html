@@ -197,6 +197,11 @@ nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#10161c;bor
 .tgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tcp2{background:#121a22;border:1px solid #1f2b36;border-radius:16px;padding:12px 6px 10px;text-align:center}.tcp2 svg{display:block;margin:0 auto 6px}.tcp2 b{display:block;font-size:12px;font-weight:700}.tcp2 small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}.tcp2 span{display:block;margin-top:5px}.tcp2.gold{border-color:#5a4a14;background:linear-gradient(#211c0c,#121a22)}.tcp2.silver{border-color:#434d56}.tcp2.bronze{border-color:#5a3a20}.tcp2.lime{border-color:#3d5a14}.tcp2.blue{border-color:#27466a}
 .tempty{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px dashed #26333f;color:var(--mut);font-size:12.5px}.tpl{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #18222b}.tpl:last-child{border-bottom:0}.tpl b{display:block;font-size:13.5px}.tpl small{display:block;font-size:11px;color:var(--mut);margin-top:2px}.tpl em{font-style:normal;font-size:11px;color:#8a9aa6}
 .ach{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #18222b;opacity:.7}.ach:last-child{border-bottom:0}.ach.ok{opacity:1}.ach_i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #2c3a47;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0a0e12}.ach.ok .ach_i{background:#b4ff00;border-color:#b4ff00}.ach b{display:block;font-size:13.5px}.ach small{display:block;font-size:11px;color:var(--mut);margin-top:1px}.achb{height:4px;border-radius:2px;background:#1d2832;margin-top:7px;overflow:hidden}.achb s{display:block;height:100%;background:#b4ff00;border-radius:2px}.ach em{font-style:normal;font-size:11px;font-weight:700;color:#8a9aa6}.ach.ok em{color:#b4ff00}
+.home{padding-top:34px}.hhero{margin-bottom:22px}.hhero .biglogo{height:84px;border-radius:20px;padding:10px}.hhero h1{font-size:25px;margin:14px 0 2px}.hhero p{margin:0}
+.savec{display:block;width:100%;text-align:left;border:1px solid;border-radius:22px;padding:14px 14px 12px;color:var(--tx);margin-bottom:12px}.savec:active{transform:scale(.99)}.svt{font-size:10.5px;text-transform:uppercase;letter-spacing:1.6px;color:#b4ff00;font-weight:700;margin-bottom:10px}.svb{display:flex;align-items:center;gap:14px}.svlg{flex:none;width:78px;height:78px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}.svlg img{max-width:60px;max-height:60px}.svm{flex:1;min-width:0}.svm b{display:block;font-size:19px;font-weight:800;line-height:1.2}.svm span{display:block;font-size:12.5px;color:#cfd8df;margin-top:3px}.svm em{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:5px}.savec>.svb>i{font-style:normal;font-size:26px;color:#6c7f8e}
+.svf{display:flex;justify-content:space-between;gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);font-size:10.5px;color:var(--mut)}.svf b{display:block;font-size:13.5px;color:var(--tx);margin-top:2px}
+.emptyc{padding:18px 16px;border-radius:20px;border:1px dashed #2c3a47;background:#10161c;margin-bottom:12px}.emptyc b{display:block;font-size:16px;margin-bottom:4px}.emptyc span{font-size:12.5px;color:var(--mut);line-height:1.5}.hbtn{width:100%}.verl{margin:26px 0 0;font-size:11px;color:#5d7185}
+.setup{text-align:left}.setup .back{display:inline-block}.sth2{margin:0 0 12px;font-size:24px}.warn{padding:10px 14px;border-radius:14px;background:#241d10;border:1px solid #5a4a1e;color:#f2c94c;font-size:12.5px;line-height:1.45;margin-bottom:12px}.setup h3{margin:18px 0 10px}
 #fab{bottom:calc(88px + var(--safe-b))}#app{padding-bottom:calc(180px + var(--safe-b))}nav#nav{box-shadow:0 -12px 24px rgba(10,14,18,.92)}.fabb{box-shadow:0 6px 18px rgba(0,0,0,.55)}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
@@ -694,10 +699,11 @@ function doSell(G,p,buyer){const T=G.teams[G.user],price=sellPrice(p);p.listed=f
 // ===================== ИНТЕРФЕЙС =====================
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const KEY="hk_save_v6",OLDKEY="hk_save_v5";
+const KEY="hk_save_v6",OLDKEY="hk_save_v5",META="hk_save_v6_meta";
 let G=null,LIVE=null,PD=null;
 const UI={tab:"liga",sub:{liga:"table",team:"contracts",more:"stats"},sel:null,tc:null,want:null,give:null,draft:null,tname:"",msg:"",cash:0,ss:"pts",sp:"all",gs:"sv",as:"avg",ay:"cur",cs:"ovr",cd:"desc",tn:null,tt:"ov",ext:0,ts:"pts",sd:"2",tour:null,tourTab:"table",so:null,mv:"all",calM:null,calD:null,pl:0,trT:"swap",trn:"bel",tpick:false,mk:{pos:"all",club:"all",age:"all",ovr:"0",ct:"all",sort:"ovr",w:false}};
-const save=()=>{try{G.nid=NID;localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const save=()=>{try{G.nid=NID;G.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(G));saveMeta()}catch(e){}};
+function saveMeta(){try{const st=standings(G),pl=st.findIndex(t=>t.name===G.user)+1;localStorage.setItem(META,JSON.stringify({club:G.user,season:seasonLabel(G),round:G.round,len:G.schedule.length,phase:G.phase,place:pl,budget:Math.round(G.budget),diff:G.diff==null?2:G.diff,at:G.savedAt,champion:G.champion||null,titles:(G.history||[]).filter(h=>h.champion===(h.user||G.user)).length,seasons:(G.history||[]).length}))}catch(e){}}
 const logoN=(n,s=26)=>`<img class="lg" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
 const logo=(n,s=26)=>`<img class="lg lk" data-t="${esc(n)}" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
 const natName=c=>c?c.split("/").map(x=>DATA.countries[x]||x).join(" / "):"";
@@ -720,14 +726,28 @@ const hasSave=()=>{try{return !!(localStorage.getItem(KEY)||localStorage.getItem
 const DIFFS=[["0","Лёгкая"],["1","Нормальная"],["2","Сложная"]];
 const DIFF_TXT="<p><b>Лёгкая</b> — соперники играют по заранее выбранной тактике весь сезон.</p><p><b>Нормальная</b> — перед каждым матчем соперник выбирает из готовых тактик ту, что лучше всего подходит против вашей.</p><p><b>Сложная</b> — соперник перебирает десятки вариантов тактики и выбирает лучший против вашего состава и тактики, а по ходу матча подстраивается: прессингует при отставании, закрывается при преимуществе и снимает вратаря, когда проигрывает в концовке. Чем выше сложность, тем жёстче переговоры о трансферах.</p>";
 const setStartDiff=k=>{UI.sd=k;renderStart()};
+function startMeta(){try{const m=JSON.parse(localStorage.getItem(META)||"null");if(m&&m.club)return m;
+  const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(!raw)return null;const g=JSON.parse(raw);if(!g||!g.teams)return null;
+  return{club:g.user,season:seasonLabel(g),round:g.round,len:(g.schedule||[]).length,phase:g.phase,place:0,budget:Math.round(g.budget||0),diff:g.diff==null?2:g.diff,at:g.savedAt||0,titles:(g.history||[]).filter(h=>h.champion===(h.user||g.user)).length,seasons:(g.history||[]).length}}catch(e){return null}}
+const fmtAt=ts=>{if(!ts)return"время не сохранилось";const d=new Date(ts),n=new Date(),p=x=>String(x).padStart(2,"0"),tm=p(d.getHours())+":"+p(d.getMinutes()),same=(a,b)=>a.toDateString()===b.toDateString();
+ return same(d,n)?"сегодня, "+tm:same(d,new Date(n-864e5))?"вчера, "+tm:p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+", "+tm};
+function openSetup(){UI.setup=true;renderStart();window.scrollTo(0,0)}
+function closeSetup(){UI.setup=false;renderStart()}
 function renderStart(){
- $("app").innerHTML=`<div class="start"><img class="biglogo" src="${DATA.logos.tournament}"><h1>Хоккейный менеджер</h1><p class="muted">Betera-Экстралига</p>
- ${hasSave()?`<button class="btn big" onclick="loadGame()">Продолжить игру</button>`:""}
- <h3>Новая игра</h3><div class="card" style="text-align:left"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[+UI.sd][1]}</b></div>${chips(DIFFS,UI.sd,"setStartDiff")}<p class="muted sm" style="margin:0">Выбирается один раз при старте и потом не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
- <h3>Выберите клуб</h3><div class="clubs">${Object.entries(DATA.clubs).sort((a,b)=>b[1][0]-a[1][0]).map(([n,[r,c]])=>`<button class="club" onclick="startGame('${n}')">${logoN(n,40)}<span>${n}</span><small>сила ${r} · ${c} мест</small></button>`).join("")}</div></div>`;
- $("nav").innerHTML="";$("fab").innerHTML="";closeMenu()}
-function startGame(n){G=newGame(n,+UI.sd);UI.tab="liga";UI.sub={liga:"table",team:"contracts",more:"stats"};UI.tour=null;UI.so=null;UI.want=UI.give=null;UI.tc=null;save();render()}
-function loadGame(){try{G=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(!G||!G.teams)throw 0;migrate(G);save();render()}catch(e){toast("Сохранение повреждено");G=null;render()}}
+ const m=hasSave()?(startMeta()||{club:null}):null;$("nav").innerHTML="";$("fab").innerHTML="";closeMenu();
+ if(UI.setup){
+  $("app").innerHTML=`<div class="start setup"><button class="back" style="margin:0 0 12px" onclick="closeSetup()">← Главное меню</button><h2 class="sth2">Новая игра</h2>
+  ${m?`<div class="warn">У вас есть сохранённая игра${m.club?` («${esc(m.club)}»)`:""}. Если начать новую, она будет заменена.</div>`:""}
+  <div class="card" style="text-align:left"><div class="cbh"><span>Сложность соперников</span><b>${DIFFS[+UI.sd][1]}</b></div>${chips(DIFFS,UI.sd,"setStartDiff")}<p class="muted sm" style="margin:0">Выбирается один раз при старте и потом не меняется.</p>${hint(DIFF_TXT,"Что меняет сложность")}</div>
+  <h3>Выберите клуб</h3><div class="clubs">${Object.entries(DATA.clubs).sort((a,b)=>b[1][0]-a[1][0]).map(([n,[r,c]])=>`<button class="club" onclick="startGame('${n}')">${logoN(n,40)}<span>${n}</span><small>сила ${r} · ${c} мест</small></button>`).join("")}</div></div>`;return}
+ let card="";
+ if(m){const c=m.club?(PAL[m.club]||["#44505c","#ddd"])[0]:"#44505c",stt=m.phase==="regular"?`Тур ${m.round} из ${m.len}`:m.phase==="post"?"Плей-офф":m.phase==="done"?"Сезон завершён":"",df=DIFFS[m.diff==null?2:m.diff][1];
+  card=`<button class="savec" style="background:linear-gradient(135deg,${hexA(c,.3)},rgba(16,22,28,.97) 70%);border-color:${hexA(c,.4)}" onclick="loadGame()"><div class="svt">Продолжить карьеру</div><div class="svb"><span class="svlg">${m.club?logoN(m.club,60):`<img src="${DATA.logos.tournament}" alt="">`}</span><div class="svm"><b>${m.club?esc(m.club):"Сохранённая игра"}</b>${m.club?`<span>Сезон ${m.season} · ${stt}${m.place?` · ${m.place}-е место`:""}</span>`:""}<em>Сохранено: ${fmtAt(m.at)}</em></div><i>›</i></div>${m.club?`<div class="svf"><span>Сложность <b>${df}</b></span><span>Кубков <b>${m.titles||0}</b></span><span>Сезонов <b>${m.seasons||0}</b></span><span>Касса <b>${m.budget}</b></span></div>`:""}</button>`}
+ else card=`<div class="emptyc"><b>Новая карьера</b><span>Станьте тренером белорусского клуба и ведите его к Кубку Президента.</span></div>`;
+ $("app").innerHTML=`<div class="start home"><div class="hhero"><img class="biglogo" src="${DATA.logos.tournament}" alt=""><h1>Хоккейный менеджер</h1><p class="muted">Betera-Экстралига</p></div>${card}<button class="btn ${m?"ghost":"big"} hbtn" onclick="openSetup()">Новая игра</button><p class="verl">Версия ${APP_VER} · ${APP_BUILD}</p></div>`}
+function startGame(n){if(hasSave()&&!confirm("Начать новую игру за «"+n+"»? Текущее сохранение будет заменено."))return;
+ G=newGame(n,+UI.sd);UI.setup=false;UI.trophy=false;UI.tab="liga";UI.sub={liga:"table",team:"contracts",more:"stats"};UI.tour=null;UI.so=null;UI.want=UI.give=null;UI.tc=null;save();render()}
+function loadGame(){try{G=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(!G||!G.teams)throw 0;migrate(G);UI.setup=false;UI.trophy=false;UI.tab="liga";UI.sub={liga:"table",team:"contracts",more:"stats"};UI.tour=null;UI.so=null;UI.want=UI.give=null;UI.tc=null;UI.mail=false;UI.board=false;UI.draft=null;save();render()}catch(e){toast("Сохранение повреждено");G=null;render()}}
 const TABS=[["liga","🏒","Лига"],["team","👥","Команда"],["fin","💰","Финансы"],["tour","📜","Турниры"],["more","📊","Статистика"],["menu","🚪","Выход"]];
 function tabIco(k,i){return k==="liga"?`<span class="ico"><img class="bl" src="${DATA.logos.tournament}" alt=""></span>`:k==="team"?`<span class="ico">${logoN(G.user,36)}</span>`:`<span>${i}</span>`}
 function goTab(k){UI.tab=k;UI.msg="";UI.so=null;if(k==="tour")UI.tour=null;render()}
@@ -1241,15 +1261,16 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="41",APP_BUILD="10.12.2026 · 08:50 МСК";
-function newGameAsk(){if(confirm('Начать новую игру? Текущее сохранение будет удалено.')){localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);G=null;render()}}
+const APP_VER="42",APP_BUILD="10.12.2026 · 10:05 МСК";
+function newGameAsk(){if(confirm('Начать новую игру? Текущее сохранение будет удалено.')){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;render()}}
+function toMainMenu(){save();G=null;UI.setup=false;UI.trophy=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
  const row=(ic,t,sb,click,cls)=>`<div class="mrw ${cls||""}" onclick="${click}"><span class="mri">${ic}</span><div class="grow"><b>${t}</b>${sb?`<small>${sb}</small>`:""}</div><i>›</i></div>`;
  return `<h3 style="margin-top:4px">Выход</h3>
  <div class="mhero">${logoN(G.user,56)}<div class="grow"><small>Ваш клуб</small><b>${esc(G.user)}</b><span>Сезон ${seasonLabel(G)} · сложность «${df}»</span></div></div>
  <div class="mver"><div><small>Версия игры</small><b>v${APP_VER}</b></div><div class="mvb"><small>Сборка</small><span>${APP_BUILD}</span></div></div>
  <div class="mauto"><i></i>Автосохранение включено — из игры можно просто выходить</div>
- <div class="mgt">Карьера</div><div class="mgrp"><div class="mrw" onclick="openTrophies()"><span class="mri mricup">${cup("gold",26)}</span><div class="grow"><b>Трофеи</b><small>Кубки, награды и достижения тренера</small></div><span class="mcnt">${T.cups.length}</span><i>›</i></div></div>
+ <div class="mgt">Карьера</div><div class="mgrp"><div class="mrw" onclick="openTrophies()"><span class="mri mricup">${cup("gold",26)}</span><div class="grow"><b>Трофеи</b><small>Кубки, награды и достижения тренера</small></div><span class="mcnt">${T.cups.length}</span><i>›</i></div>${row("🏠","Главное меню","Сохранение записано, можно вернуться к выбору","toMainMenu()")}</div>
  <div class="mgt">Справка</div><div class="mgrp">${row("📖","Как играть и о данных","Правила, источники данных","openHelp()")}</div>
  <div class="mgt">Сохранение</div><div class="mgrp">${row("📤","Экспорт сохранения","Скачать файл с прогрессом","exportSave()")}<label class="mrw"><span class="mri">📥</span><div class="grow"><b>Импорт сохранения</b><small>Загрузить файл .json</small></div><i>›</i><input type="file" accept=".json" hidden onchange="importSave(this)"></label></div>
  <div class="mgt">Сезон</div><div class="mgrp">${row("⏩","Досимулировать сезон","Без анимации, до чемпиона","simSeason()")}<div class="mrw static"><span class="mri">🎚️</span><div class="grow"><b>Сложность соперников</b><small>Выбирается при старте новой игры</small></div><em>${df}</em></div></div>
@@ -1814,7 +1835,7 @@ function scoutScreen(){const f=UI.mk,clubs=Object.keys(G.teams).filter(n=>n!==G.
  <p class="muted sm" style="margin:2px 2px 8px">Найдено: ${L.length}${L.length>40?" · показаны первые 40":""}. Нажмите на игрока — откроется карточка с кнопкой «Запросить трансфер».</p>`+(rows||`<p class="muted" style="text-align:center;margin:24px 0">Никого не найдено.<br><span class="sm">Смягчите фильтры.</span></p>`)+
  hint("Здесь можно искать игроков во всех клубах лиги по позиции, возрасту, рейтингу и сроку контракта. Звезда добавляет игрока в избранное. Цена — оценка игрока; клуб обычно просит 100–120% этой суммы. Заявка делается из карточки игрока. ⏳ — клуб временно отказывается говорить об этом игроке.","О поиске")}
 function toggleList(id){const f=findP(id);if(!f||f.t.name!==G.user)return;f.p.listed=!f.p.listed;save();if(PD===id)renderP();else render(true);toast(f.p.listed?"Игрок выставлен на трансфер: ждите предложений в почте":"Игрок снят с трансфер-листа")}
-function boot(){if(hasSave()){try{G=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(!G.teams)throw 0;migrate(G)}catch(e){G=null}}render()}
+function boot(){G=null;render()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 
 </script></body></html>
