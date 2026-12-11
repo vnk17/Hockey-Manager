@@ -485,11 +485,12 @@ main h4{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--mut);margi
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes goalPop{0%{transform:scale(1)}30%{transform:scale(1.4);color:var(--neon);text-shadow:0 0 14px var(--neon)}100%{transform:scale(1)}}
 @keyframes goalGlow{0%{box-shadow:0 0 0 0 rgba(180,255,0,.5)}100%{box-shadow:0 0 0 22px rgba(180,255,0,0)}}
-main.mv{animation:tabIn .22s ease-out}
+main.tabin{animation:tabIn .22s ease-out}
 .anim>*{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
 .gl2{display:inline-block;animation:goalPop .9s ease-out}
 .scr.gf{animation:goalGlow .9s ease-out;border-radius:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
 <script>window.onerror=function(m,s,l,c){var d=document.getElementById("app");if(d)d.innerHTML='<pre style="color:#ff8a80;white-space:pre-wrap;padding:16px;font-size:13px">Ошибка запуска: '+m+' (строка '+l+')</pre>'}</script>
@@ -1398,7 +1399,7 @@ function render(keep){const keepY=window.scrollY||0;
  const st=standings(G),place=st.findIndex(t=>t.name===G.user)+1;
  const head=`<header><div class="hdc lk" onclick="openT('${G.user}')">${logo(G.user,30)}<div class="hd"><b>${G.user}</b><span>${seasonLabel(G)} · тур ${G.round}/${G.schedule.length} · ${place}-е место</span></div></div>${boardBtn()}${mailBtn()}<div class="bud">${Math.round(G.budget)}<small>тыс.$</small></div></header>`;
  const scr={liga:screenLiga,team:screenTeam,fin:screenFin,more:screenMore,tour:screenTour,menu:screenMenu}[UI.tab]();
- const _pk=UI.tab+"/"+(UI.sub&&UI.sub[UI.tab]||"");$("app").innerHTML=head+`<main class="${UI._pk&&UI._pk!==_pk&&!keep?"mv":""}">${scr}</main>`;UI._pk=_pk;
+ const _pk=UI.tab+"/"+(UI.sub&&UI.sub[UI.tab]||"");$("app").innerHTML=head+`<main class="${UI._pk&&UI._pk!==_pk&&!keep?"tabin":""}">${scr}</main>`;UI._pk=_pk;
  const cur=TABS.find(x=>x[0]===UI.tab);
  $("nav").innerHTML=`<button class="mbtn" onclick="openMenu()"><span class="mi">☰</span><b>Меню</b><small>${cur[2]}</small><span class="car">▲</span></button>`;
  let lab;
@@ -1913,7 +1914,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.3.6",APP_BUILD="12.12.2026 · 00:30 МСК";
+const APP_VER="0.3.7",APP_BUILD="12.12.2026 · 00:45 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
