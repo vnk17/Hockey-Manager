@@ -455,6 +455,7 @@ html.light .fot.win .sdb{background:#e8eef3;color:#2c3e4d;border-color:#b9c7d2}
 .plr{flex:none;min-width:32px;height:32px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 .pav{border-radius:50%;object-fit:cover;object-position:top center;flex:none;background:#1b2631;display:block}
 .thsw{position:fixed;top:10px;right:10px;z-index:40;display:none;gap:4px;padding:4px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.thsw button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center}.thsw button.on{background:var(--neon,#b4ff00);color:#10170a}.thsw .ic{width:20px;height:20px}
+.tpki{width:48px;height:48px;padding:4px}.tpki img,.lgi img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.lgi img{width:38px;height:38px}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
 <script>window.onerror=function(m,s,l,c){var d=document.getElementById("app");if(d)d.innerHTML='<pre style="color:#ff8a80;white-space:pre-wrap;padding:16px;font-size:13px">Ошибка запуска: '+m+' (строка '+l+')</pre>'}</script>
@@ -1881,7 +1882,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="82",APP_BUILD="12.12.2026 · 02:00 МСК";
+const APP_VER="84",APP_BUILD="12.12.2026 · 03:00 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2978,23 +2979,31 @@ const _sTour2=screenTour;screenTour=function(){
  if(sub==="list"&&UI.topen==="wc")return `<button class="back" style="margin:2px 0 10px" onclick="UI.topen=null;render(true)">← Турниры</button><h3 style="margin-top:4px">Чемпионат мира</h3>`+wcView();
  return `<h3 style="margin-top:4px">${sub==="hist"?"История":"Турниры"}</h3>`+nav+(sub==="hist"?trnHist():trnList())};
 
-/* ===== v82: фото ===== */
-const PH_P={"мурашов": "neman-grodno/18_Иван Мурашов (1)-179x190.jpg", "кораблев": "neman-grodno/81_Владимир Кораблёв (1)-179x190.jpg", "поддубный": "neman-grodno/96_Герман Поддубный (1)-179x190.jpg", "авраменко": "neman-grodno/Авраменко.jpg", "газдевич": "neman-grodno/Газдевич.jpg", "грецкий": "neman-grodno/Грецкий.jpg", "гулев": "neman-grodno/Гулев.jpg", "елисеев": "neman-grodno/Елисеев.jpg", "жилюк": "neman-grodno/Жилюк.jpg", "капустин": "neman-grodno/Капустин.jpg", "карнаухов": "neman-grodno/Карнаухов.jpg", "клопов": "neman-grodno/Клопов.jpg", "козячий": "neman-grodno/Козячий.jpg", "криштофик": "neman-grodno/Криштофик.jpg", "куль": "neman-grodno/Куль.jpg", "лисовец": "neman-grodno/Лисовец.jpg", "макеев": "neman-grodno/Макеев.jpg", "малашкевич": "neman-grodno/Малашкевич.jpg", "омелюсик": "neman-grodno/Омелюсик.jpg", "осипков": "neman-grodno/Осипков.jpg", "севко": "neman-grodno/Севко.jpg", "сергиевский": "neman-grodno/Сергиевский.jpg", "соколовский": "neman-grodno/Соколовский.jpg", "усков": "neman-grodno/Усков.jpg", "усс": "neman-grodno/Усс.jpg", "фурса": "neman-grodno/Фурса.jpg", "шапурко": "neman-grodno/Шапурко.jpg"};
-const PH_C={"neman-grodno":"Неман Гродно"};
+/* ===== v84 ===== */
+const PH={bel:{"neman-grodno":{"мурашов": "18_Иван Мурашов (1)-179x190.jpg", "кораблев": "81_Владимир Кораблёв (1)-179x190.jpg", "поддубный": "96_Герман Поддубный (1)-179x190.jpg", "авраменко": "Авраменко.jpg", "газдевич": "Газдевич.jpg", "грецкий": "Грецкий.jpg", "гулев": "Гулев.jpg", "елисеев": "Елисеев.jpg", "жилюк": "Жилюк.jpg", "капустин": "Капустин.jpg", "карнаухов": "Карнаухов.jpg", "клопов": "Клопов.jpg", "козячий": "Козячий.jpg", "криштофик": "Криштофик.jpg", "куль": "Куль.jpg", "лисовец": "Лисовец.jpg", "макеев": "Макеев.jpg", "малашкевич": "Малашкевич.jpg", "омелюсик": "Омелюсик.jpg", "осипков": "Осипков.jpg", "севко": "Севко.jpg", "сергиевский": "Сергиевский.jpg", "соколовский": "Соколовский.jpg", "усков": "Усков.jpg", "усс": "Усс.jpg", "фурса": "Фурса.jpg", "шапурко": "Шапурко.jpg"}}};
+const PH_SLUG={"Юность-Минск":"iunost-minsk","Неман Гродно":"neman-grodno","Славутич Смоленск":"slavutich-smolensk","Шахтёр Солигорск":"shakhter-soligorsk","Химик Новополоцк":"khimik-novopolotsk","Могилёв":"mogilev","Металлург Жлобин":"metallurg-zhlobin","Локомотив Орша":"lokomotiv-orsha","Лида":"lida","Динамо-Молодечно":"dinamo-molodechno","Гомель":"gomel","Витебск":"vitebsk","Брест":"brest","Авиатор Барановичи":"aviator-baranovich"};
+const PH_LG="bel";
 const phKey=n=>String(n||"").trim().split(/\s+/).pop().toLowerCase().replace(/ё/g,"е");
-function phUrl(p){try{const f=PH_P[phKey(p.n)];if(!f)return null;const fp=findP(p.id);if(!fp||fp.t.name!==PH_C[f.split("/")[0]])return null;return "photos/players/"+f.split("/").map(encodeURIComponent).join("/")}catch(e){return null}}
-const phE=p=>{const u=phUrl(p);return u?`<img src="${u}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:""};
-function phHero(p){const u=phUrl(p);return u?`<div class="phero"><img src="${u}" alt="" onerror="this.parentNode.remove()"></div>`:""}
+function phUrl(p){try{const fp=findP(p.id);if(!fp)return null;const sl=PH_SLUG[fp.t.name];if(!sl)return null;const f=(PH[PH_LG][sl]||{})[phKey(p.n)];if(!f)return null;return ["photos",PH_LG,"players",sl,f].map(encodeURIComponent).join("/")}catch(e){return null}}
+function phFb(im){if(!im.dataset.fb){im.dataset.fb="1";im.src=im.src.replace("/photos/"+PH_LG+"/players/","/photos/players/")}else im.style.visibility="hidden"}
+const phE=p=>{const u=phUrl(p);return u?`<img src="${u}" alt="" loading="lazy" onerror="phFb(this)">`:""};
+function phHero(p){const u=phUrl(p);return u?`<div class="phero"><img src="${u}" alt="" onerror="phFb(this)"></div>`:""}
 function phRpd(p){const u=phUrl(p);return u?`<div class="rpd rpph" style="--c:${rcol(p.ovr)}">${phE(p)}</div>`:`<div class="rpd" style="--c:${rcol(p.ovr)}"><u>${p.ovr}</u></div>`}
 const phRpo=p=>phUrl(p)?`<small class="rpo">OVR ${p.ovr}</small>`:"";
 const phBo=p=>phUrl(p)?`<div class="bo bph" style="--c:${rcol(p.ovr)}">${phE(p)}</div>`:`<div class="bo" style="--c:${rcol(p.ovr)}">${p.ovr}</div>`;
 const phO=p=>phUrl(p)?` · ${p.ovr}`:"";
 const phPlo=p=>phUrl(p)?`<div class="plo pph2" style="--c:${rcol(p.ovr)}">${phE(p)}</div>`:`<div class="plo" style="--c:${rcol(p.ovr)}">${p.ovr}</div>`;
 const phPlr=p=>phUrl(p)?`<div class="plr" style="--c:${rcol(p.ovr)}">${p.ovr}</div>`:"";
-function phAv(it,sz){try{if(it.id){const f=findP(it.id);if(f){const u=phUrl(f.p);if(u)return `<img class="pav" style="width:${sz}px;height:${sz}px" src="${u}" alt="" loading="lazy">`}}}catch(e){}return logo(it.club,sz)}
+function phAv(it,sz){try{if(it.id){const f=findP(it.id);if(f){const u=phUrl(f.p);if(u)return `<img class="pav" style="width:${sz}px;height:${sz}px" src="${u}" alt="" loading="lazy" onerror="phFb(this)">`}}}catch(e){}return logo(it.club,sz)}
 const PH_T={khl:"KHL.jpg",vhl:"VHL.jpg",pol:"POL.jpg",del:"del.jpg",kaz:"Kazahstan.jpg"};
 TOURNEYS.forEach(t=>{if(PH_T[t.id])t.img="photos/tournaments/"+PH_T[t.id]});
 const PHL={"КХЛ":"KHL.jpg","ВХЛ":"VHL.jpg","DEL":"del.jpg","Polska Hokej Liga":"POL.jpg","Чемпионат Казахстана":"Kazahstan.jpg"};
+/* единый размер логотипов турниров: обрезаем белые поля и вписываем в квадрат */
+function trimLogo(im){try{if(im.dataset.tr)return;im.dataset.tr="1";const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let X_=0;X_<w;X_++){const i=(y*w+X_)*4;if(d[i+3]>40&&(d[i]<235||d[i+1]<235||d[i+2]<235)){if(X_<x0)x0=X_;if(X_>x1)x1=X_;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<0)return;const bw=x1-x0+1,bh=y1-y0+1,S=Math.max(bw,bh),pad=Math.round(S*.04),T=128,k=(T-2*pad*T/(S+2*pad))/S,sc=T/(S+2*pad);
+ const o=document.createElement("canvas");o.width=o.height=T;const q=o.getContext("2d");q.fillStyle="#fff";q.fillRect(0,0,T,T);q.drawImage(c,x0,y0,bw,bh,(T-bw*sc)/2,(T-bh*sc)/2,bw*sc,bh*sc);im.src=o.toDataURL("image/png")}catch(e){}}
+document.addEventListener("load",e=>{const im=e.target;if(im&&im.tagName==="IMG"&&/photos\/tournaments\//.test(im.getAttribute("src")||""))trimLogo(im)},true);
 IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>';
 IC.moon='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
 (function(){const d=document.createElement("div");d.id="thsw";d.className="thsw";d.innerHTML=`<button data-t="light" onclick="setTheme('light')" aria-label="Светлая тема">${ico("sun")}</button><button data-t="dark" onclick="setTheme('dark')" aria-label="Тёмная тема">${ico("moon")}</button>`;document.body.appendChild(d)})();
