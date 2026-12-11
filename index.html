@@ -764,7 +764,7 @@ function assignAI(G){Object.values(G.teams).forEach(t=>{t.ai=t.name!==G.user});c
   t.tacName=pick(pool);t.tac={...PRESETS[t.tacName]}})}
 function applyTactic(G){const U=G.teams[G.user];U.tac={...G.tactics[G.tactic]};U.tacName=G.tactic}
 function startSeason(G){G.form=[];G.boardEv=[];G.schedule=makeSchedule(Object.keys(G.teams));G.round=0;G.results=[];G.phase="regular";G.post=null;G.champion=null;G.fin=[];G.poGames=0;G.awardsReg=null;G.awardsSea=null;G.lastAtt=null;G.neg={};
- Object.values(G.teams).sort((a,b)=>b.rating-a.rating).forEach((t,i)=>t.rank0=i+1);G.finOne=[];G.subsidy=calcSubsidy(G);G.sp=mkSponsor(G,"A");invOf(G);G.spx=[null,null,null,null];G.spxPool=null;invDecay(G);Object.values(G.teams).forEach(ensureCpt);G.goals=buildGoals(G);G.mail=(G.mail||[]).map(m=>m.st==="open"?(m.kind==="info"?Object.assign(m,{st:"done",res:m.text}):Object.assign(m,{st:"expired",res:"Срок истёк"})):m);G.mail=G.mail.filter(m=>!(m.kind==="info"&&m.sub==="Цели на сезон"))}
+ Object.values(G.teams).sort((a,b)=>b.rating-a.rating).forEach((t,i)=>t.rank0=i+1);G.finOne=[];G.subsidy=calcSubsidy(G);if(G.sp&&G.sp.left>1&&G.sp.club===G.user){G.sp.left--}else{G.sp=null}invOf(G);G.spx=[null,null,null,null];G.spxPool=null;invDecay(G);Object.values(G.teams).forEach(ensureCpt);G.goals=buildGoals(G);G.mail=(G.mail||[]).map(m=>m.st==="open"?(m.kind==="info"?Object.assign(m,{st:"done",res:m.text}):Object.assign(m,{st:"expired",res:"Срок истёк"})):m);G.mail=G.mail.filter(m=>!(m.kind==="info"&&m.sub==="Цели на сезон"))}
 const GSTAGES=["Не попал в плей-офф","Плей-ин","1/4 финала","1/2 финала","Финалист","Чемпион"];
 const GSTAGE_TXT={"Финалист":"Выйти в финал","1/2 финала":"Дойти до 1/2 финала","1/4 финала":"Дойти до 1/4 финала"};
 const trustLabel=t=>t>=85?"Руководство в восторге":t>=70?"Руководство довольно":t>=50?"Руководство в целом удовлетворено":t>=30?"Руководство недовольно":t>=15?"На грани увольнения":"Увольнение неизбежно";
@@ -1036,7 +1036,7 @@ function invDecay(G){const i=invOf(G);for(const [k,v] of Object.entries(G.invP||
 const ABON=[{n:"Без абонементов",share:0,disc:0,bonus:0},{n:"Стандарт",share:.2,disc:.1,bonus:.05},{n:"Широкая программа",share:.35,disc:.2,bonus:.08}];
 const SP_DEF={A:{n:"Полесье Банк",tag:"Надёжный",fix:.88,bon:0,need:0},B:{n:"СтройАльянс",tag:"С бонусами",fix:.72,bon:.45,need:2},C:{n:"Неман-Телеком",tag:"Рискованный",fix:.60,bon:1.2,need:4}};
 const invOf=G=>{const i=G.inv||(G.inv={});for(const k of Object.keys(INV_DEF))if(i[k]==null)i[k]=0;return i};
-const sponBase=G=>Math.max(200,(15+(lrt(G.teams[G.user])-50)*2.2)*26*ECO().sp);
+const sponBase=G=>Math.max(200,(15+(lrt(G.teams[G.user])-50)*2.2)*26*ECO().sp*(1+.03*(G.spLoy||0)));
 const mkSponsor=(G,id)=>{const d=SP_DEF[id],b=sponBase(G);return{id,fix:Math.round(b*d.fix),bonus:Math.round(b*d.bon),need:d.need}};
 const calcSubsidy=G=>Math.round((450-(lrt(G.teams[G.user])-50)*6)*(.6+.8*(G.trust==null?60:G.trust)/100));
 const payrollYear=G=>all_(G.teams[G.user]).reduce((s,p)=>s+pay(p),0)*26;
@@ -1080,7 +1080,7 @@ function mkFinEvent(G){const k=moneyK(G),cl_=clock(G);
 function findPT(id){for(const t of Object.values(G.teams))for(const pos of["G","D","F"])if(t.p[pos].some(p=>p.id===id))return t.name;return null}
 function genMail(G){G.mail=G.mail||[];G.mid=G.mid||0;const cl_=clock(G);
  for(const m of G.mail){if(m.st!=="open"||m.kind==="info"||m.kind==="offer")continue;
-  const ok=m.kind==="fin"||(m.kind==="cmp"?(findPT(m.pid)===G.user):(findPT(m.pid)===G.user&&findPT(m.oid||m.pid)===(m.kind==="swap"?m.from:G.user)));
+  const ok=m.kind==="fin"||m.kind==="evt"||(m.kind==="cmp"?(findPT(m.pid)===G.user):(findPT(m.pid)===G.user&&findPT(m.oid||m.pid)===(m.kind==="swap"?m.from:G.user)));
   if(m.exp<=cl_||!ok){m.st="expired";m.res=m.exp<=cl_?"Срок истёк":"Предложение утратило силу";if(m.kind==="cmp"&&ok){const f=findP(m.pid);if(f)f.p.unh=(f.p.unh||0)+1}}}
  if(G.mail.length>40)G.mail=G.mail.slice(-40);
  if(G.mail.filter(m=>m.st==="open"&&m.kind!=="info"&&m.kind!=="offer").length>=3)return 0;
@@ -1914,13 +1914,13 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.3.7",APP_BUILD="12.12.2026 · 00:45 МСК";
+const APP_VER="0.4.0",APP_BUILD="12.12.2026 · 01:20 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
  const row=(ic,t,click,cls,ex)=>`<div class="mrw ${cls||""}" onclick="${click}"><span class="mri">${ic}</span><div class="grow"><b>${t}</b></div>${ex||""}<i>›</i></div>`;
  return `<h3 style="margin:2px 0 8px">Настройки</h3><div class="mtop">${logoN(G.user,38)}<div class="grow"><b>${esc(G.coach||G.user)}</b><small>${G.coach?esc(G.user)+" · ":""}${seasonLabel(G)} · «${df}»</small></div></div>
- <div class="mgrp">${row("🏛️","Зал славы","openHof()","",`<span class="mcnt">${(G.hof||[]).length}</span>`)}${row("🏆","Трофеи","openTrophies()","",`<span class="mcnt">${T.cups.length}</span>`)}${row("🌍","Мировой рейтинг","openWorld()","")}</div>
+ <div class="mgrp">${row("🏛️","Зал славы","openHof()","",`<span class="mcnt">${(G.hof||[]).length}</span>`)}${row("🏆","Трофеи","openTrophies()","",`<span class="mcnt">${T.cups.length}</span>`)}${row("🌍","Мировой рейтинг","openWorld()","")}${row("🎯","Карьерные цели","openCareer()","",`<span class="mcnt">${((G.cg&&G.cg.list)||[]).filter(g=>g.st==="open").length}</span>`)}${row("🤝","Спонсорские контракты","sponsorGate()","")}</div>
  <div class="mgrp"><div class="thm"><button class="${LT()?"":"on"}" onclick="setTheme('dark')"><i class="sw d"></i>Тёмная</button><button class="${LT()?"on":""}" onclick="setTheme('light')"><i class="sw l"></i>Светлая</button></div><div class="thm"><button class="${NEU()?"":"on"}" onclick="setNeutral(false)">Эмблемы клубов</button><button class="${NEU()?"on":""}" onclick="setNeutral(true)">Нейтральные</button></div></div>
  <div class="mgrp">${row("📖","Как играть","openHelp()")}${row("⏩","Досимулировать сезон","simSeason()")}${row("📤","Экспорт сохранения","exportSave()")}<label class="mrw"><span class="mri">📥</span><div class="grow"><b>Импорт сохранения</b></div><i>›</i><input type="file" accept=".json" hidden onchange="importSave(this)"></label>${row("🏠","Главное меню","toMainMenu()")}${row("🗑️","Новая игра","newGameAsk()","dngr")}</div>
  <p class="mfoot">Hockey Manager · v${APP_VER} · ${APP_BUILD}</p>`}
@@ -3368,4 +3368,109 @@ const _ns036=newSeason;newSeason=function(G_){const T0=G_.teams[G_.user];G_.prev
  try{const p=G_.arenaProj;if(p){if(p.club!==G_.user)G_.arenaProj=null;else if(p.due<=G_.season){const T=G_.teams[G_.user];if(!T.cap0)T.cap0=T.cap;T.cap+=p.seats;G_.arenaProj=null;boardMail(G_,"Арена расширена","Строительство завершено: вместимость арены выросла на "+p.seats+" мест, теперь она вмещает "+T.cap+" зрителей.")}}}catch(e){console.error(e)}return r};
 (function(){["pd","td","hp","bd","ml","ov"].forEach(id=>{const el=document.getElementById(id);if(!el)return;let had=false;new MutationObserver(()=>{const has=el.innerHTML.length>0;if(has&&!had){el.classList.add("anim");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("anim"),360)}had=has}).observe(el,{childList:true})});
  const ov=document.getElementById("ov");if(ov)new MutationObserver(ms=>{for(const m of ms){let n=m.target;if(n.nodeType===3)n=n.parentNode;if(!n||(n.id!=="sa"&&n.id!=="sb"))continue;const v=+n.textContent||0,o=+(n.dataset.v||0);n.dataset.v=v;if(v>o){n.classList.remove("gl2");void n.offsetWidth;n.classList.add("gl2");const sc=n.closest(".scr");if(sc){sc.classList.remove("gf");void sc.offsetWidth;sc.classList.add("gf")}}}}).observe(ov,{subtree:true,childList:true,characterData:true})})();
+
+/* ===== Спонсоры, события, карьерные цели ===== */
+const slab=n=>{const y=2026+n-1;return y+"/"+String((y+1)%100).padStart(2,"0")};
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function spxMake(i,id){const d=SPX.find(x=>x.id===id),b=sponBase(G);G.spx=G.spx||[null,null,null,null];G.spx[i]={id:d.id,n:d.n,ind:d.ind,k:d.k,t:spxTgt(d),fix:Math.round(b*d.f),bn:Math.round(b*d.bn),pn:Math.round(b*d.pn),pk:d.pk,pt:d.pt,trust:d.tr||0,st:"open"}}
+const sponsorReady=()=>!!G.sp&&(G.spx||[]).filter(Boolean).length>=2;
+function sponsorAuto(silent){let n=0;if(!G.sp){G.sp=Object.assign(mkSponsor(G,"A"),{club:G.user,yrs:1,left:1,signedS:G.season});n++}
+ G.spx=G.spx||[null,null,null,null];const used=new Set(G.spx.filter(Boolean).map(x=>x.id)),list=SPX.filter(d=>spxPool(G).includes(d.id)&&!used.has(d.id)).sort((a,b)=>a.pn-b.pn||a.bn-b.bn);
+ for(const d of list){if(G.spx.filter(Boolean).length>=2)break;const i=G.spx.findIndex(x=>!x);if(i<0)break;spxMake(i,d.id);n++}
+ save();if(!silent){render(true);toast("Контракты подобраны автоматически")}return n}
+setSponsor=function(id,yrs){yrs=yrs||1;if(G.phase!=="regular"||G.round>=6)return toast("Контракт на сезон уже подписан");
+ if(G.sp&&G.sp.left>1&&G.sp.signedS!==G.season&&G.sp.club===G.user)return toast("Действует контракт на 2 сезона — расторгнуть нельзя");
+ const o=mkSponsor(G,id);if(yrs===2)o.fix=Math.round(o.fix*1.06);Object.assign(o,{club:G.user,yrs,left:yrs,signedS:G.season});G.sp=o;save();render(true);toast("Титульный спонсор: «"+SP_DEF[id].n+"» · "+yrs+" сез.")};
+function signTitle(id,yrs){setSponsor(id,yrs);if(UI.gate)sponsorGate()}
+function sponsorGateHtml(){const ok=sponsorReady(),np=(G.spx||[]).filter(Boolean).length,loy=G.spLoy||0,can=spxCan();
+ const cards=["A","B","C"].map(id=>{const d=SP_DEF[id],o=mkSponsor(G,id),cur=G.sp&&G.sp.id===id,risk=id==="A"?"ok":id==="B"?"warn":"bad";
+  return `<div class="spl"><div class="sph"><b>${d.n}</b><span class="gpill ${risk}">${d.tag}</span></div><small>Фикс ${o.fix} тыс.$ за сезон${o.bonus?` · бонус +${o.bonus} за «${GSTAGES[o.need]}»`:" · без бонусов"}</small>${cur?`<small class="pos">✔ Подписан: ${G.sp.left>1?"ещё "+G.sp.left+" сез.":"на этот сезон"}</small>`:""}${can?`<div class="row"><button class="btn" onclick="signTitle('${id}',1)">1 сезон</button><button class="btn ghost" onclick="signTitle('${id}',2)">2 сезона · фикс +6%</button></div>`:""}</div>`}).join("");
+ return `<div class="pdc"><div class="topbar"><button class="back" onclick="UI.gate=false;closeHelp()">← Назад</button><span>🤝 Спонсорские контракты</span></div>
+ <p class="muted sm" style="margin:6px 4px">Для сезона обязательны титульный спонсор и минимум 2 партнёра. Менять договоры можно до 6-го тура, после этого они действуют до конца сезона.</p>
+ <div class="spl"><div class="sph"><b>Статус</b><span class="gpill ${ok?"ok":"bad"}">${ok?"Готово":"Не хватает"}</span></div><small>Титульный: ${G.sp?SP_DEF[G.sp.id].n:"не выбран"} · партнёры: ${np} из 2+ · лояльность спонсоров: ${loy>0?"+":""}${loy} (${loy>0?"предложения выгоднее на "+loy*3+"%":loy<0?"предложения хуже на "+(-loy*3)+"%":"без поправки"})</small></div>
+ <h4>Титульный спонсор</h4>${cards}<h4>Партнёры сезона</h4>${spxHtml()}
+ <div class="row"><button class="btn ghost" onclick="sponsorAuto()">Подобрать автоматически</button><button class="btn big" onclick="sponsorDone()">Готово</button></div></div>`}
+function sponsorGate(){UI.gate=true;$("hp").innerHTML=sponsorGateHtml();$("hp").className="on"}
+function sponsorBack(){if(UI.gate)sponsorGate();else closeHelp()}
+function sponsorDone(){if(!sponsorReady())return toast("Нужен титульный спонсор и минимум 2 партнёра");UI.gate=false;closeHelp();render(true)}
+const _sgn=spxSign;spxSign=function(i,id){const g=UI.gate;_sgn(i,id);if(g)sponsorGate()};
+const _sdr=spxDrop;spxDrop=function(i){const g=UI.gate;_sdr(i);if(g)sponsorGate()};
+const _sop=spxOpen;spxOpen=function(i){_sop(i);if(UI.gate){const b=document.querySelector("#hp .back");if(b)b.setAttribute("onclick","sponsorBack()")}};
+const _pnF=playNext;playNext=function(){if(G&&G.phase==="regular"&&!G.fired&&!sponsorReady()){if(G.round>=6){sponsorAuto(true);toast("Не хватало контрактов — спонсоры подобраны автоматически")}else return sponsorGate()}return _pnF()};
+const _ssF=sponsorsSettle;sponsorsSettle=function(G_,w){const bf=(G_.spx||[]).map(s=>s&&s.st),out=_ssF(G_,w);(G_.spx||[]).forEach((s,i)=>{if(s&&bf[i]==="open"&&s.st!=="open")G_.spLoy=clampN((G_.spLoy||0)+(s.st==="done"?1:-1),-5,5)});return out};
+const _se=sponsorEnd;sponsorEnd=function(G_){const sp=G_.sp;if(sp&&sp.bonus&&G_.post){const r=G_.post.results[G_.user]||"Не попал в плей-офф";G_.spLoy=clampN((G_.spLoy||0)+(GSTAGES.indexOf(r)>=sp.need?1:-1),-5,5)}return _se(G_)};
+/* --- события --- */
+function evtCost(k){return Math.max(30,Math.round(sponBase(G)*k))}
+function evtMake(G_,force){const T=G_.teams[G_.user],P=all_(T);if(!P.length)return null;const healthy=P.filter(p=>!(p.inj>0)).sort((a,b)=>b.ovr-a.ovr);
+ const ag=P.filter(p=>(p.ct||0)<=2&&p.ovr>=((T.p[p.pos].map(q=>q.ovr).sort((a,b)=>b-a))[Math.min(STARTERS[p.pos]-1,T.p[p.pos].length-1)]||0)-3);
+ const ks=[],ws=[];if(healthy.length){ks.push("inj");ws.push(3)}if(P.length>=8){ks.push("row");ws.push(2)}if(ag.length){ks.push("agent");ws.push(3)}if(G_.bg&&Object.keys(G_.bg).length){ks.push("lg");ws.push(2)}
+ const kind=force&&ks.includes(force)?force:wchoice(ks,ws);G_.mid=(G_.mid||0)+1;const m={id:G_.mid,kind:"evt",st:"open",sub:"evt",ev:kind,exp:clock(G_)+6};
+ if(kind==="inj"){const p=healthy[ri(0,Math.min(2,healthy.length-1))],w=ri(5,12),c=evtCost(.12);Object.assign(m,{pid:p.id,w,c,title:"Травма звезды",ic:"🚑",
+   body:`У ${p.n} (${p.ovr}) серьёзная травма. Врачи называют срок: ${w} ${w<5?"тура":"туров"} без игр.`,opts:[["a",`Частная клиника · −${c} тыс.$ · ≈${Math.ceil(w/2)} тур.`],["b",`Обычное лечение · бесплатно · ${w} тур.`],["c",`Выпустить раньше срока · ≈${Math.ceil(w/3)} тур. · 40% риск −2 к рейтингу`,"ghost"]]})}
+ else if(kind==="row"){const a=pick(P);let b=pick(P.filter(x=>x!==a));const c=evtCost(.08);Object.assign(m,{pid:a.id,pid2:b.id,c,title:"Скандал в раздевалке",ic:"💢",
+   body:`Между ${a.n} и ${b.n} вспыхнул конфликт: игроки ругаются прямо на тренировках, команда напряжена.`,opts:[["a","Публично наказать обоих · доверие +1, оба недовольны"],["b","Поговорить лично · 60% на мир, иначе доверие −1","ghost"],["c",`Командный выезд · −${c} тыс.$ · настроение команды лучше`]]})}
+ else if(kind==="agent"){const p=pick(ag),c=evtCost(.06);Object.assign(m,{pid:p.id,c,title:"Конфликт с агентом",ic:"🕴️",
+   body:`Агент ${p.n} (${p.ovr}, контракт ещё ${p.ct||0} сез.) требует улучшить условия и намекает на интерес других клубов.`,opts:[["a","Повысить зарплату на 10% · игрок доволен"],["b","Отказать · игрок недоволен","ghost"],["c",`Разовый бонус · −${c} тыс.$ · напряжение спадает`]]})}
+ else{const lg0=pick(Object.keys(G_.bg)),B=G_.bg[lg0],cand=P.filter(p=>p.age<=32&&!sellCheck(G_,p)).sort((a,b)=>b.ovr-a.ovr).slice(0,5),buyers=Object.values(B.teams).filter(x=>all_(x).length<MAXR);
+  if(!cand.length||!buyers.length){G_.mid--;return null}const p=pick(cand),by=pick(buyers),price=Math.round(sellPrice(p)*1.5);
+  Object.assign(m,{pid:p.id,bn:by.name,lg:lg0,price,title:"Интерес из другой лиги",ic:"🌍",body:`Клуб «${by.name}» (${LGDEF[lg0].short}) хочет выкупить ${p.n} (${p.ovr}) за ${price} тыс.$ — это на 50% выше обычной цены.`,
+   opts:[["a",`Продать · +${price} тыс.$`],["b","Отказать","ghost"],["c",`Запросить ${Math.round(price*1.3)} тыс.$ · 35% согласие`,"ghost"]]})}
+ G_.mail.push(m);return m}
+function eventTick(G_){if(G_.phase!=="regular"||G_.round<4||G_.round>G_.schedule.length-6)return;if((G_.mail||[]).some(m=>m.kind==="evt"&&m.st==="open"))return;
+ G_.evN=G_.evN&&G_.evN.s===G_.season?G_.evN:{s:G_.season,n:0};if(G_.evN.n>=4||rnd()>.05)return;const m=evtMake(G_);if(m){G_.evN.n++;try{toast("✉️ Новое событие: "+m.title)}catch(e){}}}
+const _mc=mailCard;mailCard=function(m){if(m.kind!=="evt")return _mc(m);const open=m.st==="open",b=o=>`<button class="mb ${o[2]||""}" onclick="mailAct(${m.id},'${o[0]}')">${esc(o[1])}</button>`;
+ return `<div class="mc inf ${open?"":"done"}"><div class="mch"><span class="mcav">${m.ic}</span><b>${esc(m.title)}</b><small>событие</small></div>${open?`<div class="mcb">${esc(m.body)}</div><div class="mca" style="flex-direction:column;align-items:stretch">${m.opts.map(b).join("")}</div>`:`<div class="mcr">${esc(m.res||"")}</div>`}</div>`};
+function evtAct(m,a){const p=findP(m.pid),X=p&&p.p,T=me();const fin=(r,tt)=>mailDone(m,r,tt);
+ if(!X||(p.t&&p.t.name!==G.user)){m.st="expired";m.res="Ситуация утратила актуальность";save();return renderMail()}
+ if(m.ev==="inj"){if(a==="a"){if(m.c>G.budget)return toast("Не хватает денег");G.budget-=m.c;finOne(G,"Лечение: "+X.n,-m.c);X.inj=Math.max(1,Math.ceil(m.w/2));return fin(`Частная клиника: ${X.n} вернётся через ${X.inj} тур.`)}
+  if(a==="b"){X.inj=m.w;return fin(`Обычное лечение: ${X.n} пропустит ${m.w} тур.`)}
+  X.inj=Math.max(1,Math.ceil(m.w/3));if(rnd()<.4){X.ovr-=2;sortAuto(T);return fin(`${X.n} вернётся через ${X.inj} тур., но потерял 2 пункта рейтинга`)}return fin(`${X.n} вернётся через ${X.inj} тур. без последствий`)}
+ if(m.ev==="row"){const Y=(findP(m.pid2)||{}).p;if(a==="a"){addTrust(G,1);unh(X,2);if(Y)unh(Y,2);return fin("Оба наказаны: руководство довольно, игроки недовольны")}
+  if(a==="b"){if(rnd()<.6){unh(X,-1);if(Y)unh(Y,-1);return fin("Разговор помог: конфликт исчерпан")}addTrust(G,-1);unh(X,1);if(Y)unh(Y,1);return fin("Разговор не помог: напряжение осталось, доверие −1")}
+  if(m.c>G.budget)return toast("Не хватает денег");G.budget-=m.c;finOne(G,"Командный выезд",-m.c);all_(T).forEach(q=>{if(q.unh>0)q.unh--});return fin("Командный выезд: настроение в команде улучшилось")}
+ if(m.ev==="agent"){if(a==="a"){X.sal=+(X.sal*1.1).toFixed(2);if(X.nsal!=null)X.nsal=+(X.nsal*1.1).toFixed(2);X.unh=Math.max(0,(X.unh||0)-2);return fin(`${X.n}: зарплата повышена на 10%`)}
+  if(a==="b"){unh(X,2);return fin(`${X.n} недоволен отказом`)}if(m.c>G.budget)return toast("Не хватает денег");G.budget-=m.c;finOne(G,"Бонус игроку: "+X.n,-m.c);X.unh=Math.max(0,(X.unh||0)-1);return fin(`${X.n} получил бонус ${m.c} тыс.$`)}
+ if(m.ev==="lg"){const B=G.bg&&G.bg[m.lg],by=B&&B.teams[m.bn];if(a==="b"){if(X.age<=26)unh(X,1);return fin("Вы отказали клубу «"+m.bn+"»")}
+  if(!by||all_(by).length>=MAXR||sellCheck(G,X)){m.st="expired";m.res="Сделка стала невозможна";save();return renderMail()}
+  let price=m.price;if(a==="c"){if(rnd()>=.35)return fin("Клуб «"+m.bn+"» отказался платить больше")  ;price=Math.round(m.price*1.3)}
+  X.listed=false;T.p[X.pos].splice(T.p[X.pos].indexOf(X),1);by.p[X.pos].push(X);X.sal=salIn(X,m.lg);sortAuto(by);G.budget+=price;logMove(G,X,G.user,by.name,"sale",price);sortAuto(T);return fin(`${X.n} продан в «${by.name}» за ${price} тыс.$`,"+"+price+" тыс.$")}}
+const _ma=mailAct;mailAct=function(id,act){const m=(G.mail||[]).find(x=>x.id===id);if(m&&m.kind==="evt"&&m.st==="open")return evtAct(m,act);return _ma(id,act)};
+const _sr3=stepRound;stepRound=function(g){const i=_sr3(g);if(i.finish){const f=i.finish;i.finish=function(){const r=f.apply(this,arguments);try{eventTick(g)}catch(e){console.error(e)}return r}}return i};
+/* --- карьерные цели --- */
+const CGK={po:{ic:"🏒",rp:4},final:{ic:"🥈",rp:6},cup:{ic:"🏆",rp:10},prospect:{ic:"🌱",rp:5},arena:{ic:"🏟️",rp:4},cash:{ic:"💰",rp:3}};
+function cgText(g){switch(g.k){case"po":return `Выйти в плей-офф ${g.t} ${g.t===1?"раз":"раза"} за ${g.span} сез.`;case"final":return "Дойти до финала";case"cup":return "Выиграть "+cupName();case"prospect":return `Вырастить воспитанника: игрок до 23 лет с рейтингом ${g.t}+`;case"arena":return `Расширить арену до ${g.t} мест`;case"cash":return `Накопить ${g.t} тыс.$ в кассе`}return""}
+function cgFill(G_){if(!G_.cg)G_.cg={list:[],done:0,fail:0};const L=G_.cg.list,open=L.filter(g=>g.st==="open");if(open.length>=3)return;
+ const T=G_.teams[G_.user],rk=Object.values(rawT(G_)).sort((a,b)=>b.rating-a.rating).findIndex(x=>x.name===G_.user)+1,n=Object.keys(rawT(G_)).length,q=n>1?(rk-1)/(n-1):.5,s=G_.season;
+ const order=q<=.2?["cup","final","arena","cash","prospect"]:q<=.55?["final","po","prospect","arena","cash"]:["po","prospect","arena","cash","final"];
+ for(const k of order){if(L.filter(g=>g.st==="open").length>=3)break;if(L.some(g=>g.st==="open"&&g.k===k))continue;let g={id:++G_.mid,k,from:s,st:"open",rp:CGK[k].rp,c:0};
+  if(k==="po"){g.span=3;g.t=q<=.55?2:1;g.due=s+2}else if(k==="final"){g.due=s+(q<=.2?2:3)}else if(k==="cup"){g.due=s+3}
+  else if(k==="prospect"){const best=Math.max(0,...all_(T).filter(p=>p.age<=23).map(p=>p.ovr));g.t=Math.min(95,Math.max(best+7,66+LOFF(T)));g.due=s+3}
+  else if(k==="arena"){const c0=T.cap0||T.cap;if(T.cap>=Math.round(c0*1.5/50)*50)continue;g.t=Math.min(Math.round(c0*1.6/50)*50,Math.round(Math.max(T.cap,c0)*1.2/50)*50+0);if(g.t<=T.cap)g.t=T.cap+200;g.due=s+3}
+  else if(k==="cash"){g.t=Math.round(Math.max(3000,G_.budget*1.8)/100)*100;g.due=s+2}
+  g.txt=cgText(g);L.push(g)}
+ G_.cg.list=L.slice(-14)}
+function cgDone(G_,g){g.st="done";G_.cg.done++;repChg(g.rp,"Карьерная цель: "+g.txt);boardMail(G_,"Карьерная цель выполнена","Цель «"+g.txt+"» выполнена. Репутация тренера +"+g.rp+". Чем выше репутация, тем престижнее клубы, которые готовы предложить вам работу.")}
+function cgEval(G_){if(!G_.cg||!G_.history||!G_.history.length||G_.cgDone===G_.season)return;G_.cgDone=G_.season;const h=G_.history[G_.history.length-1],res=h.userResult,T=G_.teams[G_.user],s=G_.season;
+ for(const g of G_.cg.list){if(g.st!=="open")continue;
+  if(g.k==="po"){if(res&&res!==GSTAGES[0]&&h.userPlace)g.c++;if(g.c>=g.t)cgDone(G_,g)}
+  else if(g.k==="final"){if(res==="Финалист"||res==="Чемпион")cgDone(G_,g)}
+  else if(g.k==="cup"){if(h.champion===G_.user)cgDone(G_,g)}
+  else if(g.k==="prospect"){if(all_(T).some(p=>p.age<=23&&p.ovr>=g.t))cgDone(G_,g)}
+  else if(g.k==="arena"){if(T.cap>=g.t)cgDone(G_,g)}
+  else if(g.k==="cash"){if(G_.budget>=g.t)cgDone(G_,g)}
+  if(g.st==="open"&&s>=g.due){g.st="fail";G_.cg.fail++;repChg(-1,"Цель не выполнена: "+g.txt);boardMail(G_,"Карьерная цель не выполнена","Срок цели «"+g.txt+"» истёк. Репутация тренера −1.")}}
+ cgFill(G_)}
+function cgProg(g){const T=G.teams[G.user];switch(g.k){case"po":return Math.min(100,g.c/g.t*100)+"%|"+g.c+" из "+g.t;case"arena":return Math.min(100,T.cap/g.t*100)+"%|"+T.cap+" из "+g.t;case"cash":return Math.min(100,Math.max(0,G.budget)/g.t*100)+"%|"+Math.round(G.budget)+" из "+g.t;
+  case"prospect":{const b=Math.max(0,...all_(T).filter(p=>p.age<=23).map(p=>p.ovr));return Math.min(100,Math.max(0,b)/g.t*100)+"%|лучший до 23 лет: "+(b||"—")+" из "+g.t}}return "0%|не выполнено"}
+function openCareer(){cgFill(G);const R=Math.round(coachR(G)),L=G.cg.list,op=L.filter(g=>g.st==="open"),old=L.filter(g=>g.st!=="open").slice(-5).reverse();
+ const card=g=>{const [w,tx]=cgProg(g).split("|");return `<div class="spl"><div class="sph"><b>${CGK[g.k].ic} ${esc(g.txt)}</b><span class="gpill warn">+${g.rp} реп.</span></div><small>Срок: до сезона ${slab(g.due)} · ${tx}</small><div class="sxb"><s style="width:${w}"></s></div></div>`};
+ $("hp").innerHTML=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeHelp()">← Назад</button><span>🎯 Карьерные цели</span></div>
+ <div class="spl"><div class="sph"><b>Репутация тренера</b><span class="gpill ok">${R} / 100</span></div><div class="sxb"><s style="width:${R}%"></s></div><small>Выполнено целей: ${G.cg.done} · не выполнено: ${G.cg.fail}. За каждую цель репутация растёт, за просрочку чуть снижается. Чем она выше, тем более престижные клубы присылают приглашения на пост главного тренера.</small></div>
+ <h4>Активные цели</h4>${op.length?op.map(card).join(""):`<p class="muted sm" style="margin:6px 4px">Новые цели появятся к следующему сезону.</p>`}
+ ${old.length?`<h4>Завершённые</h4>`+old.map(g=>`<div class="spl"><div class="sph"><b>${g.st==="done"?"✔":"✖"} ${esc(g.txt)}</b><span class="gpill ${g.st==="done"?"ok":"bad"}">${g.st==="done"?"+"+g.rp:"−1"}</span></div></div>`).join(""):""}</div>`;$("hp").className="on"}
+const _cf=careerEnd;careerEnd=function(G_){try{cgEval(G_)}catch(e){console.error(e)}return _cf(G_)};
+const _ns4=newSeason;newSeason=function(G_){const r=_ns4(G_);try{cgFill(G_)}catch(e){console.error(e)}return r};
+const _ng4=newGame;newGame=function(u,d){const g=_ng4(u,d);try{const g0=G;G=g;cgFill(g);G=g0}catch(e){console.error(e)}return g};
+const _tc4=takeClub;takeClub=function(n){const r=_tc4(n);try{G.cg={list:[],done:0,fail:0};G.spLoy=0;cgFill(G)}catch(e){console.error(e)}return r};
+const _mg4=migrate;migrate=function(G_){const r=_mg4(G_);try{if(G_&&G_.teams&&G_.phase!=="wc"){const g0=G;G=G_;if(!G_.cg)G_.cg={list:[],done:0,fail:0};cgFill(G_);G=g0}}catch(e){console.error(e)}return r};
 </script></body></html>
