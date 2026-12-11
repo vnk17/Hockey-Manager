@@ -419,12 +419,15 @@ html.light .hcard{box-shadow:0 4px 14px rgba(20,40,60,.15)}html.light .chs{backg
 .unitEditor>summary{display:none}
 .prepbar{z-index:40;background:linear-gradient(rgba(10,14,18,0),var(--bg0) 26%)!important}.prep .lnr{padding-bottom:6px}
 html.light .prepbar{background:linear-gradient(rgba(238,242,246,0),var(--bg0) 26%)!important}
-.mclose{position:fixed!important;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;max-width:532px;margin:0 auto!important;box-shadow:0 8px 22px rgba(0,0,0,.45)}.match .feed{padding-bottom:78px}
-.exb{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:15px;min-width:15px;padding:0 5px 0 3px;margin-left:5px;border-radius:8px;background:rgba(224,120,42,.18);color:#e0782a;font-size:10.5px;font-weight:800;line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
-.exb .icw{display:inline-flex;align-items:center}.exb .ic{width:10px;height:10px;vertical-align:0;stroke-width:2.2}
 .tc3{margin:0 0 12px;padding:2px 2px 12px;border-bottom:1px solid var(--line)}.tc3h{display:flex;align-items:center;gap:12px}.tc3h>span{flex:none;display:flex}
 .tc3n{min-width:0}.tc3n b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.tc3n small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
 .tc3m{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}.tc3m b{color:var(--tx);font-weight:600}
+.sb{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.sbt{width:auto!important;min-width:0}.sbt b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mid{min-width:112px}
+.pmv{display:grid!important;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);justify-items:center;align-items:center;gap:8px!important}
+.pmm{width:64px}.pmk{width:100%}.pmk b{max-width:100%!important}
+.mclose{position:fixed!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:auto!important;min-width:190px;padding:9px 24px!important;font-size:14px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;margin:0!important;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.mclose:disabled{display:none!important}.match .feed{padding-bottom:64px}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
 <script>window.onerror=function(m,s,l,c){var d=document.getElementById("app");if(d)d.innerHTML='<pre style="color:#ff8a80;white-space:pre-wrap;padding:16px;font-size:13px">Ошибка запуска: '+m+' (строка '+l+')</pre>'}</script>
@@ -1480,7 +1483,7 @@ function screenTeam(){const s=UI.sub.team;let b="";const T=me(),ex=expiring(G).l
  if(s==="contracts")b=screenContracts();
  else if(s==="tactic")b=tacScreen();
  else b=screenTransfers();
- const items=TEAM_ITEMS.map(x=>x[0]==="contracts"?[x[0],lateSeason()&&ex?'Игроки <span class="exb">⏳'+ex+'</span>':x[1],logoN(G.user,30)]:x);
+ const items=TEAM_ITEMS.map(x=>x[0]==="contracts"?[x[0],lateSeason()&&ex?"Игроки ⏳"+ex:x[1],logoN(G.user,30)]:x);
  return subnav("team",items,s)+(UI.msg?`<div class="msg">${esc(UI.msg)}</div>`:"")+b}
 function doTradeUI(){if(!winOpen(G))return toast("Трансферное окно закрыто до конца сезона");if(!UI.want)return toast("Выберите игрока, которого хотите получить");const O=G.teams[UI.tc],w=UI.want,err=checkTrade(G,O,w,UI.give,UI.cash||0);
  if(err)return toast(err);const s=negState(G,"trade",w);if(negLocked(G,s))return toast(`${O.name} не хочет говорить об этом игроке ещё ${s.until-clock(G)} мат.`);
@@ -1851,7 +1854,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="71",APP_BUILD="11.12.2026 · 15:00 МСК";
+const APP_VER="72",APP_BUILD="11.12.2026 · 16:00 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -1902,7 +1905,7 @@ const tbars=t=>TK.map(([k,l])=>`<div class="tbr"><span>${l}</span><i><s style="w
 function openTac(){if(!LIVE)return;LIVE.paused=true;const U=me(),names=Object.keys(G.tactics);
  $("tp").innerHTML=`<div class="tpin"><div class="tph"><h3>Тактика</h3><small>Матч на паузе</small></div>
  <div class="tcp">${names.map((n,i)=>`<button class="${n===G.tactic?"on":""}" onclick="liveTacI(${i})">${n in PRESETS?"":"★ "}${esc(n)}</button>`).join("")}</div>
- <div class="tnud"><button class="up" onclick="nudge(1)"><b>Больше атаки</b><small>атака +15, риск +10</small></button><button class="dn" onclick="nudge(-1)"><b>Держать счёт</b><small>защита +15, риск −10</small></button></div>
+ 
  <div class="tbars" id="tbars">${tbars(U.tac)}</div><div class="tfx2" id="tfx">${tacText(U.tac)}</div>${styHtml()}
  <div class="tpbar"><button class="btn big" onclick="closeTac()">Продолжить матч</button></div></div>`;
  if($("tacn"))$("tacn").textContent=U.tacName;
@@ -2697,8 +2700,8 @@ function liveOrd(k){if(!LIVE||!LIVE.M)return;const o=LIVE.ord||(LIVE.ord={n:0,to
  if(k==="sav")[...t.p.F.slice(0,12),...t.p.D.slice(0,6)].forEach(p=>{p.fat=Math.max(0,(p.fat||0)-4)});t.tacName="Приказ: "+M.ord.nm;o.n++;tacApplied("Приказ: "+M.ord.nm);openTac()}
 function liveTO(){if(!LIVE||!LIVE.M)return;const o=LIVE.ord||(LIVE.ord={n:0,to:0});if(o.to)return;o.to=1;const t=me();[...t.p.F.slice(0,12),...t.p.D.slice(0,6)].forEach(p=>{p.fat=Math.max(0,(p.fat||0)-12)});t.p.G[0].fat=Math.max(0,(t.p.G[0].fat||0)-6);tacApplied("Тайм-аут: игроки отдохнули");openTac()}
 function liveGK(){if(!LIVE||!LIVE.M)return;const g=me().p.G;if(g.length<2||g[1].inj>0)return;[g[0],g[1]]=[g[1],g[0]];lpApply();tacApplied("В воротах "+short(g[0].n));openTac()}
-const _ot=openTac;openTac=function(){_ot();try{const tp=$("tp"),bar=tp&&tp.querySelector(".tpbar");if(bar&&LIVE&&LIVE.M)bar.insertAdjacentHTML("beforebegin",ordHtml())}catch(e){}};
-const _ms=matchStep;matchStep=function(M){if(M.ord&&M.min>=M.ord.until){const t=M.side[M.ord.side],sd=M.ord.side;Object.assign(t.tac,M.ord.saved);t.tacName=M.ord.tn;M.ord=null;try{relineM(M,sd)}catch(e){}}return _ms(M)};
+const _ot=openTac;openTac=function(){_ot();try{const tp=$("tp"),bar=tp&&tp.querySelector(".tcp");if(bar&&LIVE&&LIVE.M)bar.insertAdjacentHTML("afterend",ordHtml())}catch(e){}};
+const _ms=matchStep;matchStep=function(M){if(M.ord&&M.min>=M.ord.until){const t=M.side[M.ord.side],sd=M.ord.side;Object.assign(t.tac,M.ord.saved);t.tacName=M.ord.tn;M.ord=null;try{relineM(M,sd)}catch(e){}try{const el=$("tacn");if(el&&LIVE&&LIVE.M===M)el.textContent=me().tacName}catch(e){}}return _ms(M)};
 const WC_N=[["Канада",84],["США",82],["Швеция",81],["Финляндия",80],["Чехия",78],["Россия",77],["Швейцария",75],["Германия",74],["Словакия",72],["Латвия",70],["Беларусь",69],["Казахстан",67],["Норвегия",66],["Дания",64],["Франция",62],["Польша",58]];
 function byStrength(){const L=[];for(const t of Object.values(G.teams))for(const p of all_(t))if((p.nat||"").split("/").includes("BY"))L.push(p.ovr);L.sort((a,b)=>b-a);const top=L.slice(0,20);if(!top.length)return 66;const a=top.reduce((s,v)=>s+v,0)/top.length;return clamp(52+(a-60)*1.0,55,72)}
 const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=rnd()}while(p>L&&k<12);return k-1};
@@ -2741,7 +2744,7 @@ const _sTour=screenTour;screenTour=function(){if(UI.trn==="wc")return trnPicker(
 const _rnd=render;render=function(k){try{if(G)X()}catch(e){}return _rnd(k)};
 
 
-/* ===== v69/71 ===== */
+/* ===== v69/72 ===== */
 const IC={trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a1.5 1.5 0 0 0 0 4H8M16 6h2.5a1.5 1.5 0 0 1 0 4H16"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/>',
 medal:'<circle cx="12" cy="14.5" r="5"/><path d="M8.5 3l3.5 6 3.5-6M9 3h6"/>',cross:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',
 ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',no:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
