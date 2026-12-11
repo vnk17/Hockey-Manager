@@ -419,16 +419,12 @@ html.light .hcard{box-shadow:0 4px 14px rgba(20,40,60,.15)}html.light .chs{backg
 .unitEditor>summary{display:none}
 .prepbar{z-index:40;background:linear-gradient(rgba(10,14,18,0),var(--bg0) 26%)!important}.prep .lnr{padding-bottom:6px}
 html.light .prepbar{background:linear-gradient(rgba(238,242,246,0),var(--bg0) 26%)!important}
-.exb{display:inline-flex;align-items:center;gap:3px;font-size:.92em;color:#c77700;font-weight:800}.exb .ic{width:12px;height:12px;vertical-align:0}
 .mclose{position:fixed!important;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;max-width:532px;margin:0 auto!important;box-shadow:0 8px 22px rgba(0,0,0,.45)}.match .feed{padding-bottom:78px}
-.tc2{position:relative;border-radius:22px;overflow:hidden;margin:2px 0 12px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,var(--card)) 0%,var(--card) 70%);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:0 8px 22px rgba(0,0,0,.22)}
-.tc2:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.14),transparent 55%);pointer-events:none}
-.tcb{position:relative;display:flex;align-items:center;gap:14px;padding:16px 16px 12px}.tcl{flex:none;width:76px;height:76px;border-radius:50%;background:#f4f7f9;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-.tcn{flex:1;min-width:0}.tcn b{display:block;font-size:20px;line-height:1.15;overflow-wrap:anywhere}.tcn small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
-.tcp{flex:none;text-align:center;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.18)}.tcp b{display:block;font-size:26px;line-height:1}.tcp small{font-size:10px;color:var(--mut)}
-.tcs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(128,140,150,.2);border-top:1px solid rgba(128,140,150,.2)}.tcs div{background:var(--card);padding:9px 6px;text-align:center}.tcs b{display:block;font-size:16px}.tcs small{font-size:10px;color:var(--mut)}
-.tcr{position:relative;display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 16px;font-size:12px;color:var(--mut);background:var(--card)}.tcr span{display:inline-flex;align-items:center;gap:5px}.tcr b{color:var(--tx)}.tcr .tg{margin:0}
-html.light .tc2{box-shadow:0 4px 14px rgba(20,40,60,.14)}html.light .tcp{background:rgba(0,0,0,.06)}
+.exb{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:15px;min-width:15px;padding:0 5px 0 3px;margin-left:5px;border-radius:8px;background:rgba(224,120,42,.18);color:#e0782a;font-size:10.5px;font-weight:800;line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
+.exb .icw{display:inline-flex;align-items:center}.exb .ic{width:10px;height:10px;vertical-align:0;stroke-width:2.2}
+.tc3{margin:0 0 12px;padding:2px 2px 12px;border-bottom:1px solid var(--line)}.tc3h{display:flex;align-items:center;gap:12px}.tc3h>span{flex:none;display:flex}
+.tc3n{min-width:0}.tc3n b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.tc3n small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.tc3m{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}.tc3m b{color:var(--tx);font-weight:600}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
 <script>window.onerror=function(m,s,l,c){var d=document.getElementById("app");if(d)d.innerHTML='<pre style="color:#ff8a80;white-space:pre-wrap;padding:16px;font-size:13px">Ошибка запуска: '+m+' (строка '+l+')</pre>'}</script>
@@ -1634,7 +1630,7 @@ function renderT(){const n=UI.tn,t=G.teams[n];if(!t){closeT();return}
  const st=standings(G),place=st.findIndex(x=>x.name===n)+1,tr=trophies(G)[n],pl=all(t),isU=n===G.user,games=clubGames(n);
  const sk=pl.filter(p=>p.pos!=="G"&&p.gp>0),gk=t.p.G.filter(p=>p.sa>0);
  let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeT()">← Назад</button><span>Страница клуба</span></div>
- <div class="tc2" style="--c:${(PAL[n]||["#3a4b5a"])[0]}"><div class="tcb"><span class="tcl">${logoN(n,58)}</span><div class="tcn"><b>${esc(n)}</b><small>Арена на ${DATA.clubs[n][1]} мест${isU?" · ваш клуб":""}</small></div><div class="tcp"><b>${place}</b><small>место</small></div></div><div class="tcs"><div><b>${t.PTS}</b><small>очков</small></div><div><b>${t.GP}</b><small>игр</small></div><div><b class="${(t.GF-t.GA)>=0?"pos":"neg"}">${(t.GF-t.GA)>0?"+":""}${t.GF-t.GA}</b><small>разница</small></div></div><div class="tcr"><span>${ico("user")}Тренер <b>${esc(coachOf(n))}</b>${isU?" (вы)":""}</span><span>${ico("cptc")}Капитан <b>${esc(cptName(G.teams[n]))}</b></span></div></div>`+
+ <div class="tc3"><div class="tc3h">${logoN(n,52)}<div class="tc3n"><b>${esc(n)}</b><small>${place}-е место · ${t.PTS} очк.${isU?" · ваш клуб":""}</small></div></div><div class="tc3m">Тренер <b>${esc(coachOf(n))}</b>${isU?" (вы)":""} · Капитан <b>${esc(cptName(G.teams[n]))}</b> · Арена на ${DATA.clubs[n][1]} мест</div></div>`+
  subnav("club",[["ov","Обзор","📋"],["lin","Состав",logoN(G.user,30)],["pl","Игроки","👥"],["tr","Трофеи","🏆"],["hi","История","📜"]],UI.tt);
  if(UI.tt==="ov"){
   const form=games.slice(-5),att=t.attN>0?[t.attS/t.attN,t.fillS/t.attN*100]:null;
@@ -1855,7 +1851,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="70",APP_BUILD="11.12.2026 · 14:00 МСК";
+const APP_VER="71",APP_BUILD="11.12.2026 · 15:00 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2745,7 +2741,7 @@ const _sTour=screenTour;screenTour=function(){if(UI.trn==="wc")return trnPicker(
 const _rnd=render;render=function(k){try{if(G)X()}catch(e){}return _rnd(k)};
 
 
-/* ===== v69/70 ===== */
+/* ===== v69/71 ===== */
 const IC={trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a1.5 1.5 0 0 0 0 4H8M16 6h2.5a1.5 1.5 0 0 1 0 4H16"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/>',
 medal:'<circle cx="12" cy="14.5" r="5"/><path d="M8.5 3l3.5 6 3.5-6M9 3h6"/>',cross:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',
 ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',no:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
