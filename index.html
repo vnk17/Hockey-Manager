@@ -675,7 +675,7 @@ const pay=p=>p.sal!=null?p.sal:salary(p);
 const annual=p=>Math.round(pay(p)*26);
 const svp=p=>p.sa?1-p.ga/p.sa:0;
 const ageTxt=p=>p.real?""+p.age:"≈"+p.age;
-const sortAuto=t=>{for(const k of["G","D","F"])t.p[k].sort((a,b)=>b.ovr-a.ovr)};
+const sortAuto=t=>{for(const k of["G","D","F"])t.p[k].sort((a,b)=>b.ovr-a.ovr);if(!t.wc&&typeof teamRating==="function")t.rating=teamRating(t)};
 const strength=t=>{const F=t.p.F.map(p=>p.ovr).sort((a,b)=>b-a).slice(0,12),D=t.p.D.map(p=>p.ovr).sort((a,b)=>b-a).slice(0,6),G=Math.max(...t.p.G.map(p=>p.ovr));
  return .5*F.reduce((a,b)=>a+b)/F.length+.3*D.reduce((a,b)=>a+b)/D.length+.2*G};
 const teamReset=t=>{t.ppo=t.ppg=t.pko=t.pkg=t.pim=0;t.W=t.OTW=t.OTL=t.L=t.GF=t.GA=t.PTS=t.GP=0;t.attN=t.attS=t.attMax=t.fillS=0};
@@ -1216,7 +1216,7 @@ function newSeason(G){const lab=seasonLabel(G);G.season++;const reb=[],renew=[],
    p.ct=(p.ct==null?1:p.ct)-1;if(p.nsal!=null){p.sal=p.nsal;p.nsal=null}
    if(p.ct<=0){p.ct=ri(1,3);p.sal=salary(p);if(isU)renew.push(p.n)}}
   if(!isU)sortAuto(t);
-  t.rating=Math.round(strength(t))}
+  t.rating=teamRating(t)}
  G.nid=NID;G.fa=[];
  G.note=(reb.length?"Завершили карьеру и переродились в вашей команде: "+reb.join("; ")+". Проверьте состав. ":"")+(renew.length?"Контракты продлены автоматически по рыночной зарплате: "+renew.length+" игр. ":"")+(rebAll-reb.length>0?"В других клубах переродились: "+(rebAll-reb.length)+".":"");
  if(devLog.length)boardMail(G,"Развитие игроков",devLog.slice(0,14).join("; ")+".");if(hofNew.length)boardMail(G,"Зал славы","В Зал славы введены: "+hofNew.join(", ")+".");assignAI(G);applyTactic(G);startSeason(G)}
@@ -1852,8 +1852,8 @@ function screenTour(){
  const tab=UI.tourTab;let b="";
  if(tab==="table")b=tourTable(d);else if(tab==="po")b=tourBracket(d);else if(tab==="lead")b=tourLeaders(d);
  else b=awAll(d.awardsReg||{},d.awardsSea||{},!!d.live);
- return `<button class="back" style="margin:2px 0 10px" onclick="UI.tour=null;UI.so=null;render()">← ${curTrn().name}</button>
- <div class="tdh"><b>Сезон ${d.season}${d.live?" · идёт":""}</b>${d.champion?`<div class="tdc">${logo(d.champion,34)}<span>🏆 ${d.champion}</span></div><small>Финалист: ${d.finalist||"—"}</small>`:`<small>Чемпион ещё не определён</small>`}<small>${d.user&&d.user!==G.user?esc(d.user)+": ":"Ваш результат: "}${d.userPlace}-е место · ${d.userResult}</small></div>`+
+ return `<button class="back" style="margin:2px 0 10px" onclick="UI.tour=null;UI.tourBg=null;UI.so=null;render()">← ${typeof LGDEF!=="undefined"&&LGDEF[LGX]?LGDEF[LGX].name:curTrn().name}</button>
+ <div class="tdh"><b>Сезон ${d.season}${d.live?" · идёт":""}</b>${d.champion?`<div class="tdc">${logo(d.champion,34)}<span>🏆 ${d.champion}</span></div><small>Финалист: ${d.finalist||"—"}</small>`:`<small>Чемпион ещё не определён</small>`}${d.userPlace?`<small>${d.user&&d.user!==G.user?esc(d.user)+": ":"Ваш результат: "}${d.userPlace}-е место · ${d.userResult}</small>`:""}</div>`+
  subnav("tour",[["table","Таблица","📊"],["po","Плей-офф","🏆"],["lead","Лидеры","🥇"],["aw","Награды","🏅"]],tab)+b}
 function screenMore(){const s=UI.sub.more;let b="";
  if(s==="stats")b=statsSkaters();else if(s==="goalies")b=statsGoalies();else if(s==="att")b=statsAtt();else if(s==="spec")b=statsSpec();else b=screenSum();
@@ -1886,7 +1886,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.1.4",APP_BUILD="11.12.2026 · 20:40 МСК";
+const APP_VER="0.1.5",APP_BUILD="11.12.2026 · 21:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2719,7 +2719,7 @@ function careerEnd(G_){const x=G_.x||X();if(!G_.history||!G_.history.length)retu
  x.offers=[];if(!G_.fired){const cands=Object.values(G_.teams).filter(t=>t.name!==G_.user).sort((a,b)=>a.rank0-b.rank0);
   for(const t of cands){const need=clamp(100-t.rank0*6,20,92);if(x.rep>=need-18&&rnd()<.55&&x.offers.length<3)x.offers.push({club:t.name,rank:t.rank0,bud:Math.round(2000+(15-t.rank0)*120)})}
   for(const o of x.offers){G_.mid=(G_.mid||0)+1;G_.mail.push({id:G_.mid,kind:"offer",st:"open",sub:"offer",club:o.club,rank:o.rank,bud:o.bud,exp:1e9})}}
- if(x.wcDone!==G_.season&&G_.season%4===1)boardMail(G_,"Приглашение на чемпионат мира","После сезона вас приглашают на чемпионат мира. Окно приглашения появится после завершения сезона.")}
+ if(false&&x.wcDone!==G_.season&&G_.season%4===1)boardMail(G_,"Приглашение на чемпионат мира","После сезона вас приглашают на чемпионат мира. Окно приглашения появится после завершения сезона.")}
 function offerAct(m,act){if(act==="no")return mailDone(m,"Вы отказались от предложения «"+m.club+"»");
  askConfirm("Сменить клуб?",`Вы возглавите «${m.club}». Репутация и история сохранятся, состав и касса будут новые. Остальные предложения будут отклонены.`,"Принять",()=>{(G.mail||[]).forEach(o=>{if(o.kind==="offer"&&o!==m&&o.st==="open"){o.st="expired";o.res="Отклонено"}});repChg(-1,"смена клуба");takeClub(m.club)})}
 function careerScreen(){const x=X(),open=(G.mail||[]).filter(m=>m.kind==="offer"&&m.st==="open");return `<div class="xh"><div><small>Репутация тренера</small><b>${x.rep} · ${REP_T(x.rep)}</b></div><div class="xr"><small>Клубов: ${new Set(x.clubs.map(c=>c.club).concat(G.user)).size}</small></div></div><div class="lkb big"><s style="width:${x.rep}%"></s></div>
@@ -3080,12 +3080,13 @@ const _sl2=screenLiga;screenLiga=function(){if(LGX!=="khl"||UI.sub.liga!=="table
 /* ===== Единый мир лиг ===== */
 const BELLOGO=DATA.logos.tournament;
 const LGDEF={
- bel:{short:"Betera",name:"Betera-Экстралига",icon:()=>BELLOGO,off:-16,vm:1,cap:1700,floor:700,loan:1200,price:15,budget:3000,stage1:"Плей-ин",clubs:()=>BELD.clubs,rosters:()=>BELD.rosters},
- khl:{short:"КХЛ",name:"КХЛ",icon:()=>"photos/tournaments/KHL.jpg",off:8,vm:.55,cap:3300,floor:1500,loan:2000,price:12,budget:5000,stage1:"1/8 финала",clubs:()=>KHLCL,rosters:()=>KHLRO}
+ bel:{short:"Betera",name:"Betera-Экстралига",icon:()=>BELLOGO,off:-16,rc:0,vm:1,cap:1700,floor:700,loan:1200,price:15,budget:3000,stage1:"Плей-ин",clubs:()=>BELD.clubs,rosters:()=>BELD.rosters},
+ khl:{short:"КХЛ",name:"КХЛ",icon:()=>"photos/tournaments/KHL.jpg",off:8,rc:2,vm:.55,cap:3300,floor:1500,loan:2000,price:12,budget:5000,stage1:"1/8 финала",clubs:()=>KHLCL,rosters:()=>KHLRO}
 };
 const LGS=Object.keys(LGDEF);
 function LOFF(t){const lg=t&&t.lg?t.lg:((typeof wcOn==="function"&&wcOn())?null:LGX);return lg&&LGDEF[lg]?LGDEF[lg].off:0}
 function VM(){return LGDEF[LGX]?LGDEF[LGX].vm:1}
+const teamRating=t=>{const D=LGDEF[t.lg||LGX];return Math.round(strength(t)-LOFF(t)+(D?D.rc:0))};
 Object.defineProperty(DATA.logos,"tournament",{get(){if(G&&G.phase==="wc")return TROFY;return (G&&LGDEF[LGX]?LGDEF[LGX]:LGDEF.bel).icon()},configurable:true});
 useLeague=function(lg){lg=LGDEF[lg]?lg:"bel";const D=LGDEF[lg];LGX=lg;DATA.clubs=D.clubs();DATA.rosters=D.rosters();GSTAGES[1]=D.stage1;SALCAP=D.cap;SALFLOOR=D.floor;LOANMAX=D.loan;BASEP=D.price};
 const RDELTA={"khl": {"Динамо Минск|Сэм Энас": 7, "Авангард|Константин Окулов": 6, "Металлург Мг|Владимир Ткачев": 7, "Динамо Минск|Алекс Лимож": 2, "Авангард|Эндрю Потуральски": 1, "Трактор|Михаил Григоренко": 5, "Металлург Мг|Дмитрий Силантьев": 3, "Сочи|Никита Гусев": 8, "Ак Барс|Кирилл Семенов": 7, "Торпедо|Егор Виноградов": 8, "Динамо Москва|Джордан Уил": 2, "Локомотив|Александр Радулов": 5, "СКА|Николай Голдобин": 4, "Автомобилист|Александр Барабанов": 7, "СКА|Сергей Плотников": 7, "Нефтехимик|Андрей Белозеров": 4, "Северсталь|Руслан Абросимов": 3, "Локомотив|Артур Каюмов": -1, "ЦСКА|Марат Хайруллин": 4, "Динамо Москва|Дилан Сикьюра": -1, "Салават Юлаев|Александр Жаровский": 5, "Спартак|Даниил Гутик": 4, "Адмирал|Борна Рендулич": 3, "ЦСКА|Райли Савчук": -7, "Динамо Москва|Ник Меркли": -4, "Салават Юлаев|Джек Родуолд": -2, "Салават Юлаев|Вадим Шипачев": 4, "Амур|Ярослав Лихачев": 4, "Металлург Мг|Михаил Мальцев": 2, "ЦСКА|Дерек Барак": -6, "Северсталь|Александр Скоренов": -1, "Металлург Мг|Сергей Толчинский": 3, "Локомотив|Максим Шалунов": 4, "СКА|Василий Глотов": -4, "ЦСКА|Прохор Полтапов": 3, "Авангард|Николай Прохоркин": 5, "Динамо Москва|Никита Коростелев": -2, "СКА|Василий Атанасов": -2, "Автомобилист|Александр Шаров": -1, "Барыс|Мэйсон Морелли": -2, "Нефтехимик|Евгений Митякин": 5, "Автомобилист|Роман Горбунов": 2, "Сибирь|Егор Коршков": -2, "Шанхай Дрэгонс|Дмитрий Яшкин": 6, "Ак Барс|Артем Галимов": -7, "Лада|Андрей Алтыбармакян": -2, "Амур|Олег Ли": 5, "Торпедо|Сергей Гончарук": -3, "Салават Юлаев|Егор Сучков": -5, "Локомотив|Максим Березкин": -8, "Динамо Москва|Павел Шэн": -4, "Адмирал|Дмитрий Завгородний": -2, "Ак Барс|Илья Сафонов": 2, "Авангард|Дмитрий Рашевский": -7, "ЦСКА|Николай Коваленко": -8, "Автомобилист|Кайл Олсон": -7, "Автомобилист|Антон Слепышев": -6, "Сибирь|Сергей Попов": -4, "Локомотив|Георгий Иванов": -8, "ЦСКА|Денис Гурьянов": -8, "ЦСКА|Павел Карнаухов": -5, "Северсталь|Давид Думбадзе": -8, "ЦСКА|Максим Мамин": -8, "Динамо Москва|Даниил Пыленков": 1, "Динамо Минск|Тай Смит": 4, "Трактор|Григорий Дронов": 4, "Адмирал|Либор Шулак": 5, "Авангард|Максим Лажуа": -2, "Торпедо|Бобби Нарделла": -4, "Металлург Мг|Егор Яковлев": 3, "Торпедо|Богдан Конюшков": 1, "Автомобилист|Джордан Гросс": -5, "Металлург Мг|Валерий Орехов": -4, "Сибирь|Иван Мищенко": -2, "Автомобилист|Илья Карпухин": -2, "СКА|Артемий Плешков": 5, "ЦСКА|Дмитрий Гамзин": 1, "Автомобилист|Владимир Галкин": 4, "Авангард|Никита Серебряков": -1, "Ак Барс|Максим Арефьев": 2, "Автомобилист|Евгений Аликин": 2, "Локомотив|Даниил Исаев": -3, "Сибирь|Михаил Бердин": 1, "Ак Барс|Тимур Билялов": -5, "Локомотив|Алексей Мельничук": -6}, "bel": {"Гомель|Максим Кунишников": 5, "Юность-Минск|Владислав Кулиев": 6, "Динамо-Молодечно|Михаил Стефанович": 6, "Неман Гродно|Максим Усков": 2, "Витебск|Никита Ядроец": 6, "Лида|Вячеслав Ипатов": 2, "Лида|Никита Ремезов": 6, "Гомель|Нассер Субхи": 2, "Металлург Жлобин|Александр Тимирев": -4, "Локомотив Орша|Никита Савченко": 6, "Славутич Смоленск|Денис Еркин": -4, "Лида|Артем Кислый": 5, "Неман Гродно|Владимир Кораблев": -4, "Гомель|Олег Качеловский": -6, "Славутич Смоленск|Дмитрий Носков": -6, "Шахтёр Солигорск|Владислав Буйко": -6, "Химик Новополоцк|Александр Жидких": 3, "Славутич Смоленск|Иван Курдин": -6, "Металлург Жлобин|Роман Крикуненко": -6, "Витебск|Александр Гончаров": -5, "Химик Новополоцк|Артём Землянкин": -4, "Динамо-Молодечно|Владислав Сурков": 6, "Авиатор Барановичи|Даниил Рогач": 4, "Гомель|Никита Анохин": -3, "Гомель|Павел Воронов": -3, "Локомотив Орша|Максим Каменьков": 3, "Юность-Минск|Роман Достанко": 2, "Лида|Илья Летов": -2, "Шахтёр Солигорск|Денис Григоркевич": -6, "Витебск|Егор Степанов": -2}};
@@ -3155,7 +3156,6 @@ function aiMarket(G_,off){if(!G_.bg)return;const lgOf=t=>t.lg||G_.lg||LGX;const 
   if(lgS!==lgB||wval(q)>=450)try{logMove(G_,q,S.name,B.name,"trade",0,{swap:g.n});logMove(G_,g,B.name,S.name,"trade",0,{swap:q.n})}catch(e){}}}
 function prestige(G_,n){const rk=Object.entries(G_.wr).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),i=rk.indexOf(n);return i<0?0:100-i/Math.max(1,rk.length-1)*100}
 const lgTeams=(G_,lg)=>lg===(G_.lg||LGX)?rawT(G_):G_.bg[lg].teams;
-/* Приглашения: не чаще одного в сезон и раза в 2 сезона; только за результат выше ожиданий и только в более престижный клуб */
 function myPerf(G_){const st=standings(G_),n=st.length,i=st.findIndex(t=>t.name===G_.user),rk=Object.values(rawT(G_)).sort((a,b)=>b.rating-a.rating).findIndex(t=>t.name===G_.user);return{place:i+1,n,perf:rk-i}}
 function jobTick(G_,end){if(G_.fired||!G_.wr||G_.pendingClub)return;G_.jobN=G_.jobN||{s:-1,n:0};if(G_.jobN.s!==G_.season)G_.jobN={s:G_.season,n:0};
  if(G_.jobN.n>=1||(G_.mail||[]).some(m=>m.kind==="offer"&&m.st==="open"))return;if(G_.offerS!=null&&G_.season-G_.offerS<2)return;
@@ -3195,10 +3195,11 @@ const _fp110=findP;findP=function(id){return _fp110(id)||bgFind(id)};
 const _lm110=logMove;logMove=function(G_,p,from,to,kind,price,extra){try{const a=clubLg(from),b=clubLg(to);if(a&&b&&a!==b&&G_===G)p.sal=salIn(p,b)}catch(e){}return _lm110(G_,p,from,to,kind,price,extra)};
 const _rT110=renderT;renderT=function(){const n=UI.tn;if(G&&G.bg&&n&&!rawT(G)[n]&&G.teams[n]){const B=Object.values(G.bg).find(b=>b.teams[n]),g0=G,l0=LGX;G=B;useLeague(B.lg);try{_rT110()}finally{G=g0;useLeague(l0)}return}return _rT110()};
 const ownLg=()=>G.lg||LGX;
-const trnOpts=()=>[...LGS.map(id=>[id,LGDEF[id].name]),["wc","Чемпионат мира"]];
-function setTrnSel(v){UI.trSel=v;UI.tour=null;UI.tourTab="table";UI.so=null;render(true)}
+const trnOpts=()=>LGS.map(id=>[id,LGDEF[id].name]);
+function setTrnSel(v){UI.trSel=v;UI.tour=null;UI.tourBg=null;UI.tourTab="table";UI.so=null;render(true)}
 function setHisSel(v){UI.hiSel=v;render(true)}
-function withReal(fn){const x=X(),r=x.wcReal;if(!(G&&G.phase==="wc"&&r))return fn();const sv={teams:G.teams,user:G.user,phase:G.phase,round:G.round};G.teams=r.teams;G.user=r.user;G.phase=r.phase;G.round=r.round;try{return fn()}finally{G.teams=sv.teams;G.user=sv.user;G.phase=sv.phase;G.round=sv.round}}
+const _ot2=openTour;openTour=function(k){UI.tourBg=null;return _ot2(k)};
+function openTourBg(lg,k){UI.tourBg=lg;UI.tour=k;UI.tourTab="table";UI.tab="tour";UI.so=null;render()}
 function bgView(B){const sub=UI.bsub||"table",nav=`<div class="ktab">${[["table","Таблица"],["bracket","Плей-офф"],["lead","Лидеры"]].map(([k,l])=>`<button class="${sub===k?"on":""}" onclick="UI.bsub='${k}';render(true)">${l}</button>`).join("")}</div>`;
  const info=`<p class="muted sm" style="margin:2px 2px 8px">${B.phase==="regular"?`Тур ${B.round} из ${B.schedule.length}`:B.phase==="post"?"Плей-офф":"Сезон завершён"+(B.champion?" · чемпион: "+B.champion:"")}</p>`;
  if(sub==="bracket"){const g0=G,l0=LGX;G=B;LGX=B.lg;try{return nav+info+ligaBracket()}finally{G=g0;LGX=l0}}
@@ -3212,22 +3213,23 @@ function curTourBody(){const d=tourData("cur"),tab=UI.tourTab||"table";let b;if(
 function histCards(){return [...G.history].reverse().map(h=>`<div class="trc lk" onclick="openTour('${h.season}')"><div class="trct">${logo(h.champion,34)}<div class="grow"><small>Сезон ${h.season} · чемпион</small><b>${esc(h.champion)}</b></div><span class="arr">›</span></div><div class="trcf"><span>Финалист: ${esc(h.finalist)}</span><span class="trch">${h.user&&h.user!==G.user?esc(h.user)+": ":""}${h.userPlace?h.userPlace+"-е · "+esc(h.userResult):"вы не участвовали"}${h.diff!=null?" · "+DIFFS[h.diff][1]:""}</span></div></div>`).join("")}
 const _sTour3=screenTour;screenTour=function(){
  if(UI.tour==="cur"){UI.tour=null;UI.sub.trn="list";UI.trSel=ownLg()}
- if(UI.tour)return withReal(()=>_sTour3());
+ if(UI.tour){if(UI.tourBg&&G.bg&&G.bg[UI.tourBg]){const B=G.bg[UI.tourBg],g0=G,l0=LGX;G=B;useLeague(B.lg);try{return _sTour3()}finally{G=g0;useLeague(l0)}}return _sTour3()}
  const sub=UI.sub.trn||"list",nav=subnav("trn",[["list","Турниры"],["hist","История"]],sub),own=ownLg(),opts=trnOpts();
  if(sub==="hist"){const cur=UI.hiSel&&opts.some(o=>o[0]===UI.hiSel)?UI.hiSel:own;let b="";
   if(cur===own)b=G.history.length?histCards():`<p class="muted sm" style="margin:4px 2px">Завершённых сезонов пока нет — они появятся здесь после первого сезона.</p>`;
-  else if(cur==="wc")b=WCDEV();
-  else{const B=G.bg[cur],h=B?B.history:[];b=h.length?[...h].reverse().map(x=>`<div class="trc"><div class="trct">${logo(x.champion,34)}<div class="grow"><small>Сезон ${x.season} · чемпион</small><b>${esc(x.champion)}</b></div></div><div class="trcf"><span>Финалист: ${esc(x.finalist)}</span><span class="trch">${esc(x.regWinner)} — регулярка</span></div></div>`).join(""):`<p class="muted sm" style="margin:4px 2px">Завершённых сезонов пока нет.</p>`}
+  else{const B=G.bg[cur],h=B?B.history:[];b=h.length?[...h].reverse().map(x=>`<div class="trc lk" onclick="openTourBg('${cur}','${x.season}')"><div class="trct">${logo(x.champion,34)}<div class="grow"><small>Сезон ${x.season} · чемпион</small><b>${esc(x.champion)}</b></div><span class="arr">›</span></div><div class="trcf"><span>Финалист: ${esc(x.finalist)}</span><span class="trch">${esc(x.regWinner)} — регулярка</span></div></div>`).join(""):`<p class="muted sm" style="margin:4px 2px">Завершённых сезонов пока нет.</p>`}
   return `<h3 style="margin-top:4px">Турниры</h3>`+nav+sel(opts,cur,"setHisSel")+b}
  const cur=UI.trSel&&opts.some(o=>o[0]===UI.trSel)?UI.trSel:own;let b;
- if(cur==="wc")b=WCDEV();else if(cur===own)b=withReal(curTourBody);else b=G.bg[cur]?bgView(G.bg[cur]):"";
+ if(cur===own)b=curTourBody();else b=G.bg[cur]?bgView(G.bg[cur]):"";
  return `<h3 style="margin-top:4px">Турниры</h3>`+nav+sel(opts,cur,"setTrnSel")+b};
 
 /* ===== Экономика лиг ===== */
 const ECOD={bel:{ops:11.5,tv:8,sp:1,mk:1.15},khl:{ops:18,tv:8.5,sp:1.1,mk:1.05}};
 const ECO=()=>(window.__eco&&window.__eco[LGX])||ECOD[LGX]||ECOD.bel;
-/* ===== Чемпионат мира заморожен ===== */
-function WCDEV(){const t=TOURNEYS.find(z=>z.id==="wc");return `<div class="tcard dev">${trnIc(t)}<div class="grow"><b>Чемпионат мира</b><small>Раздел временно заморожен</small></div><em>в разработке</em></div>`}
-const _rWc=render;render=function(k){try{if(G&&G.phase==="wc"&&G.x&&G.x.wcReal)wcRestore()}catch(e){try{wcRescue()}catch(e2){}}return _rWc(k)};
+/* ===== Чемпионат мира заморожен и убран из таблиц/почты ===== */
+const wcMailBad=m=>/чемпионат мира|чемпионата мира/i.test((m.sub||"")+" "+(m.title||"")+" "+(m.text||"")+" "+(m.res||""));
+function cleanWc(G_){try{if(G_&&G_.mail&&G_.mail.some(wcMailBad))G_.mail=G_.mail.filter(m=>!wcMailBad(m))}catch(e){}}
+const _rWc=render;render=function(k){try{if(G&&G.phase==="wc"&&G.x&&G.x.wcReal)wcRestore();cleanWc(G)}catch(e){try{wcRescue()}catch(e2){}}return _rWc(k)};
+const _mgWc=migrate;migrate=function(G_){const r=_mgWc(G_);cleanWc(G_);return r};
 
 </script></body></html>
