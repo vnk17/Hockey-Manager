@@ -542,7 +542,7 @@ const avg=xs=>xs.reduce((s,x)=>s+eff(x),0)/xs.length;
 function lines(t){const F=t.p.F,D=t.p.D;return{fl:[0,1,2,3].map(i=>F.slice(i*3,i*3+3)),dl:[0,1,2].map(i=>D.slice(i*2,i*2+2)),G:t.p.G[0]}}
 function params(t){const {fl,dl,G}=lines(t),w=lineW(t.tac);
  const offF=w.reduce((s,x,i)=>s+x*avg(fl[i]),0), offD=[.45,.35,.2].reduce((s,x,i)=>s+x*avg(dl[i]),0);
- const lo=LOFF(t);return{lo,off:.75*offF+.25*offD-lo,ctrl:.6*offD+.4*offF-lo,G:eff(G)-lo,fl,dl,Gp:G,w,ga0:G.ga,sa0:G.sa}}
+ const lo=LOFF(t),ab=t.ai?[-1.5,0,1][Math.max(0,Math.min(2,+DIFF||0))]:0;return{lo,off:.75*offF+.25*offD-lo+ab,ctrl:.6*offD+.4*offF-lo+ab,G:eff(G)-lo+ab,fl,dl,Gp:G,w,ga0:G.ga,sa0:G.sa}}
 function rosterFit(P,Q,a){const depth=(avg(P.fl[2])+avg(P.fl[3]))/2-(P.lo||0), top=avg(P.fl[0])-avg(P.fl[3]);
  return .05*tn(a.attack)*cl((P.off-Q.ctrl)/8)+.03*tn(a.defence)*cl((P.G-70)/8)+.05*tn(a.press)*cl((depth-64)/5)+.04*tn(a.load)*cl((top-3)/3)+.04*tn(a.quality)*cl((P.off-66)/6)}
 function tacEffects(t){const f=x=>(Math.exp(x)-1)*100;
@@ -795,7 +795,7 @@ function boardMood(G){const t=G.trust==null?60:G.trust,fa=(G.form||[]),f=fa.slic
 function boardMatch(G,gf,ga,ot,po){G.form=G.form||[];G.boardEv=G.boardEv||[];G.bfl=G.bfl||{};
  const w=gf>ga,k=w?"W":ot?"O":"L";G.form.push(k);if(G.form.length>14)G.form.shift();
  const f=G.form;let wr=0,lr=0;for(let i=f.length-1;i>=0&&f[i]==="W";i--)wr++;for(let i=f.length-1;i>=0&&f[i]==="L";i--)lr++;
- let d=w?(ot?.35:.6):(ot?-.25:-.8);const mul=po?1.6:1;d*=mul*expMul(G,w);
+ let d=w?(ot?.35:.6):(ot?-.25:-.8);const mul=po?1.6:1;d*=mul*expMul(G,w)*(w?dp().win:dp().loss);
  const ev=(t,v)=>G.boardEv.push({t,d:Math.round(v*10)/10,r:G.round,po:!!po});
  const before=G.trust==null?60:G.trust;
  if(w&&wr>=3){const e=Math.min(1.5,.4*(wr-2))*mul*Math.min(2,expMul(G,true));d+=e;if(wr===3||wr===5||wr===7||wr===10)ev(wr+" победы подряд",d)}
@@ -1053,14 +1053,14 @@ function mkOffer(G){if(!winOpen(G))return null;const U=G.teams[G.user],cl_=clock
  const pool=all_(U).filter(p=>!busy.has(p.id)).sort((a,b)=>b.ovr-a.ovr);if(!pool.length)return null;
  const others=Object.values(G.teams).filter(t=>t.name!==G.user),listed=pool.filter(p=>p.listed&&!sellCheck(G,p));
  if(listed.length&&rnd()<.85){const X=pick(listed),O=pick(others.filter(t=>all_(t).length<MAXR));if(O){const v=value(X);
-  return{id:++G.mid,kind:"buy",st:"open",from:O.name,pid:X.id,price:Math.round(v*(.95+rnd()*.25)),lim:Math.round(v*(1.25+rnd()*.15)),hag:false,exp:cl_+10,listed:1}}}
+  return{id:++G.mid,kind:"buy",st:"open",from:O.name,pid:X.id,price:Math.round(v*(.95+rnd()*.25)*dp().aiBuy),lim:Math.round(v*(1.25+rnd()*.15)),hag:false,exp:cl_+10,listed:1}}}
  const X=pool[Math.floor(rnd()*Math.ceil(pool.length*.5))],O=pick(others);
  if(rnd()<.6){
   const v=value(X),tg=v*(.85+rnd()*.3),c=O.p[X.pos].filter(y=>!busy.has(y.id)&&value(y)<=v*1.05);if(!c.length)return null;
   c.sort((a,b)=>Math.abs(value(a)-tg)-Math.abs(value(b)-tg));const Y=c[0],cash=Math.max(0,Math.round(v*(.9+rnd()*.25)-value(Y)));
   return{id:++G.mid,kind:"swap",st:"open",from:O.name,pid:X.id,oid:Y.id,cash,lim:Math.round(v*(1.12+rnd()*.2)),hag:false,exp:cl_+8}}
  if(sellCheck(G,X)||all_(O).length>=MAXR)return null;
- const v=value(X);return{id:++G.mid,kind:"buy",st:"open",from:O.name,pid:X.id,price:Math.round(v*(.85+rnd()*.3)),lim:Math.round(v*(1.15+rnd()*.2)),hag:false,exp:cl_+8}}
+ const v=value(X);return{id:++G.mid,kind:"buy",st:"open",from:O.name,pid:X.id,price:Math.round(v*(.85+rnd()*.3)*dp().aiBuy),lim:Math.round(v*(1.15+rnd()*.2)),hag:false,exp:cl_+8}}
 function mkComplaint(G){const U=G.teams[G.user],cl_=clock(G),c=[];
  for(const pos of["G","D","F"]){const L=U.p[pos],n=STARTERS[pos],st=L.slice(0,n),worst=Math.min(...st.map(p=>p.ovr)),av=st.reduce((s,p)=>s+p.ovr,0)/st.length;
   L.forEach((p,i)=>{if((p.cmp||0)>cl_)return;
@@ -1256,7 +1256,7 @@ const clock=G=>G.round+(G.poGames||0);
 const negKey=(G,kind,id)=>G.season+":"+kind+":"+id;
 function negState(G,kind,p){G.neg=G.neg||{};const k=negKey(G,kind,p.id);let s=G.neg[k];
  if(s&&s.until!=null&&s.until<=clock(G)){delete G.neg[k];s=null}
- if(!s){const hard=DIFF*.04,v=value(p);s={pat:3,until:null,log:[],lim:Math.round(v*(1+hard+rnd()*.2)),last:Math.round(v*1.3)};G.neg[k]=s}
+ if(!s){const hard=DIFF*.04+(dp().aiSell-1),v=value(p);s={pat:3,until:null,log:[],lim:Math.round(v*(1+hard+rnd()*.2)),last:Math.round(v*1.3)};G.neg[k]=s}
  return s}
 const negPeek=(G,kind,p)=>{const s=G.neg&&G.neg[negKey(G,kind,p.id)];return s&&s.until!=null&&s.until>clock(G)?s:null};
 const negLocked=(G,s)=>s.until!=null&&s.until>clock(G);
@@ -1275,7 +1275,7 @@ function doTrade(G,O,want,give,cash){const T=G.teams[G.user];O.p[want.pos].splic
  logMove(G,want,O.name,G.user,"trade",cash,{swap:give?give.n:""});
  if(give){T.p[give.pos].splice(T.p[give.pos].indexOf(give),1);O.p[give.pos].push(give);logMove(G,give,G.user,O.name,"trade",cash,{swap:want.n})}G.budget-=cash;sortAuto(O)}
 const SELL_K=.75;
-const sellPrice=p=>Math.round(value(p)*SELL_K);
+const sellPrice=p=>Math.round(value(p)*SELL_K*dp().aiBuy);
 function sellCheck(G,p){const T=G.teams[G.user];if(!canRemove(T,p))return"Нельзя продать: в составе не хватит игроков на этой позиции.";return null}
 function pickBuyer(G,p){const c=Object.values(G.teams).filter(t=>t.name!==G.user&&all_(t).length<MAXR);if(!c.length)return null;
  c.sort((a,b)=>a.p[p.pos].length-b.p[p.pos].length||b.cap-a.cap);const top=c.slice(0,Math.min(3,c.length));return top[Math.floor(rnd()*top.length)]}
@@ -1310,7 +1310,7 @@ function pickSub(id,k){UI.so=null;SUBFN[id](k)}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2800)}
 const hasSave=()=>{try{return !!(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY))}catch(e){return false}};
 const DIFFS=[["0","Лёгкая"],["1","Нормальная"],["2","Сложная"]];
-const DIFF_TXT="<p><b>Лёгкая</b> — соперники играют по заранее выбранной тактике весь сезон.</p><p><b>Нормальная</b> — перед каждым матчем соперник выбирает из готовых тактик ту, что лучше всего подходит против вашей.</p><p><b>Сложная</b> — соперник перебирает десятки вариантов тактики и выбирает лучший против вашего состава и тактики, а по ходу матча подстраивается: прессингует при отставании, закрывается при преимуществе и снимает вратаря, когда проигрывает в концовке. Чем выше сложность, тем жёстче переговоры о трансферах.</p>";
+const DIFF_TXT="<p><b>Лёгкая</b> — соперники играют по заранее выбранной тактике весь сезон.</p><p><b>Нормальная</b> — перед каждым матчем соперник выбирает из готовых тактик ту, что лучше всего подходит против вашей.</p><p><b>Сложная</b> — соперник перебирает десятки вариантов тактики и выбирает лучший против вашего состава и тактики, а по ходу матча подстраивается: прессингует при отставании, закрывается при преимуществе и снимает вратаря, когда проигрывает в концовке. Чем выше сложность, тем жёстче переговоры о трансферах.</p><p>Сложность также меняет экономику и отношения с руководством: стартовый бюджет (лёгкая ×1,25, нормальная ×1, сложная ×0,8), стартовое доверие (70 / 60 / 50), цену продажи игроков (+10% / обычная / −10%) и активность ИИ на трансферном рынке. На сложной руководство строже реагирует на поражения и мягче на победы. Кроме того, на лёгкой соперники чуть слабее, а на сложной чуть сильнее.</p>";
 const setStartDiff=k=>{UI.sd=k;renderStart()};
 function startMeta(){try{const m=JSON.parse(localStorage.getItem(META)||"null");if(m&&m.club)return m;
   const raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);if(!raw)return null;const g=JSON.parse(raw);if(!g||!g.teams)return null;
@@ -1914,7 +1914,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.4.0",APP_BUILD="12.12.2026 · 01:20 МСК";
+const APP_VER="0.4.2",APP_BUILD="12.12.2026 · 02:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -3210,7 +3210,7 @@ function aiMarket(G_,off){if(!G_.bg)return;const lgOf=t=>t.lg||G_.lg||LGX;const 
  for(const B of Object.values(G_.bg))if(off||bgWinOpen(B))open.push(...Object.values(B.teams).map(t=>[t,B.lg]));
  if(!open.length)return;G_.mkN=G_.mkN||{s:-1,n:0};if(G_.mkN.s!==G_.season)G_.mkN={s:G_.season,n:0};if(G_.mkN.n>70)return;
  const all2=[...Object.values(rawT(G_)).filter(t=>t.name!==G_.user).map(t=>[t,lgOf(t)]),...Object.values(G_.bg).flatMap(B=>Object.values(B.teams).map(t=>[t,B.lg]))];
- const tries=off?10:2;for(let k=0;k<tries;k++){if(!off&&rnd()>.6)continue;const [B,lgB]=pick(open),needs=teamNeeds(B).sort((a,b)=>b.u-a.u);if(!needs.length)continue;const nd=needs[0];if(nd.u<1&&rnd()>.3)continue;
+ const tries=Math.max(1,Math.round((off?10:2)*dp().aiTry));for(let k=0;k<tries;k++){if(!off&&rnd()>.6)continue;const [B,lgB]=pick(open),needs=teamNeeds(B).sort((a,b)=>b.u-a.u);if(!needs.length)continue;const nd=needs[0];if(nd.u<1&&rnd()>.3)continue;
   const d=aiDeal(G_,B,lgB,nd,all2);if(!d)continue;const{S,lgS,q,g}=d;
   S.p[q.pos].splice(S.p[q.pos].indexOf(q),1);B.p[g.pos].splice(B.p[g.pos].indexOf(g),1);B.p[q.pos].push(q);S.p[g.pos].push(g);q.ct=ri(1,3);g.ct=ri(1,3);q.sal=salIn(q,lgB);g.sal=salIn(g,lgS);sortAuto(B);sortAuto(S);G_.mkN.n++;
   if(lgS!==lgB||wval(q)>=450)try{logMove(G_,q,S.name,B.name,"trade",0,{swap:g.n});logMove(G_,g,B.name,S.name,"trade",0,{swap:q.n})}catch(e){}}}
@@ -3473,4 +3473,10 @@ const _ns4=newSeason;newSeason=function(G_){const r=_ns4(G_);try{cgFill(G_)}catc
 const _ng4=newGame;newGame=function(u,d){const g=_ng4(u,d);try{const g0=G;G=g;cgFill(g);G=g0}catch(e){console.error(e)}return g};
 const _tc4=takeClub;takeClub=function(n){const r=_tc4(n);try{G.cg={list:[],done:0,fail:0};G.spLoy=0;cgFill(G)}catch(e){console.error(e)}return r};
 const _mg4=migrate;migrate=function(G_){const r=_mg4(G_);try{if(G_&&G_.teams&&G_.phase!=="wc"){const g0=G;G=G_;if(!G_.cg)G_.cg={list:[],done:0,fail:0};cgFill(G_);G=g0}}catch(e){console.error(e)}return r};
+
+/* ===== Сложность ===== */
+const DPROF=[{bud:1.25,t0:70,loss:.8,win:1.15,aiBuy:1.1,aiSell:.92,aiTry:.7},{bud:1,t0:60,loss:1,win:1,aiBuy:1,aiSell:1,aiTry:1},{bud:.8,t0:50,loss:1.2,win:.9,aiBuy:.9,aiSell:1.12,aiTry:1.5}];
+function dp(){return DPROF[Math.max(0,Math.min(2,+DIFF||0))]||DPROF[1]}
+const _ngD=newGame;newGame=function(u,d){const g=_ngD(u,d);try{const P=DPROF[Math.max(0,Math.min(2,g.diff==null?2:g.diff))];g.budget=Math.round(g.budget*P.bud/50)*50;g.trust=P.t0}catch(e){console.error(e)}return g};
+const _tcD=takeClub;takeClub=function(n){const r=_tcD(n);try{const P=dp();G.budget=Math.round(G.budget*P.bud/10)*10;G.trust=55+(P.t0-60);save();render(true)}catch(e){console.error(e)}return r};
 </script></body></html>
