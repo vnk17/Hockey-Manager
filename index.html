@@ -458,6 +458,14 @@ html.light .fot.win .sdb{background:#e8eef3;color:#2c3e4d;border-color:#b9c7d2}
 .tpki{width:48px;height:48px;padding:4px}.tpki img,.lgi img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.lgi img{width:38px;height:38px}
 .ktab{display:flex;gap:6px;margin:2px 0 8px}.ktab button{flex:1;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:12.5px}.ktab button.on{border-color:var(--neon,#b4ff00);color:var(--neon,#b4ff00)}
 .kdv{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:10px 4px 4px}
+#pd .hcard{padding:12px;border-radius:18px;margin:4px 0 8px;box-shadow:none}#pd .pdh{background:none;border:0;padding:4px 0;gap:12px}#pd .pdn{font-size:18px}#pd .tags{gap:4px;margin-top:4px}#pd .tg{background:#1a232b;padding:1px 7px;font-size:10.5px}#pd .natl{font-size:11.5px}
+#pd h4{margin:14px 2px 6px;color:var(--mut);font-size:11px;letter-spacing:1.2px;font-weight:600}
+#pd .srow{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#pd .sc1{background:transparent;border:1px solid #1d2832;padding:7px 0 5px}
+#pd .xc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#pd .xc>div{flex:1 1 90px;background:none;border:1px solid #1d2832;padding:5px 4px}#pd .xc.xcs{border:1px solid #1d2832;border-radius:12px}
+#pd .devl{background:none;border:0;padding:4px 2px;margin:6px 0 0}
+#pd .cc{background:none;border:1px solid #1d2832;border-radius:14px;padding:12px 14px}#pd .cc1 b{font-size:22px}#pd .cc1 b em{font-size:11px}
+#pd .row{flex-wrap:wrap}#pd .row .btn,#pd .trr .btn{flex:1 1 130px;width:auto!important;min-width:0;white-space:normal;line-height:1.2;padding:11px 10px;font-size:14px}#pd .btn.big{font-size:15px;padding:12px}
+#pd details.sec>summary,#pd .trph summary{font-size:13px;color:var(--mut)}#pd .trph{margin:8px 0 4px;background:none}
 .pstat select{width:100%;margin:2px 0 8px}.pstat .srow{margin-top:0}.hcard .natl{font-size:12px;opacity:.8}.cc .cct4{grid-template-columns:repeat(3,1fr)}
 .mclose{padding:13px 30px!important;font-size:16px!important;min-width:230px!important}.mclose:active{transform:translateX(-50%) scale(.97)!important}
 .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.htile{aspect-ratio:1;border-radius:16px;border:1px solid #1f2b36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:#121a22}.htile img{width:46px;height:46px;object-fit:contain}.htile span{font-size:12px;font-weight:600;color:#dfe7ee;letter-spacing:.2px}.htile:active{transform:scale(.97)}
@@ -1625,7 +1633,7 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  ${xCard(p,mine)}${devHtml(p)}${trophyHtml(p)}<div class="cc">`;
  {const ey=mine?UI.ext:0,dp=mkt?Math.round((sal/mkt-1)*100):0,cst=ratio>1.1?["Переплата","neg"]:ratio<.9?["Выгодный","pos"]:["В норме","ok"];
  h+=`<div class="cc1"><div><b>${sal}<em> тыс.$ / сезон</em></b><small>до ${endYear(G,p)} · ${p.ct} ${yrs(p.ct)}</small></div><div class="cc1r"><span class="ccb ${cst[1]}">${cst[0]}</span><small>${dp>0?"+":""}${dp}% к рынку</small></div></div>
-  <details class="sec" ${ey?"open":""}><summary>Детали контракта</summary><div class="cct4"><div><small>Рынок</small><b>${mkt}</b></div><div><small>Всего выплат</small><b>${sal*p.ct}</b></div><div><small>Оценка</small><b>${value(p)}</b></div></div><div class="ccs">Сезоны контракта${ey?" · зелёным — продление":""}</div>${timeline(p,ey)}</details>
+  ${ey?`<div class="ccs">Сезоны контракта · зелёным — продление</div>${timeline(p,ey)}`:""}
   ${p.nsal!=null?`<div class="ccn">Продлён: с нового сезона зарплата <b>${Math.round(p.nsal*26)} тыс.$</b> в год</div>`:""}</div>`}
  if(mvs.length)h+=`<h4>Переходы игрока</h4><div class="card">${mvs.map(x=>`<div class="mvl">${logoN(x.from,18)}<span>${esc(x.from)}</span><i>→</i>${logoN(x.to,18)}<span>${esc(x.to)}</span><small>${x.kind==="sale"?"продажа за "+x.price+" тыс.$":"трансфер"+(x.swap&&x.to!==G.user?" (отдан за "+esc(x.swap)+")":x.swap?" (получен за "+esc(x.swap)+")":"")} · ${x.s}, ${x.w}</small></div>`).join("")}</div>`;
  if(mine){const my=maxYears(p),base=Math.round(askPay(p,1)*26),sellErr=sellCheck(G,p),price=sellPrice(p);
@@ -1886,7 +1894,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.3.2",APP_BUILD="11.12.2026 · 23:50 МСК";
+const APP_VER="0.3.3",APP_BUILD="12.12.2026 · 00:10 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
