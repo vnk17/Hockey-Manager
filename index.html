@@ -458,6 +458,7 @@ html.light .fot.win .sdb{background:#e8eef3;color:#2c3e4d;border-color:#b9c7d2}
 .tpki{width:48px;height:48px;padding:4px}.tpki img,.lgi img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.lgi img{width:38px;height:38px}
 .ktab{display:flex;gap:6px;margin:2px 0 8px}.ktab button{flex:1;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:12.5px}.ktab button.on{border-color:var(--neon,#b4ff00);color:var(--neon,#b4ff00)}
 .kdv{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:10px 4px 4px}
+.pstat select{width:100%;margin:2px 0 8px}.pstat .srow{margin-top:0}.hcard .natl{font-size:12px;opacity:.8}.cc .cct4{grid-template-columns:repeat(3,1fr)}
 .mclose{padding:13px 30px!important;font-size:16px!important;min-width:230px!important}.mclose:active{transform:translateX(-50%) scale(.97)!important}
 .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.htile{aspect-ratio:1;border-radius:16px;border:1px solid #1f2b36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:#121a22}.htile img{width:46px;height:46px;object-fit:contain}.htile span{font-size:12px;font-weight:600;color:#dfe7ee;letter-spacing:.2px}.htile:active{transform:scale(.97)}
 .drb{display:block;color:#ff9f43!important;font-size:11px;font-weight:700;margin:1px 0}
@@ -1577,7 +1578,8 @@ function trophyHtml(p){const ind=[],team=[],tm={};(p.hist||[]).forEach(r=>{tm[r.
  return `<details class="trph"><summary><span>Трофеи</span><em>${n}</em></summary><div class="trpg"><div class="trpt">Командные · ${team.length}</div>${team.length?team.map(row).join(""):`<p class="muted sm" style="margin:2px 0 8px">Командных трофеев пока нет</p>`}<div class="trpt">Индивидуальные · ${ind.length}</div>${ind.length?ind.map(row).join(""):`<p class="muted sm" style="margin:2px 0 4px">Индивидуальных наград пока нет</p>`}</div></details>`}
 function timeline(p,extY){const y0=2026+G.season-1,tot=Math.max((p.ct||0)+extY,3);let h='<div class="tlx">';
  for(let k=0;k<tot;k++){const cls=k<(p.ct||0)?"on":k<(p.ct||0)+extY?"new":"";h+=`<div class="tx ${cls} ${k===0?"cur":""}"><b>${y0+k+1}</b><small>${y0+k}/${String((y0+k+1)%100).padStart(2,"0")}</small></div>`}return h+"</div>"}
-function openP(id){if(PD!==id)UI.ext=0;PD=id;renderP()}
+function setPS(v){UI.ps=v;renderP()}
+function openP(id){if(PD!==id){UI.ext=0;UI.ps="cur"}PD=id;renderP()}
 function closeP(){PD=null;UI.ext=0;$("pd").className="";$("pd").innerHTML=""}
 const pickExt=y=>{UI.ext=UI.ext===y?0:y;renderP()};
 function pickExtL(l){UI.extL=l;renderP()}
@@ -1610,24 +1612,20 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  const seasonRow=isG?[cell(p.gp,"И"),cell(p.sa,"Бр"),cell(p.sa-p.ga,"Отр"),cell(p.ga,"Проп"),cell(sv(p)+(p.sa?"%":""),"%","hl"),cell(kn(p),"КН"),cell(p.so||0,"СМ"),cell(p.sa&&p.gp?(p.sa/p.gp).toFixed(1):"—","Бр/И")]
   :[cell(p.gp,"И"),cell(p.g,"Г"),cell(p.a,"П"),cell(p.g+p.a,"О","hl"),cell(p.gp?f2((p.g+p.a)/p.gp):"—","О/И"),cell(pmTxt(p),"+/-",(p.pm||0)>=0?"pos":"neg"),cell(p.ht||0,"СП"),cell(p.sh||0,"Бр"),cell(p.pim||0,"ШМ")];
  const seasonHint=isG?"И — игры, Бр — броски по воротам, Отр — отражено, Проп — пропущено, % — процент отражённых, КН — пропущено за игру, СМ — сухие матчи, Бр/И — бросков за игру.":"И — игры, Г — голы, П — передачи, О — очки, О/И — очков за игру, +/- — полезность (разница шайб при игроке на льду), СП — силовые приёмы, Бр — броски, Реал. — реализация бросков.";
- const natLine=`<div class="natl"><span>Гражданство: <b>${p.nat?esc(natName(p.nat)):"не подтверждено"}</b></span>${p.nat?fl(p.nat):""}</div>`;
+ const PSK=UI.ps||"cur",psOpts=[["cur","Сезон "+seasonLabel(G)+" (сейчас)"],...(p.hist||[]).map((r,k)=>["h"+k,r.s+" · "+r.t]).reverse(),["all","Вся карьера"]];
+ const psRow=PSK==="all"?tot:PSK==="cur"?cur:((p.hist||[])[+PSK.slice(1)]||cur);
+ const statCells=r=>isG?[cell(r.gp,"И"),cell(r.sa,"Бр"),cell(r.sa-r.ga,"Отр"),cell(r.ga,"Проп"),cell(sv(r)+(r.sa?"%":""),"%","hl"),cell(kn(r),"КН"),cell(r.so||0,"СМ"),cell(r.sa&&r.gp?(r.sa/r.gp).toFixed(1):"—","Бр/И")]:[cell(r.gp,"И"),cell(r.g,"Г"),cell(r.a,"П"),cell(r.g+r.a,"О","hl"),cell(r.gp?f2((r.g+r.a)/r.gp):"—","О/И"),cell(((r.pm||0)>0?"+":"")+(r.pm||0),"+/-",(r.pm||0)>=0?"pos":"neg"),cell(r.ht||0,"СП"),cell(r.sh||0,"Бр"),cell(r.pim||0,"ШМ")];
+ const natLine=`<div class="natl"><span>${p.nat?esc(natName(p.nat)):"гражданство не подтверждено"}</span>${p.nat?fl(p.nat):""}</div>`;
  const mvs=(G.transfers||[]).filter(x=>x.id===p.id).reverse();
  let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeP()">← Назад</button><span>Карточка игрока</span></div>
- <div class="hcard" style="--c:${(PAL[t.name]||["#3a4b5a"])[0]}">${phHero(p)}<div class="pdh">${ring(ovrV(p),99,96,ovCol,ovrT(p),"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags">${roleChips(p,t)}<span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div>${natLine}<div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div>${end?`<small>${end}</small>`:""}</div></div><div class="hcr">${radar(ax,220)}</div>${has?"":`<p class="muted sm" style="text-align:center;margin:0">Игрок ещё не играл в этом сезоне — профиль заполнится после матчей.</p>`}</div>
+ <div class="hcard" style="--c:${(PAL[t.name]||["#3a4b5a"])[0]}">${phHero(p)}<div class="pdh">${ring(ovrV(p),99,96,ovCol,ovrT(p),"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags">${roleChips(p,t)}<span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div>${natLine}<div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div>${end?`<small>${end}</small>`:""}</div></div>${has?"":`<p class="muted sm" style="text-align:center;margin:0">Игрок ещё не играл в этом сезоне — профиль заполнится после матчей.</p>`}</div>
  <div class="pdcond"><div class="pcr"><small>Состояние</small><b style="color:${condCol(c)}">${c}%</b></div><i class="fb big"><s style="width:${c}%;background:${condCol(c)}"></s></i>${p.inj>0?`<div class="msg" style="margin-top:8px">🩹 Травма: пропустит ещё ${p.inj} ${matches(p.inj)}</div>`:""}</div>
- <h4>Статистика сезона</h4><div class="srow">${seasonRow.join("")}</div>${hint(seasonHint,"Расшифровка сокращений")}
- 
- <h4>Форма</h4><div class="card">${formChart(p,isG)}</div>
- <details class="sec"><summary>Карьера по сезонам</summary><div class="card">${careerChart(rows,isG)}<p class="muted sm" style="text-align:center">${isG?"Процент отражённых бросков":"Очки"} по сезонам</p></div>
- <div class="st cr sth"><span>Сезон</span><span>И</span>${isG?"<span>Бр</span><span>%</span><span>КН</span>":"<span>Г</span><span>П</span><span>О</span>"}<span>${isG?"СМ":"+/-"}</span></div>`+
- rows.map(r=>`<div class="st cr"><span class="grow">${r.s}<small>${r.t}</small></span><span>${r.gp}</span>${isG?`<span>${r.sa}</span><span>${sv(r)}</span><span>${kn(r)}</span><span>${r.so||0}</span>`:`<span>${r.g}</span><span>${r.a}</span><b>${r.g+r.a}</b><span>${(r.pm>0?"+":"")+r.pm}</span>`}</div>`).join("")+
- `<div class="st cr tot"><span class="grow">Всего</span><span>${tot.gp}</span>${isG?`<span>${tot.sa}</span><span>${sv(tot)}</span><span>${kn(tot)}</span><span>${tot.so}</span>`:`<span>${tot.g}</span><span>${tot.a}</span><b>${tot.g+tot.a}</b><span>${(tot.pm>0?"+":"")+tot.pm}</span>`}</div></details>
- ${xCard(p,mine)}${devHtml(p)}${trophyHtml(p)}<h4>Контракт</h4><div class="cc">`;
- {const ey=mine?UI.ext:0,mxs=Math.max(sal,mkt,1)*1.15,dp=mkt?Math.round((sal/mkt-1)*100):0,cst=ratio>1.1?["Переплата","neg"]:ratio<.9?["Выгодный","pos"]:["В норме","ok"],pw=Math.min(100,sal/mxs*100),mw=Math.min(100,mkt/mxs*100);
- h+=`<div class="cc1"><div><small>Зарплата в сезон</small><b>${sal}<em> тыс.$</em></b></div><div class="cc1r"><span class="ccb ${cst[1]}">${cst[0]}</span><small>${dp>0?"+":""}${dp}% к рынку</small></div></div>
-  <div class="ccg"><div class="ccgt"><s class="${cst[1]}" style="width:${pw}%"></s><i style="left:${mw}%"></i></div><div class="ccgl"><span>Сейчас ${sal}</span><span>Рынок ${mkt}</span></div></div>
-  <div class="cct4"><div><small>До</small><b class="${p.ct<=1?"neg":""}">${endYear(G,p)}</b></div><div><small>Осталось</small><b>${p.ct} ${yrs(p.ct)}</b></div><div><small>Всего выплат</small><b>${sal*p.ct}</b></div><div><small>Оценка</small><b>${value(p)}</b></div></div>
-  <div class="ccs">Сезоны контракта${ey?" · зелёным — продление":""}</div>${timeline(p,ey)}
+ <div class="pstat">${sel(psOpts,PSK,"setPS")}<div class="srow">${statCells(psRow).join("")}</div></div>${hint(seasonHint,"Расшифровка сокращений")}
+ <details class="sec"><summary>Профиль и графики</summary><div class="card">${radar(ax,220)}</div><div class="card">${formChart(p,isG)}</div><div class="card">${careerChart(rows,isG)}<p class="muted sm" style="text-align:center">${isG?"Процент отражённых бросков":"Очки"} по сезонам</p></div></details>
+ ${xCard(p,mine)}${devHtml(p)}${trophyHtml(p)}<div class="cc">`;
+ {const ey=mine?UI.ext:0,dp=mkt?Math.round((sal/mkt-1)*100):0,cst=ratio>1.1?["Переплата","neg"]:ratio<.9?["Выгодный","pos"]:["В норме","ok"];
+ h+=`<div class="cc1"><div><b>${sal}<em> тыс.$ / сезон</em></b><small>до ${endYear(G,p)} · ${p.ct} ${yrs(p.ct)}</small></div><div class="cc1r"><span class="ccb ${cst[1]}">${cst[0]}</span><small>${dp>0?"+":""}${dp}% к рынку</small></div></div>
+  <details class="sec" ${ey?"open":""}><summary>Детали контракта</summary><div class="cct4"><div><small>Рынок</small><b>${mkt}</b></div><div><small>Всего выплат</small><b>${sal*p.ct}</b></div><div><small>Оценка</small><b>${value(p)}</b></div></div><div class="ccs">Сезоны контракта${ey?" · зелёным — продление":""}</div>${timeline(p,ey)}</details>
   ${p.nsal!=null?`<div class="ccn">Продлён: с нового сезона зарплата <b>${Math.round(p.nsal*26)} тыс.$</b> в год</div>`:""}</div>`}
  if(mvs.length)h+=`<h4>Переходы игрока</h4><div class="card">${mvs.map(x=>`<div class="mvl">${logoN(x.from,18)}<span>${esc(x.from)}</span><i>→</i>${logoN(x.to,18)}<span>${esc(x.to)}</span><small>${x.kind==="sale"?"продажа за "+x.price+" тыс.$":"трансфер"+(x.swap&&x.to!==G.user?" (отдан за "+esc(x.swap)+")":x.swap?" (получен за "+esc(x.swap)+")":"")} · ${x.s}, ${x.w}</small></div>`).join("")}</div>`;
  if(mine){const my=maxYears(p),base=Math.round(askPay(p,1)*26),sellErr=sellCheck(G,p),price=sellPrice(p);
@@ -1888,7 +1886,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.3.0",APP_BUILD="11.12.2026 · 23:00 МСК";
+const APP_VER="0.3.1",APP_BUILD="11.12.2026 · 23:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
