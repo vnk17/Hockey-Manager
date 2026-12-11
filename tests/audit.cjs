@@ -16,7 +16,9 @@ await p.clock.install(); // fast-forward frames rather than skipping the model
 res.matches=[];
 for(let speed=0;speed<3;speed++){await p.evaluate(s=>{setTheme(s===1?'light':'dark');playNext();prepGo()},speed);await p.evaluate(i=>document.getElementById('spd'+i).click(),speed);
 await p.clock.runFor(250);const persist=await p.evaluate(()=>{const s=localStorage.getItem(KEY);openTac();setSty('pp','snip');closeTac();const q=JSON.parse(localStorage.getItem(KEY));return{changed:s!==localStorage.getItem(KEY),round:q.round,results:q.results.length}});
-for(let n=0;n<12&&!await p.evaluate(()=>LIVE.end);n++)await p.clock.runFor(20000);
+// Extended shootouts can take up to 80 attempts at the slowest animation speed.
+for(let n=0;n<40&&!await p.evaluate(()=>LIVE.end);n++)await p.clock.runFor(20000);
+if(!await p.evaluate(()=>LIVE.end))throw Error('Матч не завершён: '+JSON.stringify(await p.evaluate(()=>({clock:LIVE.gm,penalties:LIVE.M.so?.length,attempt:LIVE.soI,paused:LIVE.paused}))));
 res.matches.push(await p.evaluate(({speed,persist})=>({speed,persist,done:LIVE.end,score:LIVE.score,engine:LIVE.M.score,feed:document.querySelectorAll('#feed>div').length}),{speed,persist}));
 await p.evaluate(()=>{document.querySelector('#cls').click();afterSheet()});}
 res.career=await p.evaluate(()=>{const c=[];for(let i=0;i<2;i++){while(G.phase==='regular')autoStep(G);UI.tab='liga';UI.sub.liga='bracket';render();while(G.phase==='post')autoStep(G);render();const champ=G.champion,old=all_(me()).map(x=>x.ovr);newSeason(G);save();c.push([champ,G.season,G.round,all_(me()).some((x,i)=>x.ovr!==old[i]),Math.round(G.budget)]);}return c});
