@@ -435,6 +435,10 @@ html.light .sdb{background:#e8eef3;color:#2c3e4d;border-color:#b9c7d2}
 .wcir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .wct{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 8px;margin-bottom:8px}.wch{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--mut);padding:2px 0 4px}.wch b{flex:1;font-size:11px;text-transform:uppercase;letter-spacing:.8px}.wch span{width:34px;text-align:right}
 .wcr2{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0 4px 6px;border-left:3px solid transparent}.wcr2.q{border-left-color:#3fae5a}.wcr2.me{font-weight:800;background:rgba(74,163,0,.08)}.wcr2 i{font-style:normal;color:var(--mut);width:12px}.wcr2 em{font-style:normal;color:var(--mut);width:34px;text-align:right;font-size:11.5px}.wcr2 b{width:34px;text-align:right}
+.fot.win b,html.light .fot.win b{color:inherit!important}
+.fot.win .fop i.on{background:#8a9aa6!important;box-shadow:none!important}
+html.light .fot.win .fop i.on{background:#60686e!important;color:inherit!important}
+.fot.win .fol,.fot.win .fol img{box-shadow:none!important;outline:0!important;border-color:transparent!important}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
 <script>window.onerror=function(m,s,l,c){var d=document.getElementById("app");if(d)d.innerHTML='<pre style="color:#ff8a80;white-space:pre-wrap;padding:16px;font-size:13px">Ошибка запуска: '+m+' (строка '+l+')</pre>'}</script>
@@ -1270,7 +1274,7 @@ PL:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60"
 FLG.US=(()=>{let r='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">';for(let i=0;i<13;i++)r+=`<rect y="${(i*40/13).toFixed(2)}" width="60" height="${(40/13+.1).toFixed(2)}" fill="${i%2?"#fff":"#b22234"}"/>`;r+='<rect width="26" height="21.5" fill="#3c3b6e"/>';for(let y=0;y<4;y++)for(let x=0;x<5;x++)r+=`<circle cx="${(3.5+x*4.8).toFixed(1)}" cy="${(3.2+y*4.6).toFixed(1)}" r="1" fill="#fff"/>`;return r+'</svg>'})();
 const flagUrl=c=>(DATA.flags&&DATA.flags[c])||("data:image/svg+xml;utf8,"+encodeURIComponent(FLG[c]||""));
 const COUNTRY=[["BY","Беларусь"],["DE","Германия"],["KZ","Казахстан"],["PL","Польша"],["RU","Россия"],["US","США"],["FI","Финляндия"],["CZ","Чехия"],["SE","Швеция"]];
-const LEAGUES={BY:[{id:"bel",n:"Betera-Экстралига",sub:"Высший дивизион · 14 клубов",ok:true}],DE:[{n:"DEL",sub:"Deutsche Eishockey Liga"}],KZ:[{n:"Чемпионат Казахстана",sub:"Высший дивизион"}],PL:[{n:"Polska Hokej Liga",sub:"Высший дивизион"}],RU:[{n:"КХЛ",sub:"Континентальная хоккейная лига"},{n:"ВХЛ",sub:"Высшая хоккейная лига"}],US:[{n:"НХЛ",sub:"National Hockey League"},{n:"АХЛ",sub:"American Hockey League"}],FI:[{n:"Liiga",sub:"Высший дивизион Финляндии"}],CZ:[{n:"Экстралига",sub:"Чешская Экстралига"}],SE:[{n:"SHL",sub:"Swedish Hockey League"}]};
+const LEAGUES={BY:[{id:"bel",n:"Betera-Экстралига",sub:"Высший дивизион · 14 клубов",ok:true},{n:"Betera Высшая лига",sub:"Второй дивизион · в разработке"}],DE:[{n:"DEL",sub:"Deutsche Eishockey Liga"}],KZ:[{n:"Чемпионат Казахстана",sub:"Высший дивизион"}],PL:[{n:"Polska Hokej Liga",sub:"Высший дивизион"}],RU:[{n:"КХЛ",sub:"Континентальная хоккейная лига"},{n:"ВХЛ",sub:"Высшая хоккейная лига"}],US:[{n:"НХЛ",sub:"National Hockey League"},{n:"АХЛ",sub:"American Hockey League"}],FI:[{n:"Liiga",sub:"Высший дивизион Финляндии"}],CZ:[{n:"Экстралига",sub:"Чешская Экстралига"}],SE:[{n:"SHL",sub:"Swedish Hockey League"}]};
 function setCtry(c){UI.ctry=c;if(UI.lg&&!(LEAGUES[c]||[]).some(l=>l.id===UI.lg))UI.lg=null;renderStart()}
 function pickLg(id){UI.lg=UI.lg===id?null:id;renderStart()}
 function confirmLg(){if(!UI.lg)return;UI.lstep=1;renderStart();window.scrollTo(0,0)}
@@ -1861,7 +1865,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="76",APP_BUILD="11.12.2026 · 21:30 МСК";
+const APP_VER="77",APP_BUILD="11.12.2026 · 22:00 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2694,7 +2698,7 @@ function careerEnd(G_){const x=G_.x||X();if(!G_.history||!G_.history.length)retu
  x.offers=[];if(!G_.fired){const cands=Object.values(G_.teams).filter(t=>t.name!==G_.user).sort((a,b)=>a.rank0-b.rank0);
   for(const t of cands){const need=clamp(100-t.rank0*6,20,92);if(x.rep>=need-18&&rnd()<.55&&x.offers.length<3)x.offers.push({club:t.name,rank:t.rank0,bud:Math.round(2000+(15-t.rank0)*120)})}
   for(const o of x.offers){G_.mid=(G_.mid||0)+1;G_.mail.push({id:G_.mid,kind:"offer",st:"open",sub:"offer",club:o.club,rank:o.rank,bud:o.bud,exp:1e9})}}
- if(x.wcDone!==G_.season&&G_.season%4===1)boardMail(G_,"Приглашение на чемпионат мира","После сезона вас приглашают на чемпионат мира. Выбор сборной — на главном экране (вкладка «Лига»).")}
+ if(x.wcDone!==G_.season&&G_.season%4===1)boardMail(G_,"Приглашение на чемпионат мира","После сезона вас приглашают на чемпионат мира. Выбор сборной — в окне приглашения и на главном экране (вкладка «Лига»).")}
 function offerAct(m,act){if(act==="no")return mailDone(m,"Вы отказались от предложения «"+m.club+"»");
  askConfirm("Сменить клуб?",`Вы возглавите «${m.club}». Репутация и история сохранятся, состав и касса будут новые. Остальные предложения будут отклонены.`,"Принять",()=>{(G.mail||[]).forEach(o=>{if(o.kind==="offer"&&o!==m&&o.st==="open"){o.st="expired";o.res="Отклонено"}});repChg(-1,"смена клуба");takeClub(m.club)})}
 function careerScreen(){const x=X(),open=(G.mail||[]).filter(m=>m.kind==="offer"&&m.st==="open");return `<div class="xh"><div><small>Репутация тренера</small><b>${x.rep} · ${REP_T(x.rep)}</b></div><div class="xr"><small>Клубов: ${new Set(x.clubs.map(c=>c.club).concat(G.user)).size}</small></div></div><div class="lkb big"><s style="width:${x.rep}%"></s></div>
@@ -2823,7 +2827,7 @@ function roleChips(p,t){const c=[],top=[...all_(t)].sort((a,b)=>b.ovr-a.ovr).sli
 const serSc=(s,home)=>home===s.a?s.wins[0]+"-"+s.wins[1]:s.wins[1]+"-"+s.wins[0];
 
 
-/* ===== v76: чемпионат мира (2 группы по 8), ИИ, Betera ===== */
+/* ===== v77: чемпионат мира (2 группы по 8), ИИ, Betera ===== */
 const WCN=[["Канада","CAN",86,"#d52b1e"],["США","USA",84,"#1f3a93"],["Швеция","SWE",83,"#1565a8"],["Финляндия","FIN",82,"#1b4fa0"],["Чехия","CZE",80,"#c9242b"],["Россия","RUS",80,"#b81d33"],["Швейцария","SUI",77,"#c8202f"],["Германия","GER",76,"#3a3a3a"],["Словакия","SVK",74,"#2459a8"],["Латвия","LAT",72,"#8e1b34"],["Беларусь","BLR",72,"#b8202c"],["Казахстан","KAZ",68,"#0a9bb5"],["Норвегия","NOR",67,"#b3243a"],["Дания","DEN",66,"#c0283a"],["Франция","FRA",64,"#2556a0"],["Польша","POL",60,"#c6283f"]];
 const WNM={eng:[["Джейк","Райан","Колин","Тайлер","Брэндон","Мэтт","Купер","Лиам","Дилан","Эван"],["Миллер","Андерсон","Грант","Харрис","Брукс","Коул","Райли","Моррис","Томпсон","Бейкер","Картер","Хьюз"]],
 nor:[["Эрик","Густав","Ларс","Микаэль","Нильс","Олаф","Матти","Юхани","Аксель","Томас"],["Андерссон","Ларссон","Нильссон","Хансен","Йоханссон","Хейккинен","Виртанен","Нюберг","Свенссон","Берг","Олсен","Кристенсен"]],
@@ -2873,7 +2877,7 @@ function wcStep(){const x=X(),w=x.wc;applyTactic(G);const d=w.day+1,ko=d>=8,pair
   afterMatch(G.teams[G.user],true);afterMatch(G.teams[mine.a===G.user?mine.b:mine.a],false);after()};
  return info}
 function wcAutoDay(){const info=wcStep();if(info.mine){const M=info.mine.M;while(!M.done)matchStep(M);info.finish()}return info}
-function wcEnter(pick,quiet){const x=X();wcEnsureData();const by=wcBYRoster(),defs=wcStr(),teams={};defs.forEach((d,i)=>{teams[d[0]]=wcBuild(d,i,by)});
+function wcEnter(pick,quiet){const x=X();if(x.wcReal||wcOn())return;try{$("ov").className="";$("ov").innerHTML=""}catch(e){}wcEnsureData();const by=wcBYRoster(),defs=wcStr(),teams={};defs.forEach((d,i)=>{teams[d[0]]=wcBuild(d,i,by)});
  const order=Object.values(teams).sort((a,b)=>b.rating-a.rating||(a.name<b.name?-1:1)).map(t=>t.name),A=[0,3,4,7,8,11,12,15].map(i=>order[i]),B=[1,2,5,6,9,10,13,14].map(i=>order[i]);
  x.wcReal={teams:G.teams,user:G.user,phase:G.phase,round:G.round};
  x.wc={on:true,season:G.season,lab:seasonLabel(G),pick:pick||null,groups:{A,B},sched:{A:wcRR(A),B:wcRR(B)},str:Object.fromEntries(order.map(n=>[n,teams[n].rating])),games:[],day:0,stage:"group",rank:{}};
@@ -2886,16 +2890,21 @@ function wcFinishAll(auto){const x=X(),w=x.wc,f=w.games.find(g=>g.r==="Фина�
  x.wcHist.push({season:w.lab,champ:ch,silver:si,bronze:br,pick:p,res});
  boardMail(G,"Чемпионат мира","Чемпион: "+ch+", серебро: "+si+", бронза: "+br+(p?". Ваша сборная ("+p+"): "+({gold:"золото",silver:"серебро",bronze:"бронза",qf:"вышла в плей-офф",out:"не вышла из группы"})[res]+".":"."));
  if(auto)wcRestore()}
-function wcRestore(){const x=X(),r=x.wcReal;if(!r)return;for(const n of Object.keys(G.teams))delete DATA.clubs[n];G.teams=r.teams;G.user=r.user;G.phase=r.phase;G.round=r.round;x.wcReal=null;x.wc.on=false;applyTactic(G);UI.tn=null;UI.sel=null;UI.pl=0;save()}
+function wcRestore(){const x=X(),r=x.wcReal;if(!r)return false;for(const n of Object.keys(G.teams))delete DATA.clubs[n];G.teams=r.teams;G.user=r.user;G.phase=r.phase;G.round=r.round;x.wcReal=null;if(x.wc)x.wc.on=false;applyTactic(G);UI.tn=null;UI.sel=null;UI.pl=0;UI.tab="liga";UI.sub.liga="table";save();return true}
+function wcRescue(){const x=G.x||X();const club=(x.clubs&&x.clubs.length&&x.clubs[x.clubs.length-1].club)||Object.keys(DATA.clubs).find(n=>!(DATA.clubs[n]&&0))||"Гомель";for(const n of Object.keys(DATA.clubs))if(!DATA.rosters[n])delete DATA.clubs[n];const N=newGame(DATA.clubs[club]?club:Object.keys(DATA.clubs)[0],G.diff);
+ G.teams=N.teams;G.user=DATA.clubs[club]?club:Object.keys(DATA.clubs)[0];G.schedule=N.schedule;G.round=G.schedule.length;G.phase="done";G.fired=false;x.wcReal=null;if(x.wc)x.wc.on=false;G.nid=N.nid;applyTactic(G);UI.tab="liga";UI.sub.liga="table";UI.tn=null;UI.sel=null;save();try{toast("Сохранение после ЧМ восстановлено: клубы пересобраны")}catch(e){}}
+function wcHeal(){try{if(!G||!G.x||!G.teams)return;const x=G.x,nat=Object.values(G.teams).some(t=>t.wc),on=G.phase==="wc"&&x.wc&&x.wc.on,r=x.wcReal,rOk=!!r&&!Object.values(r.teams).some(t=>t.wc);
+ if(on&&rOk)return;if(!nat&&G.phase!=="wc")return;if(rOk)wcRestore();else wcRescue()}catch(e){}}
 function wcPick(n){askConfirm("Возглавить сборную «"+n+"»?","Жеребьёвка определит группу. Состав, звенья и тактика — как в клубе. Во время турнира кнопка «Далее» играет матчи сборной, а в Лиге виден турнир. После финала всё вернётся к клубу.","Принять",()=>wcEnter(n))}
-function wcDecline(){X().wcDecl=G.season;save();render()}
+function wcDecline(){X().wcDecl=G.season;try{$("ov").className="";$("ov").innerHTML=""}catch(e){}save();render()}
 function wcWatch(){askConfirm("Наблюдать за турниром?","Чемпионат будет просимулирован сразу, итог попадёт в историю.","Просимулировать",()=>wcEnter(null))}
-function wcInvite(){const L=wcStr().sort((a,b)=>b[2]-a[2]);
+function wcInvite(popup){const L=wcStr().sort((a,b)=>b[2]-a[2]);
  return `<div class="wci"><div class="wcih">${ico("trophy")}<div><b>Приглашение на чемпионат мира</b><small>16 сборных · две группы по 8 · четвёрки лучших в 1/4 финала <em class="beta">beta</em></small></div></div>
  <p class="muted sm" style="margin:6px 2px 8px">Выберите сборную, которую возглавите. Матчи сборной играются кнопкой «Далее», клубный сезон будет ждать.</p>
  <div class="wcng">${L.map(([n,c,s])=>`<button class="wcn" onclick="wcPick('${n}')"><span class="wcl">${logoN(n,30)}</span><b>${esc(n)}</b><small>сила ${s}</small></button>`).join("")}</div>
- <div class="wcir"><button class="btn" onclick="wcWatch()">Наблюдать</button><button class="btn" onclick="wcDecline()">Отказаться</button></div></div>`}
-const _sl=screenLiga;screenLiga=function(){if(wcOn())return wcLiga();const h=_sl();return(UI.sub.liga==="table"&&wcAvail())?wcInvite()+h:h};
+ <div class="wcir"><button class="btn" onclick="wcWatch()">Наблюдать</button><button class="btn" onclick="wcDecline()">Отказаться</button></div>${popup?`<button class="btn" style="margin-top:8px;width:100%" onclick="closeOv()">Решу позже</button>`:""}</div>`}
+function wcPopup(){const ov=$("ov");ov.innerHTML=`<div class="sheet">${wcInvite(true)}</div>`;ov.className="on";ov.scrollTop=0}
+const _sl=screenLiga;screenLiga=function(){if(wcOn())return wcLiga();const h=_sl();return(UI.sub.liga==="table"&&wcAvail())?wcInvite(false)+h:h};
 function wcMrow(g){return `<div class="wcm"><small>${esc(g.g?"Гр. "+g.g:g.r)}</small><span class="${g.ga>g.gb?"w":""}">${esc(g.a)}</span><b>${g.ga}:${g.gb}${g.ot?" "+(g.ot==="Б"?"Б":"ОТ"):""}</b><span class="r ${g.ga<g.gb?"w":""}">${esc(g.b)}</span></div>`}
 function wcNextCard(){const w=X().wc;if(w.stage==="done")return `<div class="nx"><div class="grow"><small>Чемпионат мира</small><b>Турнир завершён</b><small>${ico("trophy")} ${esc(w.champ)} · нажмите «Вернуться в клуб»</small></div></div>`;
  const d=w.day+1,pr=w.pick?wcUserPair():null;
@@ -2911,12 +2920,14 @@ function wcStrip(){const w=X().wc,pr=wcUserPair();return `<div class="pst">${ico
 const _nc2=nextCard;nextCard=function(){return wcOn()?wcNextCard():_nc2()};
 const _pi=prepInfo;prepInfo=function(){if(!wcOn())return _pi();const w=X().wc,pr=wcUserPair()||{a:G.user,b:G.user,r:"",st:"g"},home=pr.a===G.user,opp=home?pr.b:pr.a;return{U:me(),opp,home,sub:wcLabel(pr,w.day+1),T:G.teams[opp]}};
 const _sp=startPlay;startPlay=function(){if(!wcOn())return _sp();const info=wcStep();if(info.mine)runMatch(info);else{save();showSheet(info)}};
-const _pn=playNext;playNext=function(){if(wcOn()){closeMenu();const w=X().wc;if(w.stage==="done"){wcRestore();UI.tab="liga";UI.sub.liga="table";render();return}if(w.pick&&wcUserPair())return openPrep();return startPlay()}
- if(wcAvail())return askConfirm("Пропустить чемпионат мира?","Приглашение ждёт на главном экране. Если начать новый сезон, турнир этого цикла пройдёт без вас.","Пропустить",()=>{X().wcDecl=G.season;save();_pn()});return _pn()};
+const _pn=playNext;playNext=function(){wcHeal();if(wcOn()){closeMenu();const w=X().wc;if(w.stage==="done"){wcRestore();render();return}if(w.pick&&wcUserPair())return openPrep();return startPlay()}
+ if(wcAvail()){closeMenu();return wcPopup()}return _pn()};
 const _as=afterSheet;afterSheet=function(){if(wcOn()&&X().wc.stage==="done"){wcRestore();_as();UI.sub.liga="table";render();return}return _as()};
-const _rnd3=render;render=function(k){const r=_rnd3(k);try{if(wcOn()){wcEnsureData();const w=X().wc,sp=document.querySelector("header .hd span");if(sp){const g=w.groups.A.includes(G.user)?"A":w.groups.B.includes(G.user)?"B":"";sp.textContent="ЧМ · "+(w.stage==="done"?"завершён":wcDayTitle(w.day+1))+(g?" · группа "+g:"")}const fab=$("fab");if(fab)fab.innerHTML=`<button class="btn big fabb" onclick="playNext()">${w.stage==="done"?"▶ Вернуться в клуб":"▶ Далее"}</button>`}}catch(e){}return r};
+const _cov=closeOv;closeOv=function(){if(wcOn()&&X().wc.stage==="done"&&!LIVE){wcRestore()}return _cov()};
+const _rnd3=render;render=function(k){wcHeal();const r=_rnd3(k);try{if(wcOn()){wcEnsureData();const w=X().wc,sp=document.querySelector("header .hd span");if(sp){const g=w.groups.A.includes(G.user)?"A":w.groups.B.includes(G.user)?"B":"";sp.textContent="ЧМ · "+(w.stage==="done"?"завершён":wcDayTitle(w.day+1))+(g?" · группа "+g:"")}const fab=$("fab");if(fab)fab.innerHTML=`<button class="btn big fabb" onclick="playNext()">${w.stage==="done"?"▶ Вернуться в клуб":"▶ Далее"}</button>`}
+ else if(G&&wcAvail()&&X().wcPop!==G.season&&$("ov")&&$("ov").className!=="on"&&!UI.mail&&!UI.board&&!UI.setup){X().wcPop=G.season;save();wcPopup()}}catch(e){}return r};
 function wcPage(){const x=X(),h=x.wcHist.length?`<div class="fmh">Прошлые турниры</div>${x.wcHist.slice().reverse().map(e=>`<div class="pr"><span class="grow">${esc(e.season)} · ${ico("medal","gold")} ${esc(e.champ)}<small>${ico("medal","silver")} ${esc(e.silver)} · ${ico("medal","bronze")} ${esc(e.bronze)}${e.pick?" · вы: "+esc(e.pick):""}</small></span></div>`).join("")}`:"";
- const nx=G.season+((1-G.season%4+4)%4||4);return `<div class="xh"><div><small>Чемпионат мира <em class="beta">beta</em></small><b>${wcOn()?"Идёт сейчас":wcAvail()?"Есть приглашение":"Раз в 4 сезона"}</b></div><div class="xr"><small>16 сборных</small></div></div><p class="muted sm" style="margin:6px 4px">${wcOn()?"Таблица и сетка — во вкладке «Лига».":wcAvail()?"Приглашение и выбор сборной — на главном экране (вкладка «Лига»).":"Следующее приглашение — после сезона №"+nx+". Формат: две группы по 8, четвёрки лучших в плей-офф."}</p>`+h}
+ const nx=G.season+((1-G.season%4+4)%4||4);return `<div class="xh"><div><small>Чемпионат мира <em class="beta">beta</em></small><b>${wcOn()?"Идёт сейчас":wcAvail()?"Есть приглашение":"Раз в 4 сезона"}</b></div><div class="xr"><small>16 сборных</small></div></div><p class="muted sm" style="margin:6px 4px">${wcOn()?"Таблица и сетка — во вкладке «Лига».":wcAvail()?"Приглашение и выбор сборной — в окне приглашения и на главном экране (вкладка «Лига»).":"Следующее приглашение — после сезона №"+nx+". Формат: две группы по 8, четвёрки лучших в плей-офф."}</p>`+h}
 TOURNEYS.splice(1,0,{id:"wc",name:"Чемпионат мира (beta)",sub:"Сборные · раз в 4 года",img:TROFY},{id:"vl",name:"Betera Высшая лига",sub:"Беларусь · второй дивизион",get img(){return DATA.logos.tournament},dev:1});
 const _sTour=screenTour;screenTour=function(){if(UI.trn==="wc")return trnPicker()+wcPage();return _sTour()};
 const _tro=trophies;trophies=function(G_){if(!wcOn())return _tro(G_);const real=G_.x.wcReal.teams,r=_tro({...G_,teams:real});for(const n of Object.keys(G_.teams))if(!r[n])r[n]={titles:0,reg:0,finals:0,semis:0,awards:0};return r};
