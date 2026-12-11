@@ -447,7 +447,14 @@ html.light .fot.win .fop i.on{background:linear-gradient(#4aa300,#2f7d00);box-sh
 html.light .fot.win .sdb{background:#e8eef3;color:#2c3e4d;border-color:#b9c7d2}
 .tcard{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}.tcard b{display:block;font-size:15px}.tcard small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}.tcard.dev{opacity:.55;cursor:default}.tcard em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--mut)}.tcard .arr{font-size:20px;color:var(--mut)}
 .wcq{text-align:center;padding:6px 4px 2px}.wcq .ic{width:44px;height:44px;color:#d9a400}.wcq h3{margin:8px 0 6px}.wcq p{margin:0 0 14px;font-size:13px;color:var(--mut);line-height:1.45}.wcq .wcir{margin-top:0}
-.pph{width:66px;height:66px;border-radius:50%;object-fit:cover;object-position:top center;flex:none;margin-right:10px;border:2px solid rgba(255,255,255,.18);background:#1b2631}
+.phero{display:flex;justify-content:center;margin:2px 0 12px}.phero img{width:150px;height:160px;object-fit:cover;object-position:top center;border-radius:20px;border:2px solid color-mix(in srgb,var(--c) 60%,#fff 15%);box-shadow:0 6px 18px rgba(0,0,0,.35);background:#1b2631}
+.rpd.rpph{width:48px;height:48px;overflow:hidden;padding:0}.rpd.rpph img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.rpl .rpo{font-weight:800;color:#2a6df0}
+.bo.bph{width:38px;height:38px;overflow:hidden;padding:0}.bo.bph img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.plo.pph2{width:44px;height:44px;overflow:hidden;padding:0}.plo.pph2 img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.plr{flex:none;min-width:32px;height:32px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.pav{border-radius:50%;object-fit:cover;object-position:top center;flex:none;background:#1b2631;display:block}
+.thsw{position:fixed;top:10px;right:10px;z-index:40;display:none;gap:4px;padding:4px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.thsw button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center}.thsw button.on{background:var(--neon,#b4ff00);color:#10170a}.thsw .ic{width:20px;height:20px}
 </style></head><body>
 <div id="app"><p style="color:#8fa0ad;padding:20px;font-family:sans-serif">Загрузка игры…</p></div><div id="fab"></div><div id="mn"></div><nav id="nav"></nav><div id="ov"></div><div id="td"></div><div id="ml"></div><div id="bd"></div><div id="hp"></div><div id="pd"></div><div id="toast"></div>
 <script>window.onerror=function(m,s,l,c){var d=document.getElementById("app");if(d)d.innerHTML='<pre style="color:#ff8a80;white-space:pre-wrap;padding:16px;font-size:13px">Ошибка запуска: '+m+' (строка '+l+')</pre>'}</script>
@@ -1296,7 +1303,7 @@ function leagueScreen(m){const c=UI.ctry||"BY",cn=(COUNTRY.find(x=>x[0]===c)||[0
   <div class="cph"><h3>Страна</h3><span>${COUNTRY.length} стран</span></div>
   <div class="ctry" onscroll="UI.csl=this.scrollLeft">${COUNTRY.map(([k,n])=>`<button class="cty ${c===k?"on":""}" onclick="setCtry('${k}')"><img src="${flagUrl(k)}" alt=""><b>${n}</b></button>`).join("")}</div>
   <div class="cph"><h3>Лига</h3><span>${cn}</span></div>
-  <div class="lgl">${(LEAGUES[c]||[]).map(l=>l.ok?`<button class="lgr ${UI.lg===l.id?"on":""}" onclick="pickLg('${l.id}')"><span class="lgi"><img src="${DATA.logos.tournament}" alt=""></span><div class="grow"><b>${l.n}</b><small>${l.sub}</small></div><i>${UI.lg===l.id?"✓":""}</i></button>`:`<div class="lgr dev"><span class="lgi"><img src="${flagUrl(c)}" alt=""></span><div class="grow"><b>${l.n}</b><small>${l.sub}</small></div><em>в разработке</em></div>`).join("")}</div>
+  <div class="lgl">${(LEAGUES[c]||[]).map(l=>l.ok?`<button class="lgr ${UI.lg===l.id?"on":""}" onclick="pickLg('${l.id}')"><span class="lgi"><img src="${DATA.logos.tournament}" alt=""></span><div class="grow"><b>${l.n}</b><small>${l.sub}</small></div><i>${UI.lg===l.id?"✓":""}</i></button>`:`<div class="lgr dev"><span class="lgi"><img src="${PHL[l.n]?"photos/tournaments/"+PHL[l.n]:flagUrl(c)}" alt=""></span><div class="grow"><b>${l.n}</b><small>${l.sub}</small></div><em>в разработке</em></div>`).join("")}</div>
   <button class="btn big" ${UI.lg?"":"disabled"} onclick="confirmLg()">Подтвердить</button></div>`}
 
 function closeSetup(){UI.setup=false;UI.pick=null;UI.lstep=0;renderStart();window.scrollTo(0,0)}
@@ -1454,7 +1461,7 @@ function screenContracts(){const T=me(),L0=all(T),posO={G:0,D:1,F:2},cp=UI.cp||"
  const base={name:(a,b)=>a.n.localeCompare(b.n,"ru"),pos:(a,b)=>posO[a.pos]-posO[b.pos]||b.ovr-a.ovr,age:(a,b)=>a.age-b.age,sal:(a,b)=>pay(a)-pay(b),ovr:(a,b)=>a.ovr-b.ovr}[UI.cs]||((a,b)=>a.ovr-b.ovr);
  const dir=UI.cd==="asc"?1:-1,L=L0.filter(p=>cp==="all"||p.pos===cp).sort((a,b)=>dir*base(a,b)||a.n.localeCompare(b.n,"ru"));
  const total=L0.reduce((s,p)=>s+annual(p),0),ex=L0.filter(p=>p.ct<=1),old=L0.filter(p=>retireChance(p.age+1)>0),cnt=k=>L0.filter(p=>p.pos===k).length;
- const row=p=>`<div class="plx" onclick="openP(${p.id})"><div class="plo" style="--c:${rcol(p.ovr)}">${p.ovr}</div><div class="plm"><b>${esc(p.n)}${cptTag(p)}${fl(p.nat)}</b><small><i class="pp c-${p.pos}">${p.pos}</i>${ageTxt(p)} л. · до <span class="${p.ct<=1?"neg":""}">${endYear(G,p)}</span>${p.inj>0?" · 🩹"+p.inj:""}${p.nsal!=null?" · продлён":""}${p.listed?" · 🏷️":""}${p.reb?" · 🔄"+(p.reb>1?"×"+p.reb:""):""}</small></div><div class="pls">${annual(p)}<small>тыс.$</small></div></div>`;
+ const row=p=>`<div class="plx" onclick="openP(${p.id})">${phPlo(p)}<div class="plm"><b>${esc(p.n)}${cptTag(p)}${fl(p.nat)}</b><small><i class="pp c-${p.pos}">${p.pos}</i>${ageTxt(p)} л. · до <span class="${p.ct<=1?"neg":""}">${endYear(G,p)}</span>${p.inj>0?" · 🩹"+p.inj:""}${p.nsal!=null?" · продлён":""}${p.listed?" · 🏷️":""}${p.reb?" · 🔄"+(p.reb>1?"×"+p.reb:""):""}</small></div><div class="pls">${annual(p)}<small>тыс.$</small></div>${phPlr(p)}</div>`;
  const names={F:"Нападающие",D:"Защитники",G:"Вратари"};
  let list;
  if(UI.cs==="pos"&&cp==="all")list=["F","D","G"].map(k=>{const g=L.filter(p=>p.pos===k);return g.length?`<div class="plh">${names[k]}<em>${g.length}</em></div>`+g.map(row).join(""):""}).join("");
@@ -1599,7 +1606,7 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  const natLine=`<div class="natl"><span>Гражданство: <b>${p.nat?esc(natName(p.nat)):"не подтверждено"}</b></span>${p.nat?fl(p.nat):""}</div>`;
  const mvs=(G.transfers||[]).filter(x=>x.id===p.id).reverse();
  let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeP()">← Назад</button><span>Карточка игрока</span></div>
- <div class="hcard" style="--c:${(PAL[t.name]||["#3a4b5a"])[0]}"><div class="pdh">${phHtml(p)}${ring(ovrV(p),99,96,ovCol,ovrT(p),"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags">${roleChips(p,t)}<span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div>${natLine}<div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div>${end?`<small>${end}</small>`:""}</div></div><div class="hcr">${radar(ax,220)}</div>${has?"":`<p class="muted sm" style="text-align:center;margin:0">Игрок ещё не играл в этом сезоне — профиль заполнится после матчей.</p>`}</div>
+ <div class="hcard" style="--c:${(PAL[t.name]||["#3a4b5a"])[0]}">${phHero(p)}<div class="pdh">${ring(ovrV(p),99,96,ovCol,ovrT(p),"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags">${roleChips(p,t)}<span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div>${natLine}<div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div>${end?`<small>${end}</small>`:""}</div></div><div class="hcr">${radar(ax,220)}</div>${has?"":`<p class="muted sm" style="text-align:center;margin:0">Игрок ещё не играл в этом сезоне — профиль заполнится после матчей.</p>`}</div>
  <div class="pdcond"><div class="pcr"><small>Состояние</small><b style="color:${condCol(c)}">${c}%</b></div><i class="fb big"><s style="width:${c}%;background:${condCol(c)}"></s></i>${p.inj>0?`<div class="msg" style="margin-top:8px">🩹 Травма: пропустит ещё ${p.inj} ${matches(p.inj)}</div>`:""}</div>
  <h4>Статистика сезона</h4><div class="srow">${seasonRow.join("")}</div>${hint(seasonHint,"Расшифровка сокращений")}
  
@@ -1750,8 +1757,8 @@ function awAll(reg,sea,live){const grp=[["Регулярный чемпиона�
  return grp.map(([t,defs,src])=>{const L=live?defs:defs.filter(([k])=>src&&src[k]);return L.length?awRows(L,src,t):""}).join("")||`<p class="muted sm">Награды этого сезона не сохранились.</p>`}
 const setSS=k=>{UI.ss=k;render()},setSP=k=>{UI.sp=k;render()},setGS=k=>{UI.gs=k;render()},setAS=k=>{UI.as=k;render()},setAY=k=>{UI.ay=k;render()};
 function podium(items){const med=["g","s","b"],ord=[1,0,2].filter(i=>items[i]);
- return `<div class="pod">${ord.map(i=>{const it=items[i];return `<div class="pm ${med[i]} ${i===0?"first":""} ${it.me?"me":""}" ${it.id?`onclick="openP(${it.id})"`:`onclick="openT('${esc(it.club)}')"`}><i class="mdl">${i+1}</i>${logo(it.club,i===0?46:38)}<b>${esc(it.short||it.name)}</b><small>${esc(it.club)}</small><div class="pv">${it.val}<small>${it.lab}</small></div></div>`}).join("")}</div>`}
-function miniRow(it,i){return `<div class="mr ${it.me?"me":""}" ${it.id?`onclick="openP(${it.id})"`:`onclick="openT('${esc(it.club)}')"`}><i class="mrk">${i+1}</i>${logo(it.club,22)}<div class="grow"><b>${esc(it.name)}</b><small>${esc(it.sub)}</small></div><div class="mv">${it.val}<small>${it.lab}</small></div></div>`}
+ return `<div class="pod">${ord.map(i=>{const it=items[i];return `<div class="pm ${med[i]} ${i===0?"first":""} ${it.me?"me":""}" ${it.id?`onclick="openP(${it.id})"`:`onclick="openT('${esc(it.club)}')"`}><i class="mdl">${i+1}</i>${phAv(it,i===0?52:44)}<b>${esc(it.short||it.name)}</b><small>${esc(it.club)}</small><div class="pv">${it.val}<small>${it.lab}</small></div></div>`}).join("")}</div>`}
+function miniRow(it,i){return `<div class="mr ${it.me?"me":""}" ${it.id?`onclick="openP(${it.id})"`:`onclick="openT('${esc(it.club)}')"`}><i class="mrk">${i+1}</i>${phAv(it,28)}<div class="grow"><b>${esc(it.name)}</b><small>${esc(it.sub)}</small></div><div class="mv">${it.val}<small>${it.lab}</small></div></div>`}
 const board=items=>items.length?podium(items)+(items.length>3?`<div class="mlist">${items.slice(3).map((it,k)=>miniRow(it,k+3)).join("")}</div>`:""):`<p class="muted">Пока нет данных — сыграйте несколько матчей.</p>`;
 function statsSkaters(){let sk=[];for(const t of Object.values(G.teams))for(const p of all(t))if(p.gp>0&&p.pos!=="G"&&(UI.sp==="all"||p.pos===UI.sp))sk.push([p,t.name]);
  const M={pts:{f:p=>pts(p),t:p=>p.g,lab:"очков"},g:{f:p=>p.g,t:p=>pts(p),lab:"голов"},pm:{f:p=>p.pm||0,t:p=>pts(p),lab:"+/-"},ht:{f:p=>p.ht||0,t:p=>p.gp,lab:"силовых"},pim:{f:p=>p.pim||0,t:p=>p.gp,lab:"мин"}}[UI.ss];
@@ -1874,7 +1881,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="81",APP_BUILD="12.12.2026 · 01:00 МСК";
+const APP_VER="82",APP_BUILD="12.12.2026 · 02:00 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2516,9 +2523,9 @@ const RP={G:[50,17],LD:[27,39],RD:[73,39],LW:[16,65],C:[50,73],RW:[84,65]};
 const RPN={LW:"ЛН",C:"Ц",RW:"ПН",LD:"ЛЗ",RD:"ПЗ",G:"Вр"};
 const snm=n=>{const w=n.split(" ");return w.length>1?{i:w[0][0]+".",s:w.slice(1).join(" ")}:{i:"",s:n}};
 function rpl(p,pos,i,lab,ro){const sl=!ro&&UI.sel&&UI.sel[0]===pos&&UI.sel[1]===i,tg=!ro&&UI.sel&&UI.sel[0]===pos&&!sl,inj=(p.inj||0)>0,c=cond(p),nm=snm(p.n);
- return `<div data-k="${pos}:${i}" class="rp c-${pos} ${sl?"sel":""} ${tg?"tgt":""} ${inj?"injd":""}" style="left:${RP[lab][0]}%;top:${RP[lab][1]}%" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}"><div class="rpd" style="--c:${rcol(p.ovr)}"><u>${p.ovr}</u></div><div class="rpl ${nm.s.length>10?"lg":""}"><b>${esc(nm.s)}</b><small>${nm.i} · ${RPN[lab]}${inj?" 🩹"+p.inj:""}</small></div><i class="fb"><s style="width:${c}%;background:${condCol(c)}"></s></i></div>`}
+ return `<div data-k="${pos}:${i}" class="rp c-${pos} ${sl?"sel":""} ${tg?"tgt":""} ${inj?"injd":""}" style="left:${RP[lab][0]}%;top:${RP[lab][1]}%" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}">${phRpd(p)}<div class="rpl ${nm.s.length>10?"lg":""}"><b>${esc(nm.s)}</b><small>${nm.i} · ${RPN[lab]}${inj?" 🩹"+p.inj:""}</small>${phRpo(p)}</div><i class="fb"><s style="width:${c}%;background:${condCol(c)}"></s></i></div>`}
 function bcard(p,pos,i,ro){const sl=!ro&&UI.sel&&UI.sel[0]===pos&&UI.sel[1]===i,tg=!ro&&UI.sel&&UI.sel[0]===pos&&!sl,inj=(p.inj||0)>0,nm=snm(p.n),c=cond(p);
- return `<div data-k="${pos}:${i}" class="bc c-${pos} ${sl?"sel":""} ${tg?"tgt":""} ${inj?"injd":""}" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}"><div class="bo" style="--c:${rcol(p.ovr)}">${p.ovr}</div><div class="bn2"><b>${esc(nm.s)}</b><small>${nm.i} · ${ageTxt(p)} л.${inj?" · 🩹"+p.inj:""}</small></div><i class="bdot" style="background:${condCol(c)}"></i></div>`}
+ return `<div data-k="${pos}:${i}" class="bc c-${pos} ${sl?"sel":""} ${tg?"tgt":""} ${inj?"injd":""}" onclick="${ro?`openP(${p.id})`:`tapPlayer('${pos}',${i})`}">${phBo(p)}<div class="bn2"><b>${esc(nm.s)}</b><small>${nm.i} · ${ageTxt(p)} л.${phO(p)}${inj?" · 🩹"+p.inj:""}</small></div><i class="bdot" style="background:${condCol(c)}"></i></div>`}
 function benchHtml(T,ro){const F=T.p.F,D=T.p.D,Gk=T.p.G;
  const secs=[["F","Нападающие",F.slice(12),12],["D","Защитники",D.slice(6),6],["G","Вратари",Gk.slice(1),1]].filter(x=>x[2].length);
  if(!secs.length)return `<p class="muted sm">Запасных нет.</p>`;
@@ -2971,13 +2978,28 @@ const _sTour2=screenTour;screenTour=function(){
  if(sub==="list"&&UI.topen==="wc")return `<button class="back" style="margin:2px 0 10px" onclick="UI.topen=null;render(true)">← Турниры</button><h3 style="margin-top:4px">Чемпионат мира</h3>`+wcView();
  return `<h3 style="margin-top:4px">${sub==="hist"?"История":"Турниры"}</h3>`+nav+(sub==="hist"?trnHist():trnList())};
 
-/* ===== v81: фото ===== */
+/* ===== v82: фото ===== */
 const PH_P={"мурашов": "neman-grodno/18_Иван Мурашов (1)-179x190.jpg", "кораблев": "neman-grodno/81_Владимир Кораблёв (1)-179x190.jpg", "поддубный": "neman-grodno/96_Герман Поддубный (1)-179x190.jpg", "авраменко": "neman-grodno/Авраменко.jpg", "газдевич": "neman-grodno/Газдевич.jpg", "грецкий": "neman-grodno/Грецкий.jpg", "гулев": "neman-grodno/Гулев.jpg", "елисеев": "neman-grodno/Елисеев.jpg", "жилюк": "neman-grodno/Жилюк.jpg", "капустин": "neman-grodno/Капустин.jpg", "карнаухов": "neman-grodno/Карнаухов.jpg", "клопов": "neman-grodno/Клопов.jpg", "козячий": "neman-grodno/Козячий.jpg", "криштофик": "neman-grodno/Криштофик.jpg", "куль": "neman-grodno/Куль.jpg", "лисовец": "neman-grodno/Лисовец.jpg", "макеев": "neman-grodno/Макеев.jpg", "малашкевич": "neman-grodno/Малашкевич.jpg", "омелюсик": "neman-grodno/Омелюсик.jpg", "осипков": "neman-grodno/Осипков.jpg", "севко": "neman-grodno/Севко.jpg", "сергиевский": "neman-grodno/Сергиевский.jpg", "соколовский": "neman-grodno/Соколовский.jpg", "усков": "neman-grodno/Усков.jpg", "усс": "neman-grodno/Усс.jpg", "фурса": "neman-grodno/Фурса.jpg", "шапурко": "neman-grodno/Шапурко.jpg"};
-const phKey=n=>String(n||"").trim().split(/\s+/).pop().toLowerCase().replace(/ё/g,"е");
 const PH_C={"neman-grodno":"Неман Гродно"};
-const phUrl=p=>{const f=PH_P[phKey(p.n)];if(f){const fp=findP(p.id);if(!fp||fp.t.name!==PH_C[f.split("/")[0]])return null}return f?"photos/players/"+f.split("/").map(encodeURIComponent).join("/"):null};
-function phHtml(p){try{const u=phUrl(p);return u?`<img class="pph" src="${u}" alt="" loading="lazy" onerror="this.remove()">`:""}catch(e){return""}}
+const phKey=n=>String(n||"").trim().split(/\s+/).pop().toLowerCase().replace(/ё/g,"е");
+function phUrl(p){try{const f=PH_P[phKey(p.n)];if(!f)return null;const fp=findP(p.id);if(!fp||fp.t.name!==PH_C[f.split("/")[0]])return null;return "photos/players/"+f.split("/").map(encodeURIComponent).join("/")}catch(e){return null}}
+const phE=p=>{const u=phUrl(p);return u?`<img src="${u}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:""};
+function phHero(p){const u=phUrl(p);return u?`<div class="phero"><img src="${u}" alt="" onerror="this.parentNode.remove()"></div>`:""}
+function phRpd(p){const u=phUrl(p);return u?`<div class="rpd rpph" style="--c:${rcol(p.ovr)}">${phE(p)}</div>`:`<div class="rpd" style="--c:${rcol(p.ovr)}"><u>${p.ovr}</u></div>`}
+const phRpo=p=>phUrl(p)?`<small class="rpo">OVR ${p.ovr}</small>`:"";
+const phBo=p=>phUrl(p)?`<div class="bo bph" style="--c:${rcol(p.ovr)}">${phE(p)}</div>`:`<div class="bo" style="--c:${rcol(p.ovr)}">${p.ovr}</div>`;
+const phO=p=>phUrl(p)?` · ${p.ovr}`:"";
+const phPlo=p=>phUrl(p)?`<div class="plo pph2" style="--c:${rcol(p.ovr)}">${phE(p)}</div>`:`<div class="plo" style="--c:${rcol(p.ovr)}">${p.ovr}</div>`;
+const phPlr=p=>phUrl(p)?`<div class="plr" style="--c:${rcol(p.ovr)}">${p.ovr}</div>`:"";
+function phAv(it,sz){try{if(it.id){const f=findP(it.id);if(f){const u=phUrl(f.p);if(u)return `<img class="pav" style="width:${sz}px;height:${sz}px" src="${u}" alt="" loading="lazy">`}}}catch(e){}return logo(it.club,sz)}
 const PH_T={khl:"KHL.jpg",vhl:"VHL.jpg",pol:"POL.jpg",del:"del.jpg",kaz:"Kazahstan.jpg"};
 TOURNEYS.forEach(t=>{if(PH_T[t.id])t.img="photos/tournaments/"+PH_T[t.id]});
+const PHL={"КХЛ":"KHL.jpg","ВХЛ":"VHL.jpg","DEL":"del.jpg","Polska Hokej Liga":"POL.jpg","Чемпионат Казахстана":"Kazahstan.jpg"};
+IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>';
+IC.moon='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+(function(){const d=document.createElement("div");d.id="thsw";d.className="thsw";d.innerHTML=`<button data-t="light" onclick="setTheme('light')" aria-label="Светлая тема">${ico("sun")}</button><button data-t="dark" onclick="setTheme('dark')" aria-label="Тёмная тема">${ico("moon")}</button>`;document.body.appendChild(d)})();
+function thSync(){const d=document.getElementById("thsw");if(!d)return;d.style.display=G?"none":"flex";const l=document.documentElement.classList.contains("light");d.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.t==="light")===l))}
+const _r90=render;render=function(k){const r=_r90(k);try{thSync()}catch(e){}return r};
+thSync();
 
 </script></body></html>
