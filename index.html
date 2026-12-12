@@ -1918,7 +1918,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.5.4",APP_BUILD="12.12.2026 · 20:50 МСК";
+const APP_VER="0.5.5",APP_BUILD="12.12.2026 · 21:10 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -3539,10 +3539,23 @@ for(const n of Object.keys(BVL_FILE))DATA.logos[n]="photos/bel/teams/"+BVL_FILE[
 document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!=="IMG")return;const m=/photos\/bel\/teams\/(IMG_\d+)(\.\w+)/.exec(decodeURIComponent(im.getAttribute("src")||""));if(!m)return;
  const club=Object.keys(BVL_FILE).find(k=>BVL_FILE[k].startsWith(m[1]));if(!club)return;const i=BVL_EXT.indexOf(m[2].toLowerCase());
  im.src=i>=0&&i<BVL_EXT.length-1?"photos/bel/teams/"+m[1]+BVL_EXT[i+1]:BVL_FB[club]},true);
-/* автообрезка полей у эмблем «Локо» и «Рыси» */
-function bvlAutoCrop(club){const src=DATA.logos[club];if(!src||src.startsWith("data:"))return;const im=new Image();im.onload=()=>{try{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data,bg=[d[0],d[1],d[2],d[3]],tol=40;let x0=w,y0=h,x1=0,y1=0;
-  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4,diff=Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])+(bg[3]<250?Math.abs(d[i+3]-bg[3])*2:0);if(diff>tol){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}
-  if(x1<=x0||y1<=y0)return;const cw=x1-x0+1,ch=y1-y0+1,side=Math.round(Math.max(cw,ch)*1.06),o=document.createElement("canvas");o.width=o.height=Math.min(256,side);const ox=o.getContext("2d");ox.drawImage(c,x0,y0,cw,ch,(o.width-cw*o.width/side)/2,(o.height-ch*o.width/side)/2,cw*o.width/side,ch*o.width/side);
-  const uri=o.toDataURL("image/png");DATA.logos[club]=uri;document.querySelectorAll("img").forEach(e=>{if((e.getAttribute("src")||"")===src)e.src=uri})}catch(e){}};im.src=src}
-setTimeout(()=>{bvlAutoCrop("Локо");bvlAutoCrop("Рыси")},0);
+/* вырезание эмблем «Локо» и «Рыси» из фона */
+function bvlCutout(club){const src=DATA.logos[club];if(!src||src.startsWith("data:"))return;const im=new Image();im.onload=()=>{try{
+ const S=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*S),h=Math.round(im.naturalHeight*S),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+ const img=x.getImageData(0,0,w,h),d=img.data,N=w*h;
+ const bd=[];for(let i=0;i<w;i++){bd.push(i,(h-1)*w+i)}for(let j=0;j<h;j++){bd.push(j*w,j*w+w-1)}
+ const med=k=>{const a=bd.map(p=>d[p*4+k]).sort((m,n)=>m-n);return a[a.length>>1]},R=med(0),G=med(1),B=med(2),TOL=62;
+ const isBg=p=>{const i=p*4;if(d[i+3]<20)return true;const dr=d[i]-R,dg=d[i+1]-G,db=d[i+2]-B;return dr*dr+dg*dg+db*db<=TOL*TOL};
+ const bg=new Uint8Array(N),st=[];for(const p of bd)if(!bg[p]&&isBg(p)){bg[p]=1;st.push(p)}
+ while(st.length){const p=st.pop(),px=p%w,py=(p/w)|0;if(px>0&&!bg[p-1]&&isBg(p-1)){bg[p-1]=1;st.push(p-1)}if(px<w-1&&!bg[p+1]&&isBg(p+1)){bg[p+1]=1;st.push(p+1)}if(py>0&&!bg[p-w]&&isBg(p-w)){bg[p-w]=1;st.push(p-w)}if(py<h-1&&!bg[p+w]&&isBg(p+w)){bg[p+w]=1;st.push(p+w)}}
+ const lab=new Int32Array(N),comps=[];for(let s=0;s<N;s++){if(bg[s]||lab[s])continue;const id=comps.length+1;let n=0,x0=w,y0=h,x1=0,y1=0;lab[s]=id;st.push(s);while(st.length){const p=st.pop(),px=p%w,py=(p/w)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+  for(const q of [px>0?p-1:-1,px<w-1?p+1:-1,py>0?p-w:-1,py<h-1?p+w:-1])if(q>=0&&!bg[q]&&!lab[q]){lab[q]=id;st.push(q)}}comps.push({id,n,x0,y0,x1,y1})}
+ if(!comps.length)return;const big=Math.max(...comps.map(k=>k.n));if(big<N*0.01)return;const M=comps.find(k=>k.n===big),mx=(M.x1-M.x0)*0.2,my=(M.y1-M.y0)*0.2,keep=new Set(comps.filter(k=>k.n===big||(k.n>=big*0.003&&k.x1>=M.x0-mx&&k.x0<=M.x1+mx&&k.y1>=M.y0-my&&k.y0<=M.y1+my)).map(k=>k.id));
+ let X0=w,Y0=h,X1=0,Y1=0;for(const k of comps)if(keep.has(k.id)){X0=Math.min(X0,k.x0);Y0=Math.min(Y0,k.y0);X1=Math.max(X1,k.x1);Y1=Math.max(Y1,k.y1)}
+ for(let p=0;p<N;p++)if(!keep.has(lab[p]))d[p*4+3]=0;
+ for(let p=0;p<N;p++){if(d[p*4+3]===0)continue;const px=p%w,py=(p/w)|0;if((px>0&&d[(p-1)*4+3]===0)||(px<w-1&&d[(p+1)*4+3]===0)||(py>0&&d[(p-w)*4+3]===0)||(py<h-1&&d[(p+w)*4+3]===0))d[p*4+3]=170}
+ x.putImageData(img,0,0);const cw=X1-X0+1,ch=Y1-Y0+1,side=Math.round(Math.max(cw,ch)*1.04),O=Math.min(256,side),o=document.createElement("canvas");o.width=o.height=O;const k=O/side;
+ o.getContext("2d").drawImage(c,X0,Y0,cw,ch,(O-cw*k)/2,(O-ch*k)/2,cw*k,ch*k);const uri=o.toDataURL("image/png");DATA.logos[club]=uri;
+ document.querySelectorAll("img").forEach(e=>{if((e.getAttribute("src")||"")===src)e.src=uri})}catch(e){}};im.src=src}
+setTimeout(()=>{bvlCutout("Локо");bvlCutout("Рыси")},0);
 </script></body></html>
