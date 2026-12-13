@@ -606,10 +606,10 @@ function tacEffects(t){const f=x=>(Math.exp(x)-1)*100;
  return{sf:f(sf),sa:f(sa),cf:f(cf),ca:f(ca),gf:f(sf+cf),ga:f(sa+ca)}}
 const sg=x=>(x>=0?"+":"")+Math.round(x)+"%";
 function tacText(t){const e=tacEffects(t);return`Свои броски ${sg(e.sf)}, броски соперника ${sg(e.sa)}\nРеализация своя ${sg(e.cf)}, у соперника ${sg(e.ca)}\nОжидаемые голы: забиваем ${sg(e.gf)}, пропускаем ${sg(e.ga)}`}
-const pgOf=(P,Q,a,b)=>{const pg=Math.min(.2,Math.max(.04,PGK*(1+(P.off-Q.G)/GK_DIV)));return Math.min(.25,Math.max(.03,pg*Math.exp(convLog(a,b))))};
+const pgOf=(P,Q,a,b)=>{const pg=Math.min(.2,Math.max(.04,PGK*(P.pgm||1)*(1+(P.off-Q.G)/GK_DIV)));return Math.min(.25,Math.max(.03,pg*Math.exp(convLog(a,b))))};
 function egdFor(t,Q,c,oppTac){const st=t.tac;t.tac=c;const P=params(t);t.tac=st;
  const sa=shotLog(c,oppTac,false,false,false)+rosterFit(P,Q,c),sb=shotLog(oppTac,c,false,false,false)+rosterFit(Q,P,oppTac);
- const ra=SHOTK*Math.pow(P.off/Q.ctrl,STR_EXP)/60*Math.exp(sa),rb=SHOTK*Math.pow(Q.off/P.ctrl,STR_EXP)/60*Math.exp(sb);
+ const ra=SHOTK*Math.pow(P.off/Q.ctrl,P.ex||STR_EXP)/60*Math.exp(sa),rb=SHOTK*Math.pow(Q.off/P.ctrl,P.ex||STR_EXP)/60*Math.exp(sb);
  return(ra*pgOf(P,Q,c,oppTac)-rb*pgOf(Q,P,oppTac,c))*60}
 const TGRID=[];for(const a of[25,50,75])for(const d of[25,50,75])for(const q of[35,65])for(const p of[40,65])for(const l of[35,65]){TGRID.push(mkT(a,p,50,q,d,l,55,50));TGRID.push(mkT(a,p,50,q,d,l,55,80))}
 const tacLabel=b=>b.attack>=65&&b.defence<=40?"атака":b.defence>=65&&b.attack<=40?"оборона":(b.counter||0)>=70?"контратака":b.press>=60&&b.attack>=50?"прессинг":b.attack>=60?"активная игра":b.defence>=60?"надёжная игра":"баланс";
@@ -711,7 +711,7 @@ function matchStep(M){
   const play=possession(M,i,adv[i],M.pull[1-i]),empty=M.pull[1-i];
   if(!out.play||!out.play.shot&&rnd()<.5)out.play=play;
   const lane=cl(1+(eff(play.shooter)-eff(play.blocker))/300,.88,1.12);
-  if(rnd()<SHOTK*Math.pow(P.off/Q.ctrl,STR_EXP)/60*mult*Math.exp(sl)*lane*.96){
+  if(rnd()<SHOTK*Math.pow(P.off/Q.ctrl,P.ex||STR_EXP)/60*mult*Math.exp(sl)*lane*.96){
    out.play=play;play.shot=true;const attempt=()=>{M.shots[i]++;if(!empty)Q.Gp.sa++;play.shooter.sh=(play.shooter.sh||0)+1;
     if(rnd()<pgOf(P,Q,mine,opp)*sx.g*lane)resolve(i,play,empty);else out.shots.push({side:i,goal:false})};
    attempt();if(!out.goal&&!empty&&rnd()<.055){const next=pick(M.onIce[i].players.filter(p=>p!==play.shooter&&p.pos==="F").concat(M.onIce[i].players.filter(p=>p!==play.shooter)));play.chain=[play.shooter,next];play.shooter=next;play.rebound=true;attempt()}}}
@@ -1968,7 +1968,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.6.3",APP_BUILD="13.12.2026 · 17:30 МСК";
+const APP_VER="0.6.5",APP_BUILD="13.12.2026 · 19:00 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -3164,7 +3164,7 @@ var DFL=0;
 const BELLOGO=DATA.logos.tournament;
 const LGDEF={
  bel:{short:"Betera",name:"Betera-Экстралига",icon:()=>BELLOGO,off:-16,rc:0,rb:63,mean:63,vm:1,cap:1700,floor:700,loan:1200,price:15,budget:3000,stage1:"Плей-ин",clubs:()=>BELD.clubs,rosters:()=>BELD.rosters},
- khl:{short:"КХЛ",name:"КХЛ",icon:()=>"photos/tournaments/KHL.jpg",off:8,rc:2,rb:59,mean:67,vm:.55,cap:3300,floor:1500,loan:2000,price:12,budget:5000,stage1:"1/8 финала",clubs:()=>KHLCL,rosters:()=>KHLRO}
+ khl:{short:"КХЛ",name:"КХЛ",icon:()=>"photos/tournaments/KHL.jpg",off:8,rc:2,rb:60.5,mean:67,vm:.55,cap:3300,floor:1500,loan:2000,price:12,budget:5000,stage1:"1/8 финала",clubs:()=>KHLCL,rosters:()=>KHLRO}
 };
 const LGS=Object.keys(LGDEF);
 function LOFF(t){const lg=t&&t.lg?t.lg:((typeof wcOn==="function"&&wcOn())?null:LGX);return lg&&LGDEF[lg]?LGDEF[lg].off:0}
@@ -3759,15 +3759,16 @@ function wLoad(){if(WAL)return WAL;try{WAL=JSON.parse(localStorage.getItem(WKEY)
 function wSave(){try{localStorage.setItem(WKEY,JSON.stringify(WAL))}catch(e){}}
 function wAdd(d,why){const w=wLoad();w.bal=Math.max(0,Math.round(w.bal+d));if(d>0)w.total=(w.total||0)+d;w.log.unshift({t:Date.now(),d,why});if(w.log.length>40)w.log.length=40;wSave();return w.bal}
 function wLg(){return typeof LGX==="string"?LGX:"bel"}
-function clubCost(n,lg){lg=lg||wLg();const ents=Object.entries(DATA.clubs).sort((a,b)=>b[1][0]-a[1][0]),N=ents.length,i=ents.findIndex(x=>x[0]===n);if(i<0)return 0;if(i>=N-3)return 0;
- const q=N>1?1-i/(N-1):0;return Math.round((WCOST[lg]||1)*(10+290*Math.pow(q,1.6))/5)*5}
+const WPR={bvl:[0,150],bel:[50,400],khl:[300,1500]};
+function clubCost(n,lg){lg=lg||wLg();const ents=Object.entries(DATA.clubs).sort((a,b)=>b[1][0]-a[1][0]),N=ents.length,i=ents.findIndex(x=>x[0]===n);if(i<0)return 0;if(lg==="bvl"&&i>=N-3)return 0;
+ const q=N>1?1-i/(N-1):0,r=WPR[lg]||WPR.bel;return Math.round((r[0]+(r[1]-r[0])*Math.pow(q,1.6))/5)*5}
 const wPill=()=>`🏒 ${wLoad().bal}`;
 function wFmt(t){try{const d=new Date(t);return d.getDate()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()}catch(e){return""}}
 function wHow(){const m=lg=>WMUL[lg];return `<div class="wtb"><div><span>Чемпион</span><b>100</b></div><div><span>Финалист</span><b>60</b></div><div><span>1/2 финала</span><b>35</b></div><div><span>1/4 финала</span><b>20</b></div><div><span>Плей-ин</span><b>10</b></div><div><span>Без плей-офф</span><b>5</b></div><div><span>Победа в регулярке</span><b>+25</b></div><div><span>Лучше ожиданий (за место)</span><b>+3, до 30</b></div><div><span>Выполненная задача</span><b>+8</b></div><div><span>Награда игрока клуба</span><b>+4, до 5 шт.</b></div><div><span>Доверие 85%+ / 70%+</span><b>+10 / +5</b></div></div><p class="muted sm" style="margin:8px 2px">Множитель награды: Высшая лига ×0,5, Экстралига ×1, КХЛ ×1,5.</p>`}
 function openWallet(){const w=wLoad(),ov=$("ov");
  ov.innerHTML=`<div class="sheet wsh"><div class="sht"><div class="wbig">🏒</div><div><h3>Шайбы</h3><small>валюта карьеры</small></div></div>
  <div class="wbal"><b>${w.bal}</b><small>на счёте · всего заработано ${w.total||0}</small></div>
- <div class="notes">Шайбы нужны, чтобы начать новую карьеру в клубе. Три самых слабых клуба каждой лиги бесплатны. Самый сильный стоит: Высшая лига 150, Экстралига 300, КХЛ 600. После увольнения и при приглашении от другого клуба шайбы не требуются.</div>
+ <div class="notes">Шайбы нужны, чтобы начать новую карьеру в клубе. Бесплатны только три самых слабых клуба Высшей лиги. Высшая лига: до 150 шайб. Экстралига: от 50 до 400. КХЛ: от 300 до 1500, поэтому в неё нужно сначала заработать. После увольнения и при приглашении от другого клуба шайбы не требуются.</div>
  <div class="fmh">Как заработать по итогам сезона</div>${wHow()}
  <div class="fmh">История</div>${w.log.slice(0,12).map(x=>`<div class="wlg"><span>${wFmt(x.t)}</span><em>${esc(x.why)}</em><b class="${x.d>=0?"pos":"neg"}">${x.d>0?"+":""}${x.d}</b></div>`).join("")}
  <button class="btn big" onclick="closeOv()">Закрыть</button></div>`;ov.className="on"}
@@ -3801,7 +3802,7 @@ const _crW=careerScreen;careerScreen=function(){let h=_crW();try{const w=wLoad()
 const _sfW=showFired;showFired=function(){_sfW();try{const n=document.querySelector("#ov .notes");if(n)n.insertAdjacentHTML("beforeend"," Переход в новый клуб бесплатный: шайбы не требуются.")}catch(e){}};
 
 /* ===== v0.6.2: уйти из клуба по собственному желанию ===== */
-function resignAsk(){if(!G)return;const c=G.user;askConfirm("Уволиться из «"+c+"»?","Вы уйдёте по собственному желанию и сможете выбрать любую лигу и клуб. Новая работа стоит шайб, как при начале игры: три самых слабых клуба каждой лиги бесплатны. Сейчас на счёте "+wLoad().bal+" шайб. Текущая карьера останется в сохранении, пока вы не подпишете новый контракт.","Уволиться",resignGo,true)}
+function resignAsk(){if(!G)return;const c=G.user;askConfirm("Уволиться из «"+c+"»?","Вы уйдёте по собственному желанию и сможете выбрать любую лигу и клуб. Новая работа стоит шайб, как при начале игры: бесплатны только три самых слабых клуба Высшей лиги (Экстралига стоит от 50, КХЛ от 300 шайб). Сейчас на счёте "+wLoad().bal+" шайб. Текущая карьера останется в сохранении, пока вы не подпишете новый контракт.","Уволиться",resignGo,true)}
 function resignGo(){if(!G)return;const club=G.user;let pay=null;try{pay=wSeasonPay(G)}catch(e){}
  try{save()}catch(e){}
  UI.resign=club;UI.mail=false;UI.chat=null;UI.sel=null;UI.setup=false;
@@ -3826,4 +3827,16 @@ const _smR=screenMenu;screenMenu=function(){let h=_smR();try{if(typeof h==="stri
  const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")pend.add(m.target);else m.addedNodes.forEach(n=>pend.add(n))}if(!sch){sch=true;(window.requestAnimationFrame||setTimeout)(run)}});
  function start(){fix(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);window.icFix=fix})();
+
+/* ===== v0.6.5: настройка предсказуемости, голов и увольнений по лигам ===== */
+const LGTUNE={bel:{k:0.4,c:[65.5,65.9,66.5]},khl:{pgm:1.055}};
+const _prmT=params;params=function(t){const P=_prmT(t);const k=LGTUNE[t.lg||LGX];if(k){if(k.pgm)P.pgm=k.pgm;if(k.k){const c=k.c;P.off=c[0]+(P.off-c[0])*k.k;P.ctrl=c[1]+(P.ctrl-c[1])*k.k;P.G=c[2]+(P.G-c[2])*k.k}}return P};
+const _bvT=boardVerdict;boardVerdict=function(G_){try{const L=Object.values(rawT(G_)).sort((a,b)=>b.rating-a.rating),rk=L.findIndex(x=>x.name===G_.user)+1,pl=standings(G_).findIndex(x=>x.name===G_.user)+1;if(rk&&pl&&pl<=rk+1&&(G_.trust==null?60:G_.trust)<12)G_.trust=12}catch(e){}return _bvT(G_)};
+
+const LGREF={khl:75};
+function lgLevel(teams){const o=[];Object.values(teams).forEach(t=>{const F=[...t.p.F].sort((a,b)=>b.ovr-a.ovr).slice(0,12),D=[...t.p.D].sort((a,b)=>b.ovr-a.ovr).slice(0,6),K=[...t.p.G].sort((a,b)=>b.ovr-a.ovr)[0];[...F,...D,K].forEach(p=>p&&o.push(p.ovr))});return o.reduce((a,b)=>a+b,0)/Math.max(1,o.length)}
+function lgStab(teams,lg){try{const ref=LGREF[lg];if(!ref)return;const m=lgLevel(teams),def=ref-.3-m;if(def<=0)return;const pr=Math.min(.7,def*.55);
+ Object.values(teams).forEach(t=>{let ch=false;for(const pos of["G","D","F"])for(const p of t.p[pos])if(p.age<=31&&p.ovr<94&&rnd()<pr){p.ovr++;ch=true}if(ch)sortAuto(t)})}catch(e){console.error(e)}}
+const _nsS=newSeason;newSeason=function(G_){const r=_nsS(G_);if((G_.lg||LGX)==="khl")lgStab(rawT(G_),"khl");return r};
+const _bnS=bgNewSeason;bgNewSeason=function(B,s){const r=_bnS(B,s);if(B.lg==="khl")lgStab(B.teams,"khl");return r};
 </script></body></html>
