@@ -1978,7 +1978,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.13.2",APP_BUILD="14.12.2026 · 21:00 МСК";
+const APP_VER="0.13.3",APP_BUILD="15.12.2026 · 00:50 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -3286,7 +3286,7 @@ function jobTick(G_,end){if(G_.fired||!G_.wr||G_.pendingClub)return;G_.jobN=G_.j
  const R=coachR(G_),pf=myPerf(G_);
  if(end){if(pf.place>Math.ceil(pf.n*.5))return;const h=G_.history[G_.history.length-1],champ=h&&h.champion===G_.user;const p=Math.min(.75,.1+.06*Math.max(0,pf.perf)+(champ?.3:0)+(pf.place<=3?.1:0)+(R>=70?.08:0));if(rnd()>p)return}
  else{if(G_.phase!=="regular"||G_.round<G_.schedule.length*.55)return;if(pf.place>Math.ceil(pf.n*.35)||pf.perf<3||rnd()>.03)return}
- const myP=prestige(G_,G_.user),C=[];for(const t of worldTeams(G_)){if(t.name===G_.user)continue;const P=prestige(G_,t.name),cr=G_.cr[t.name]??50;if(P<myP+6||P>R+18||cr>R+6)continue;C.push([t,P,Math.exp(-Math.pow((P-(R+6))/14,2))+.05])}
+ const myP=prestige(G_,G_.user),C=[],myT=careerTier(G_.lg||LGX);for(const t of worldTeams(G_)){if(t.name===G_.user)continue;const P=prestige(G_,t.name),cr=G_.cr[t.name]??50;if(P<myP+6||P>R+18||cr>R+6||careerTier(t.lg||G_.lg||LGX)>myT+1)continue;C.push([t,P,Math.exp(-Math.pow((P-(R+6))/14,2))+.05])}
  if(!C.length)return;let tot=C.reduce((a,c)=>a+c[2],0),r=rnd()*tot,ch=C[0];for(const c of C){r-=c[2];if(r<=0){ch=c;break}}
  const [t]=ch,lg=t.lg||G_.lg,L=Object.values(lgTeams(G_,lg)),n=L.length,rk=L.sort((a,b)=>b.rating-a.rating).findIndex(z=>z.name===t.name)+1,hi=LGDEF[lg].off>0;
  G_.mid=(G_.mid||0)+1;G_.mail.push({id:G_.mid,kind:"offer",st:"open",sub:"offer",club:t.name,rank:rk,bud:Math.round(hi?3000+(n-rk)*150:2000+(n-rk)*120),lg,exp:1e9});G_.jobN.n=1;G_.offerS=G_.season;if(!end)toast("✉️ Вам пришло приглашение от «"+t.name+"»")}
@@ -3298,7 +3298,7 @@ function firedPick(G_){wrInit(G_);const R=coachR(G_),rows=[];
  return out.sort((a,b)=>b.P-a.P).map(o=>({club:o.t.name,lg:o.lg,place:o.place,n:o.n,P:Math.round(o.P),cr:Math.round(o.cr),R:Math.round(R)}))}
 showFired=function(){wrInit(G);if(!G.firedOffers)G.firedOffers=firedPick(G);const t=Math.round(G.trust),R=Math.round(coachR(G));
  $("ov").innerHTML=`<div class="sheet"><div class="sht"><img src="${DATA.logos.tournament}"><div><h3>🚫 Вас уволили</h3><small>«${esc(G.user)}» · сезон ${seasonLabel(G)}</small></div></div>
- <div class="notes">Руководство потеряло доверие (${t}%) и не продлило контракт. Ваш рейтинг тренера на момент увольнения — ${R}. Карьера не закончена: три клуба из разных лиг готовы вас взять, исходя из вашего рейтинга и их положения в таблице. Состав, касса и задачи будут уже там.</div>`+
+ <div class="notes">Руководство потеряло доверие (${t}%) и не продлило контракт. Ваш рейтинг тренера на момент увольнения — ${R}. Карьера не закончена: три клуба вашего уровня или ниже готовы вас взять, исходя из вашего рейтинга и их положения в таблице. Состав, касса и задачи будут уже там.</div>`+
  G.firedOffers.map(x=>`<button class="club" style="width:100%;flex-direction:row;justify-content:flex-start;gap:12px;margin-bottom:8px" onclick="takeClub('${x.club}')">${logoN(x.club,40)}<span style="flex:1;text-align:left"><b>${esc(x.club)}</b><br><small><img src="${LGDEF[x.lg].icon()}" alt="" style="width:13px;height:13px;object-fit:contain;vertical-align:-2px"> ${LGDEF[x.lg].short} · в этом сезоне ${x.place}-е место из ${x.n} · престиж ${x.P} · их тренер ${x.cr}</small></span></button>`).join("")+`</div>`;
  $("ov").className="on";$("ov").scrollTop=0};
 function switchLeagueFor(n){const raw=rawT(G);if(raw[n]||!G.bg)return false;const lg=Object.keys(G.bg).find(k=>G.bg[k].teams[n]);if(!lg)return false;const B=G.bg[lg];bgFinishAll(B);
@@ -3813,15 +3813,15 @@ const _crW=careerScreen;careerScreen=function(){let h=_crW();try{const w=wLoad()
 const _sfW=showFired;showFired=function(){_sfW();try{const n=document.querySelector("#ov .notes");if(n)n.insertAdjacentHTML("beforeend"," Переход в новый клуб бесплатный: шайбы не требуются.")}catch(e){}};
 
 /* ===== v0.6.2: уйти из клуба по собственному желанию ===== */
-function resignAsk(){if(!G)return;const c=G.user;askConfirm("Уволиться из «"+c+"»?","Вы уйдёте по собственному желанию и сможете выбрать любую лигу и клуб. Новая работа стоит шайб, как при начале игры: бесплатны только три самых слабых клуба Высшей лиги (Экстралига стоит от 50, КХЛ от 300 шайб). Сейчас на счёте "+wLoad().bal+" шайб. Текущая карьера останется в сохранении, пока вы не подпишете новый контракт.","Уволиться",resignGo,true)}
-function resignGo(){if(!G)return;const club=G.user;let pay=null;try{pay=wSeasonPay(G)}catch(e){}
+function resignAsk(){if(!G)return;const c=G.user;askConfirm("Уволиться из «"+c+"»?","Вы уйдёте по собственному желанию и сможете выбрать клуб в лиге своего уровня или ниже: более сильные лиги будут закрыты. Новая работа стоит шайб, как при начале игры: бесплатны только три самых слабых клуба Высшей лиги (Экстралига стоит от 50, КХЛ от 300 шайб). Сейчас на счёте "+wLoad().bal+" шайб. Текущая карьера останется в сохранении, пока вы не подпишете новый контракт.","Уволиться",resignGo,true)}
+function resignGo(){if(!G)return;const club=G.user;UI.resignMax=careerTier(G.lg||LGX)+(coachR(G)>=75?1:0);let pay=null;try{pay=wSeasonPay(G)}catch(e){}
  try{save()}catch(e){}
  UI.resign=club;UI.mail=false;UI.chat=null;UI.sel=null;UI.setup=false;
  ["ml","pd","ov","hp","td","bd","mn"].forEach(id=>{const e=$(id);if(e){e.className="";e.innerHTML=""}});try{PD=null}catch(e){}
  G=null;openSetup();if(pay)try{toast("🏒 +"+pay.tot+" шайб за сезон")}catch(e){}}
 const _csR=closeSetup;closeSetup=function(){UI.resign=null;return _csR.apply(this,arguments)};
 const _sgR=startGame;startGame=function(){UI.resign=null;return _sgR.apply(this,arguments)};
-const _rs2=renderStart;renderStart=function(){_rs2();try{if(UI.resign&&UI.setup&&!UI.pick){const s=document.querySelector("#app .start.setup");if(s){const d=document.createElement("div");d.className="rsbn";d.innerHTML=`<b>🚪 Вы ушли из «${esc(UI.resign)}»</b><span>Выберите любую лигу и клуб. Цена клуба — как при начале игры, на счёте 🏒 ${wLoad().bal}. Передумали — вернитесь в главное меню и нажмите «Продолжить карьеру».</span>`;const bk=s.querySelector(".back");if(bk)bk.insertAdjacentElement("afterend",d);else s.insertBefore(d,s.firstChild)}}}catch(e){console.error(e)}};
+const _rs2=renderStart;renderStart=function(){_rs2();try{if(UI.resign&&UI.setup&&!UI.pick){const s=document.querySelector("#app .start.setup");if(s){const d=document.createElement("div");d.className="rsbn";d.innerHTML=`<b>🚪 Вы ушли из «${esc(UI.resign)}»</b><span>Доступны лиги вашего уровня и ниже, более сильные закрыты. Цена клуба — как при начале игры, на счёте 🏒 ${wLoad().bal}. Передумали — вернитесь в главное меню и нажмите «Продолжить карьеру».</span>`;const bk=s.querySelector(".back");if(bk)bk.insertAdjacentElement("afterend",d);else s.insertBefore(d,s.firstChild)}}}catch(e){console.error(e)}};
 const _crR=careerScreen;careerScreen=function(){let h=_crR();try{h=h.replace('<div class="wcard">','<div class="rsrow"><button class="btn ghost rsbt" onclick="resignAsk()">🚪 Уволиться из клуба</button></div><div class="wcard">')}catch(e){}return h};
 const _smR=screenMenu;screenMenu=function(){let h=_smR();try{if(typeof h==="string"&&h.indexOf('<div class="mgrp"><div class="thm">')>=0)h=h.replace('<div class="mgrp"><div class="thm">','<div class="mgrp"><div class="mrw" onclick="resignAsk()"><span class="mri">🚪</span><div class="grow"><b>Уволиться из клуба</b></div><i>›</i></div></div><div class="mgrp"><div class="thm">')}catch(e){}return h};
 
@@ -4337,4 +4337,17 @@ const _sTourC=screenTour;screenTour=function(){if(!UI.tour&&(UI.sub.trn||"list")
   const h=_sTourC();return typeof h==="string"?h.replace(/(<select onchange="setTrnSel\(this\.value\)">[\s\S]*?)(<\/select>)/,'$1<option value="chl">Хоккейная лига чемпионов (бета)</option>$2'):h}
  return _sTourC()};
 {const t=TOURNEYS.find(x=>x.id==="chl");if(t){delete t.dev;t.img=CHL_LOGO;t.name="Хоккейная лига чемпионов (бета)";t.sub="Европа · клубный турнир"}}
+
+/* ===== v0.13.3: уровни лиг для предложений работы ===== */
+const CAR_TIER={bvl:0,pol:1,bel:1,del:2,cze:2,fin:2,swe:3,khl:3,nhl:4};
+const careerTier=lg=>CAR_TIER[lg]!=null?CAR_TIER[lg]:1;
+const CAR_TN=["Высшая лига","Польша и Беларусь","Германия, Чехия и Финляндия","Швеция и КХЛ","НХЛ"];
+function firedPick(G_){wrInit(G_);const R=coachR(G_),myLg=G_.lg||LGX,myT=careerTier(myLg),myP=prestige(G_,G_.user),rows=[];
+ for(const lg of [myLg,...Object.keys(G_.bg||{})]){if(careerTier(lg)>myT)continue;const T=lgTeams(G_,lg),st=Object.values(T).sort(stCmp),n=st.length;
+  st.forEach((t,i)=>{if(t.name===G_.user)return;const P=prestige(G_,t.name),cr=G_.cr[t.name]??50,pct=n>1?i/(n-1):.5,need=.45+pct,gap=Math.max(0,(R-cr)/40),fit=Math.exp(-Math.pow((P-(R-6))/24,2));rows.push({t,lg,place:i+1,n,P,cr,w:fit*need*(.6+gap)+.003})})}
+ let pool=rows.filter(r=>r.P<=myP+8);if(pool.length<3)pool=rows.filter(r=>r.P<=myP+20);if(pool.length<3)pool=rows;
+ const out=[];for(let k=0;k<3&&pool.length;k++){let tot=pool.reduce((a,c)=>a+c.w,0),r=rnd()*tot,i=0;for(;i<pool.length;i++){r-=pool[i].w;if(r<=0)break}if(i>=pool.length)i=pool.length-1;out.push(pool.splice(i,1)[0])}
+ return out.sort((a,b)=>b.P-a.P).map(o=>({club:o.t.name,lg:o.lg,place:o.place,n:o.n,P:Math.round(o.P),cr:Math.round(o.cr),R:Math.round(R)}))}
+const _pkLg=pickLg;pickLg=function(id){if(UI.resign&&UI.resignMax!=null&&careerTier(id)>UI.resignMax){toast("Эта лига выше вашего уровня: после ухода из клуба доступны лиги уровня «"+CAR_TN[Math.min(4,UI.resignMax)]+"» и ниже");return}return _pkLg.apply(this,arguments)};
+const _rsT=renderStart;renderStart=function(){_rsT();try{if(UI.resign&&UI.resignMax!=null&&UI.setup&&!UI.pick)document.querySelectorAll('#app [onclick*="pickLg("]').forEach(el=>{const m=/pickLg\('([^']+)'\)/.exec(el.getAttribute("onclick")||"");if(m&&careerTier(m[1])>UI.resignMax){el.classList.add("wlk");if(!el.querySelector(".wtag")){const tg=document.createElement("span");tg.className="wtag lock";tg.textContent="🔒 выше вашего уровня";el.appendChild(tg)}}})}catch(e){console.error(e)}};
 </script></body></html>
