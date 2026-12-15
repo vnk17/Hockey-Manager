@@ -1976,7 +1976,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.14.3",APP_BUILD="15.12.2026 · 15:30 МСК";
+const APP_VER="0.14.4",APP_BUILD="15.12.2026 · 15:50 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -3780,7 +3780,7 @@ function openWallet(){const w=wLoad(),ov=$("ov");
  <div class="notes">Шайбы нужны, чтобы начать новую карьеру в клубе. Бесплатны только три самых слабых клуба Высшей лиги. Высшая лига: до 150 шайб. Экстралига: от 50 до 400. КХЛ: от 300 до 1500, поэтому в неё нужно сначала заработать. После увольнения и при приглашении от другого клуба шайбы не требуются.</div>
  <div class="fmh">Как заработать по итогам сезона</div>${wHow()}
  <div class="fmh">История</div>${w.log.slice(0,12).map(x=>`<div class="wlg"><span>${wFmt(x.t)}</span><em>${esc(x.why)}</em><b class="${x.d>=0?"pos":"neg"}">${x.d>0?"+":""}${x.d}</b></div>`).join("")}
- <button class="btn big" onclick="closeOv()">Закрыть</button></div>`;ov.className="on"}
+ <button class="btn ghost" style="margin-bottom:8px" onclick="wResetAsk()">Сбросить счёт до ${WSTART} шайб</button><button class="btn big" onclick="closeOv()">Закрыть</button></div>`;ov.className="on"}
 function wSeasonPay(G_){try{if(!G_||G_.phase!=="done"||G_.wPaid===G_.season||G_.wNoPay)return null;
  const lg=G_.lg||LGX,m=WMUL[lg]||1,parts=[];const add=(l,v)=>{v=Math.round(v);if(v>0)parts.push([l,v])};
  const st=standings(G_),N=st.length,place=st.findIndex(t=>t.name===G_.user)+1;
@@ -4509,4 +4509,8 @@ function glList(p){const X=glEnsure();if(!X||!X.p[p.id])return[];const s=X.p[p.i
  return o}
 const _mgGl=migrate;migrate=function(G_){const r=_mgGl(G_);try{for(const t of Object.values(G_.teams||{}))for(const k of["G","D","F"])t.p[k].forEach(p=>{delete p.gl})}catch(e){}return r};
 const _ldGl=loadGame;loadGame=function(){const r=_ldGl.apply(this,arguments);try{GLX=null;glEnsure()}catch(e){}return r};
+
+/* ===== v0.14.4: сброс счёта шайб ===== */
+function wResetAsk(){askConfirm("Сбросить счёт шайб?","На счёте будет "+WSTART+" шайб, как в начале игры. История начислений сохранится.","Сбросить",()=>{const w=wLoad();w.log.unshift({t:Date.now(),d:WSTART-w.bal,why:"Сброс счёта"});w.bal=WSTART;wSave();toast("🏒 Счёт сброшен: "+WSTART+" шайб");openWallet()},true)}
+try{const w=wLoad();if(localStorage.getItem("hk_wr_1215")!=="1"){localStorage.setItem("hk_wr_1215","1");if(w.bal<WSTART){w.log.unshift({t:Date.now(),d:WSTART-w.bal,why:"Сброс счёта"});w.bal=WSTART;wSave()}}}catch(e){}
 </script></body></html>
