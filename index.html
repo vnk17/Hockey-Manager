@@ -2007,7 +2007,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.17.0",APP_BUILD="16.12.2026 · 00:40 МСК";
+const APP_VER="0.17.3",APP_BUILD="16.12.2026 · 01:40 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2123,7 +2123,7 @@ function runMatch(info){
  LIVE={paused:false};
  ov.innerHTML=`<div class="match"><div class="sb"><div class="sbt">${logoN(a,52)}<b>${a}</b></div><div class="mid"><div class="per" id="per">1-й ПЕРИОД</div><div class="scr"><span id="sa">0</span>:<span id="sb">0</span></div><div class="clk" id="clk">20:00</div></div><div class="sbt">${logoN(b,52)}<b>${b}</b></div></div>
  <div class="sub">${info.mine.sub?esc(info.mine.sub)+" · ":""}Зрители: ${rec.att} из ${rec.cap} (${Math.round(rec.fill*100)}%)</div>
- <div class="ppi" id="ppi"></div><canvas id="cv"></canvas>${info.games.length?`<details id="arenas" class="arenas"><summary></summary><div id="arenaList"></div></details>`:""}<div class="sob" id="sob"></div><div class="feed" id="feed"></div><div class="mdock"><div class="mtiles"><button class="mtile" id="tacb" onclick="openTac()"><span class="mti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span><span class="mtx"><small>Тактика</small><b id="tacn">${esc(me().tacName)}</b></span></button><button class="mtile" id="lnb" onclick="lpOpen()"><span class="mti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.4c.8-.3 1.6-.4 2.5-.4 2.2 0 3.9 1.4 4.5 4.6"/></svg></span><span class="mtx"><small>Звенья</small><b>Состав на матч</b></span></button></div><div class="mrow"><div class="spdg" id="spd"><button id="spd0">Низкая</button><button id="spd1" class="on">Средняя</button><button id="spd2">Высокая</button></div><button class="mskip" id="skip">Пропустить »</button></div><button class="btn big mclose" id="cls" disabled>К итогам матча</button></div>
+ <div class="ppi" id="ppi"></div><canvas id="cv"></canvas><details class="lst" id="lst" open><summary>Статистика матча</summary><div id="lstb"></div></details>${info.games.length?`<details id="arenas" class="arenas"><summary></summary><div id="arenaList"></div></details>`:""}<div class="sob" id="sob"></div><div class="feed" id="feed"></div><div class="mdock"><div class="mtiles"><button class="mtile" id="tacb" onclick="openTac()"><span class="mti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span><span class="mtx"><small>Тактика</small><b id="tacn">${esc(me().tacName)}</b></span></button><button class="mtile" id="lnb" onclick="lpOpen()"><span class="mti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.4c.8-.3 1.6-.4 2.5-.4 2.2 0 3.9 1.4 4.5 4.6"/></svg></span><span class="mtx"><small>Звенья</small><b>Состав на матч</b></span></button></div><div class="mrow"><div class="spdg" id="spd"><button id="spd0">Низкая</button><button id="spd1" class="on">Средняя</button><button id="spd2">Высокая</button></div><button class="mskip" id="skip">Пропустить »</button></div><button class="btn big mclose" id="cls" disabled>К итогам матча</button></div>
  <div class="tp" id="tp"></div><div class="tp" id="lp"></div></div>`;
  ov.className="on";
  const cv=$("cv"),cw=Math.min(window.innerWidth,560),dpr=Math.min(2,window.devicePixelRatio||1),W=800,H=400;cv.style.width=cw+"px";cv.style.height=cw/2+"px";cv.width=cw*dpr;cv.height=cw/2*dpr;
@@ -2248,9 +2248,10 @@ function runMatch(info){
   if(!el)return;const a0=bx_[1].length-bx_[0].length,co=a0===0&&bx_[0].length>0;
   const counts=bx_.map(q=>5-q.length),fav=a0>0?0:1;
   const lab=a0!==0?`Большинство · ${shortClub(names[fav])} · ${counts[fav]} на ${counts[1-fav]}`:co?counts.join(" на "):"Равные составы · 5 на 5";
-  el.textContent=lab;el.className=a0||co?"ppi on":"ppi"};
+  const pen=[0,1].flatMap(sd=>bx_[sd].map(x=>`${short(x.p.n)} · ${shortClub(names[sd])} · ещё ${Math.max(1,x.left)} мин`));
+  el.innerHTML=esc(lab)+(pen.length?`<small class="ppd">Удаления: ${pen.map(esc).join(" • ")}</small>`:"");el.className=a0||co||pen.length?"ppi on":"ppi"};
  function emptyBadges(pull){["sa","sb"].forEach((id,i)=>{if(pull[i])$(id).dataset.empty="Пустые ворота";else delete $(id).dataset.empty})}
- function startMinute(){const r=S.r=matchStep(M);penSync(r.pre);try{fxPen(r.pre);if(!S._fo){S._fo=1;fxFace()}}catch(_){}emptyBadges(r.pull);S.possession=r.play.side;S.gdone=!r.goal;S.sdone=!r.play.shot;S.origin=S.puck.slice()}
+ function startMinute(){const r=S.r=matchStep(M);penSync(r.pre);try{fxPen(r.pre);if(!S._fo){S._fo=1;fxFace()}}catch(_){}emptyBadges(r.pull);S.possession=r.play.side;(S.pm=S.pm||[0,0])[S.possession]++;try{liveStats()}catch(_){}S.gdone=!r.goal;S.sdone=!r.play.shot;S.origin=S.puck.slice()}
  const posAt=t=>{const play=S.r.play,side=play.side,d=side?-1:1,actors=sk[side],loc=p=>{const s=actors.team.find(q=>q.p===p)||actors.g;return [s.x+d*10,s.y+3]},lerp=(a,b,u)=>a.map((v,j)=>v+(b[j]-v)*smooth(cl(u,0,1)));
   const chain=play.chain,z=cl(t/.58,0,.9999)*chain.length,j=Math.floor(z),p=chain[j],dest=loc(p);
   S.carrier=p;if(t<.58){if(play.rebound&&j===1&&z-j<.45)return lerp([side?GL+17:GR-17,CY],dest,(z-j)/.45);return lerp(j?loc(chain[j-1]):S.origin,dest,(z-j)/.48)}
@@ -2265,7 +2266,7 @@ function runMatch(info){
   $("per").textContent="МАТЧ ОКОНЧЕН"+(M.ot==="ОТ"?" (ОТ)":M.ot==="Б"?" (БУЛЛИТЫ)":"");$("clk").textContent="00:00";
   const w=M.score[0]>M.score[1]?a:b;S.over=null;S.celebrate=performance.now()+9000;S.cside=M.score[0]>M.score[1]?0:1;S.fnl={win:S.cside};sk.forEach(q=>q.team.forEach(p=>{p.box=0}));
   $("cls").disabled=false;$("spd").className="spdg off";$("skip").disabled=true;$("tacb").disabled=true;$("lnb").disabled=true;$("tp").className="tp";$("lp").className="tp";
-  feed.innerHTML="";M.ev.forEach(addFeed);
+  feed.innerHTML="";M.ev.forEach(addFeed);try{liveStats()}catch(_){}
   if(M.so){S.soRes=[[],[]];M.so.forEach(x=>S.soRes[x.side].push(x.goal));renderSob();const dd=document.createElement("div");void dd}
   $("ppi").className="ppi";$("ppi").textContent="Победа · "+w;if(!S.fin){S.fin=true;info.finish();restoreLines();save()}}
  $("skip").onclick=()=>{if(S.end)return;S.skipped=true;S.paused=false;S.soMode=false;$("tp").className="tp";$("lp").className="tp";while(!M.done)matchStep(M);S.parts=[];finishAll()};
@@ -2334,19 +2335,19 @@ function runMatch(info){
  const fxP=o=>{(S.fx||(S.fx=[])).push(o)};
  function fxTrails(){if(!S.hold&&!S.end)sk.forEach(s=>s.team.forEach(p=>{if(p.gone||p.box){p.lx=null;return}
    if(p.lx!=null&&p.sp>1.4){ic.strokeStyle=`rgba(105,135,170,${Math.min(.32,.06+p.sp*.03)})`;ic.lineWidth=1.1;ic.beginPath();ic.moveTo(p.lx,p.ly+8);ic.lineTo(p.x,p.y+8);ic.stroke()}
-   if(p.psp!=null&&p.psp>3.6&&p.sp<p.psp*.55){const a=Math.atan2(p.vy,p.vx)+Math.PI/2;for(let k=0;k<7;k++){const s2=(rnd()-.5)*2,sd=1.5+rnd()*2.2;fxP({k:"sp",x:p.x,y:p.y+8,vx:Math.cos(a)*s2*sd+p.vx*.3,vy:Math.sin(a)*s2*sd*.6-rnd()*1.2,l:16+rnd()*10,m:26})}}
+   if(p.psp!=null&&p.psp>4.4&&p.sp<p.psp*.45){const a=Math.atan2(p.vy,p.vx)+Math.PI/2;for(let k=0;k<3;k++){const s2=(rnd()-.5)*2,sd=1.5+rnd()*2.2;fxP({k:"sp",x:p.x,y:p.y+8,vx:Math.cos(a)*s2*sd+p.vx*.3,vy:Math.sin(a)*s2*sd*.6-rnd()*1.2,l:16+rnd()*10,m:26})}}
    p.psp=p.sp;p.lx=p.x;p.ly=p.y}));
   if(++_fz%5===0){ic.save();ic.setTransform(1,0,0,1,0,0);ic.globalCompositeOperation="destination-out";ic.fillStyle="rgba(0,0,0,.045)";ic.fillRect(0,0,iceL.width,iceL.height);ic.restore()}}
  function fxIdle(now,cel){if(typeof spec!=="undefined"&&spec.length&&rnd()<(cel?.45:.05)){const f=pick(spec);fxP({k:"star",x:f.x+(rnd()-.5)*6,y:f.y-2,s:3+rnd()*3.5,l:12,m:12})}}
  function fxGoal(e){const nx=e.side?GL:GR,col=sk[e.side].col||"#ffffff";
   fxP({k:"ring",x:nx,y:CY,r0:4,r1:70,w:7,c:col,l:34,m:34});fxP({k:"ring",x:nx,y:CY,r0:2,r1:44,w:4,c:"#ffffff",l:26,m:26});fxP({k:"glow",c:col,l:56,m:56});
-  for(let i=0;i<30;i++){const an=rnd()*6.28,sp=1.5+rnd()*5;fxP({k:"spark",x:nx,y:CY,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:22+rnd()*18,m:40,c:pick([col,"#ffffff","#ffd54a"])})}
+  for(let i=0;i<9;i++){const an=rnd()*6.28,sp=1.5+rnd()*4;fxP({k:"spark",x:nx,y:CY,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:22+rnd()*18,m:40,c:pick([col,"#ffffff","#ffd54a"])})}
   if(typeof spec!=="undefined"&&spec.length)for(let i=0;i<20;i++){const f=pick(spec);fxP({k:"star",x:f.x,y:f.y-2,s:4+rnd()*4,l:14+rnd()*16,m:30})}
   const n=e.side===0?64:28;for(let i=0;i<n;i++)fxP({k:"conf",x:60+rnd()*680,y:(i%2?4:H-30)+rnd()*20,vx:(rnd()-.5)*.8,vy:(i%2?1:-.5)*(.7+rnd()*1.4),rot:rnd()*6,ph:rnd()*6,l:90+rnd()*50,m:140,c:pick([col,"#ffffff","#ffd54a","#b4ff00","#ff8a00"])})}
  function fxShot(){const pl=S.r&&S.r.play;if(!pl||!pl.shot||S.r.goal)return;const g=sk[1-pl.side].g;if(!g||g.gone)return;
-  fxP({k:"ring",x:g.x,y:g.y,r0:3,r1:30,w:4,c:"#8fd8ff",l:18,m:18});for(let i=0;i<12;i++){const an=(pl.side?0:Math.PI)+(rnd()-.5)*2.6,sp=1.5+rnd()*3.2;fxP({k:"spark",x:g.x,y:g.y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,l:14+rnd()*10,m:24,c:pick(["#ffffff","#8fd8ff"])})}}
- function fxFace(){fxP({k:"ring",x:CX,y:CY,r0:50,r1:6,w:4,c:"#1d4ed8",l:26,m:26});fxP({k:"ring",x:CX,y:CY,r0:6,r1:46,w:3,c:"#ffffff",l:20,m:20})}
- function fxPen(pre){const nb=pre.map(x=>x.length),pv=S._nb||[0,0];for(let i=0;i<2;i++)if(nb[i]>pv[i]){S.msg={t:"🚨 Удаление · "+names[i],u:performance.now()+1700};fxP({k:"ring",x:CX,y:CY,r0:10,r1:130,w:6,c:"#ff6b6b",l:30,m:30})}S._nb=nb}
+  fxP({k:"ring",x:g.x,y:g.y,r0:3,r1:30,w:4,c:"#8fd8ff",l:18,m:18});for(let i=0;i<4;i++){const an=(pl.side?0:Math.PI)+(rnd()-.5)*2.6,sp=1.5+rnd()*3.2;fxP({k:"spark",x:g.x,y:g.y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,l:14+rnd()*10,m:24,c:pick(["#ffffff","#8fd8ff"])})}}
+ function fxFace(){}
+ function fxPen(pre){const nb=pre.map(x=>x.length),pv=S._nb||[0,0];S._nb=nb}
  function fxDraw(now,dt){const L=S.fx;if(!L||!L.length)return;const tk=Math.min(3,dt*60);
   S.fx=L.filter(f=>{f.l-=tk;if(f.l<=0)return false;const u=f.l/f.m;ctx.save();
    if(f.k==="sp"){f.x+=f.vx*tk;f.y+=f.vy*tk;f.vy+=.06*tk;ctx.fillStyle=`rgba(235,246,255,${.8*u})`;ctx.beginPath();ctx.arc(f.x,f.y,1+1.6*u,0,7);ctx.fill()}
@@ -2370,6 +2371,10 @@ function runMatch(info){
   if(Math.floor(now/180)%2){ctx.fillStyle="#ffb300";ctx.beginPath();ctx.arc(-4,-16,3.4,0,7);ctx.fill()}
   ctx.fillStyle="rgba(150,210,255,.7)";for(let k=0;k<5;k++)ctx.fillRect(-36-k*5,-6+((now/40+k*7)%12),2,2);
   ctx.restore()}
+
+ function liveStats(){const el=document.getElementById("lstb");if(!el)return;const pm=S.pm||[0,0],tot=pm[0]+pm[1],sh=M.shots[0]+M.shots[1],pos=tot>=8?Math.round(pm[0]/tot*100):(sh?Math.round(M.shots[0]/sh*100):50);
+  const c0=pc(a),c1=pc(b),rows=[["Броски",M.shots[0],M.shots[1]],["Силовые приёмы",M.hits[0],M.hits[1]],["Штрафные минуты",M.pim[0],M.pim[1]],["Владение шайбой",pos+"%",(100-pos)+"%",pos],["Реализация большинства",M.ppg[0]+" из "+Math.round(M.ppo[0]),M.ppg[1]+" из "+Math.round(M.ppo[1]),null]];
+  el.innerHTML=rows.map(([l,x,y,pp])=>{const nx=parseFloat(x),ny=parseFloat(y),tt=(nx+ny)||0,p0=pp!=null?pp:(tt?nx/tt*100:50);return `<div class="lsr"><b>${x}</b><div class="lsm"><small>${l}</small>${pp===null?"":`<div class="lsb"><i style="width:${p0}%;background:${c0}"></i><i style="width:${100-p0}%;background:${c1}"></i></div>`}</div><b>${y}</b></div>`}).join("")}
  function frame(ts){
   if(!S.dead)arenas();
   if(S.dead)return;const now=performance.now();let dt=Math.min(.05,(ts-last)/1000);last=ts;
@@ -2434,7 +2439,7 @@ function runMatch(info){
    if((S.end||!S.r?.pull[side])&&!s.g.gone)sprGoalie(p0,p1,s.g.x,s.g.y,S.fnl?(fw?-Math.PI/2:(side===0?0:Math.PI)):(side===0?0:Math.PI),{lean:S.fnl?0:near})});
   S.ex=(S.ex||[]).filter(e=>e.d==null||e.d>7);
   S.parts=S.parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.l--;if(p.l<=0)return false;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,4,4);return true});
-  try{fxIdle(now,cel);fxDraw(now,dt);if(S.hold&&S.after==="period"&&!S.end)zamboni(now)}catch(_){}
+  try{fxIdle(now,cel);fxDraw(now,dt);}catch(_){}
   if(S.over){ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 54px Arial";ctx.fillStyle="#000";ctx.fillText(S.over.big,CX+3,CY-27);ctx.fillStyle=S.over.color;ctx.fillText(S.over.big,CX,CY-30);
    ctx.font="bold 18px Arial";S.over.small.split("\n").forEach((l,i)=>{ctx.fillStyle="#000";ctx.fillText(l,CX+2,CY+34+i*22);ctx.fillStyle="#fff";ctx.fillText(l,CX,CY+32+i*22)})}
   if(S.msg&&now<S.msg.u){ctx.save();ctx.font="bold 15px Arial";const bw=ctx.measureText(S.msg.t).width+30;ctx.globalAlpha=Math.min(1,(S.msg.u-now)/350);ctx.fillStyle="rgba(10,16,22,.88)";rr(ctx,CX-bw/2,10,bw,32,16);ctx.fill();ctx.strokeStyle="#b4ff00";ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(S.msg.t,CX,26.5);ctx.restore()}
@@ -4720,5 +4725,5 @@ const _mkCU=mkComplaint;mkComplaint=function(G_){const m=_mkCU(G_);try{if(m&&(m.
 const _mcU=mailCard;mailCard=function(m){let h=_mcU(m);try{if(m.ult&&m.st==="open"){const id=m.id;h=h.replace(new RegExp(`<button class="mb ghost" onclick="mailAct\\(${id},'(?:deny|keep)'\\)">[^<]*</button>`),"").replace(new RegExp(`<button class="mb " onclick="mailAct\\(${id},'(?:raise|sell)'\\)">[^<]*</button>`),`<button class="mb" onclick="mailAct(${id},'ultok')">Принять условия · ${m.ask} тыс.$</button>`).replace('<div class="mcb">','<div class="mcb"><span class="ultb">⚠️ Ультиматум: отказать нельзя — только договориться или принять</span><br>')}}catch(e){}return h};
 const _maU=mailAct;mailAct=function(id,act){const m=(G.mail||[]).find(x=>x.id===id);if(m&&m.st==="open"&&m.ult&&act==="ultok"){const f=findP(m.pid),X=f&&f.p;if(!X||f.t.name!==G.user){m.st="expired";m.res="Игрок уже не в клубе";save();return renderMail()}
  X.sal=r1(m.ask/26);if(m.sub==="leave"){X.unh=0;X.sulk=0;delete X.demand;mood10(X,3)}else mood10(X,1);return mailDone(m,`Условия приняты: ${m.ask} тыс.$ в сезон`+(m.sub==="leave"?", игрок остаётся":""),"Условия приняты")}return _maU(id,act)};
-(function(){const st=document.createElement("style");st.textContent=".ultb{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:9px;background:#3b1d1d;color:#ff8a80;font-size:11.5px;font-weight:700}";document.head.appendChild(st)})();
+(function(){const st=document.createElement("style");st.textContent=".lst{margin:6px 0 2px;border:1px solid var(--line);border-radius:12px;padding:4px 10px 8px}.lst summary{cursor:pointer;list-style:none;color:var(--mut);font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:4px 0}.lsr{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;margin-top:5px;font-size:12.5px}.lsr>b:first-child{text-align:left}.lsr>b:last-child{text-align:right}.lsm{text-align:center}.lsm small{display:block;color:var(--mut);font-size:10.5px}.lsb{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:3px;background:#1d2832}.lsb i{display:block;height:100%}.ppi .ppd{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.9}.ultb{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:9px;background:#3b1d1d;color:#ff8a80;font-size:11.5px;font-weight:700}";document.head.appendChild(st)})();
 </script></body></html>
