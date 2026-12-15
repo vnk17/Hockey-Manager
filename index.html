@@ -1976,7 +1976,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.14.4",APP_BUILD="15.12.2026 · 15:50 МСК";
+const APP_VER="0.14.5",APP_BUILD="15.12.2026 · 17:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -4362,7 +4362,7 @@ const moodTxt=m=>m>=6?"прекрасное":m>=3?"хорошее":m>=1?"бод�
 function pcMoodHtml(p){const m=Math.round((p.mood||0)*10)/10;return `<div class="pcc" style="cursor:default"><div class="pct"><b>Настроение</b><span style="color:${m>0?"#5fe08a":m<0?"#ff6b6b":"inherit"}">${m>0?"+":""}${m} · ${moodTxt(m)}</span></div><small class="muted">Меняется после событий в раздевалке и влияет на игру: до ±3,5 пункта рейтинга. Со временем возвращается к норме.</small></div>`}
 function glRowHtml(p,isG,e){const w=e[4]>e[5],res=`<span class="${w?"w":"l"}">${e[4]}:${e[5]}${e[6]?(w?" ОТ":" ОТ"):""}</span>`;const lab=e[1]||("Тур "+e[0]);
  const act=isG?`${e[12]}`:`${e[7]}+${e[8]}`;return `<div class="glr"><span class="x">${esc(e[1]||e[0])}</span><span class="o">${logoN(e[2],16)}<span>${e[3]?"":"@ "}${esc(short(e[2]))}</span></span>${res}<span>${Math.floor(e[10])}′</span><span>${isG?e[12]:e[7]}</span><span>${isG?e[13]:e[8]}</span><span class="${e[9]>0?"w":e[9]<0?"l":""}">${isG?(e[12]?(100-e[13]/e[12]*100).toFixed(0)+"%":"—"):(e[9]>0?"+":"")+e[9]}</span></div>`}
-function gameLogHtml(p,X_){const gl=glList(p),isG=X_.isG;let h=`<button class="back" style="margin:4px 0 8px" onclick="UI.pv=null;renderP()">← Профиль игрока</button><h4>Матчи сезона · ${esc(seasonLabel(G))}</h4>`;
+function gameLogHtml(p,X_){const gl=glList(p,UI.glS),isG=X_.isG;let h=`<button class="back" style="margin:4px 0 8px" onclick="UI.pv=null;renderP()">← Профиль игрока</button><h4>Матчи сезона</h4>${glSeasonSel()}`;
  if(!gl.length)return h+`<p class="muted sm" style="margin:6px 2px">${p.gp>0?"Журнал матчей заполняется по ходу сезона: список появится после ближайших туров (для сезонов до версии 0.14.3 подробностей нет).":"Игрок ещё не выходил на лёд в этом сезоне."}</p>`;
  const tt=gl.reduce((s,e)=>[s[0]+e[10],s[1]+e[7],s[2]+e[8],s[3]+e[9],s[4]+e[12],s[5]+e[13]],[0,0,0,0,0,0]);
  h+=`<div class="srow">${isG?[cell(gl.length,"И"),cell(Math.round(tt[0]),"Мин"),cell(tt[4],"Бр"),cell(tt[4]-tt[5],"Отр"),cell(tt[5],"Проп"),cell(tt[4]?(100-tt[5]/tt[4]*100).toFixed(1)+"%":"—","%","hl")].join(""):[cell(gl.length,"И"),cell(Math.round(tt[0]),"Мин"),cell(tt[1],"Г"),cell(tt[2],"П"),cell(tt[1]+tt[2],"О","hl"),cell((tt[3]>0?"+":"")+tt[3],"+/-",tt[3]>=0?"pos":"neg")].join("")}</div>`;
@@ -4370,7 +4370,7 @@ function gameLogHtml(p,X_){const gl=glList(p),isG=X_.isG;let h=`<button class="b
  return h+`<p class="muted sm" style="margin:8px 2px">Мин — время на льду, Г/П — голы и передачи, +/- — полезность, Бр/Пр — броски и пропущенные у вратаря. ЛЧ — Лига чемпионов, ПО — плей-офф.</p>`}
 function seasonsHtml(p,X_){const rows=X_.rows,tot=X_.tot,isG=X_.isG;let h=`<button class="back" style="margin:4px 0 8px" onclick="UI.pv=null;renderP()">← Профиль игрока</button><h4>Карьера по сезонам</h4>`;
  const hdr=isG?["Сезон / клуб","И","Отр","Пр","%","СМ"]:["Сезон / клуб","И","Г","П","О","+/-"],f=r=>isG?[r.gp,r.sa-r.ga,r.ga,r.sa?(100-r.ga/r.sa*100).toFixed(0):"—",r.so||0]:[r.gp,r.g,r.a,r.g+r.a,(r.pm||0)>0?"+"+r.pm:(r.pm||0)];
- h+=`<div class="slr h">${hdr.map(x=>`<span>${x}</span>`).join("")}</div>`+[...rows].reverse().map(r=>`<div class="slr"><span>${logoN(r.t,16)} <b>${esc(r.s)}</b><br><small class="muted">${esc(r.t)}</small></span>${f(r).map(x=>`<span>${x}</span>`).join("")}</div>`).join("");
+ h+=`<div class="slr h">${hdr.map(x=>`<span>${x}</span>`).join("")}</div>`+[...rows].reverse().map(r=>`<div class="slr" ${glArchOf(r.s)?`onclick="openGlS(${glArchOf(r.s).n})" style="cursor:pointer"`:""}><span>${logoN(r.t,16)} <b>${esc(r.s)}</b><br><small class="muted">${esc(r.t)}</small></span>${f(r).map(x=>`<span>${x}</span>`).join("")}</div>`).join("");
  h+=`<div class="slr t"><span>Всего · ${rows.length} ${rows.length===1?"сезон":"сезона"}</span>${f(tot).map(x=>`<span>${x}</span>`).join("")}</div>`;return h}
 function movesHtml(p){const mvs=(G.transfers||[]).filter(x=>x.id===p.id).reverse(),clubs=[...(p.hist||[]).map(r=>[r.s,r.t])];let h="";
  h+=`<h4>Клубы по сезонам</h4><div class="card">${clubs.length?clubs.slice().reverse().map(x=>`<div class="mvl">${logoN(x[1],18)}<span>${esc(x[1])}</span><small>${esc(x[0])}</small></div>`).join(""):`<p class="muted sm" style="margin:0">История клубов появится после первого завершённого сезона.</p>`}</div>`;
@@ -4513,4 +4513,31 @@ const _ldGl=loadGame;loadGame=function(){const r=_ldGl.apply(this,arguments);try
 /* ===== v0.14.4: сброс счёта шайб ===== */
 function wResetAsk(){askConfirm("Сбросить счёт шайб?","На счёте будет "+WSTART+" шайб, как в начале игры. История начислений сохранится.","Сбросить",()=>{const w=wLoad();w.log.unshift({t:Date.now(),d:WSTART-w.bal,why:"Сброс счёта"});w.bal=WSTART;wSave();toast("🏒 Счёт сброшен: "+WSTART+" шайб");openWallet()},true)}
 try{const w=wLoad();if(localStorage.getItem("hk_wr_1215")!=="1"){localStorage.setItem("hk_wr_1215","1");if(w.bal<WSTART){w.log.unshift({t:Date.now(),d:WSTART-w.bal,why:"Сброс счёта"});w.bal=WSTART;wSave()}}}catch(e){}
+
+/* ===== v0.14.5: история сезонов для всех игроков, отрезки по клубам, архив журналов ===== */
+const HSTF=["gp","g","a","pm","ht","sh","sa","ga","so","pim","ppg"];
+function stintCheck(t){for(const k of["G","D","F"])for(const p of t.p[k]){if(p.tm===undefined){p.tm=t.name}else if(p.tm!==t.name)stintCut(p,t.name)}}
+function stintCut(p,nn){const b=p.base||{},d={};for(const f of HSTF)d[f]=(p[f]||0)-(b[f]||0);if(d.gp>0||d.sa>0)(p.st=p.st||[]).push(Object.assign({t:p.tm},d));p.base={};HSTF.forEach(f=>p.base[f]=p[f]||0);p.tm=nn}
+const _mkMst=mkMatch;mkMatch=function(A,B,po){try{stintCheck(A);stintCheck(B)}catch(e){}return _mkMst(A,B,po)};
+function stintRows(p,team,lab){const rows=[],b=p.base||{},fin={s:lab,t:team};for(const f of HSTF)fin[f]=(p[f]||0)-(b[f]||0);
+ for(const s of(p.st||[]))rows.push(Object.assign({s:lab},s));if(fin.gp>0||fin.sa>0)rows.push(fin);return rows}
+function glArchOf(lab){return (G.glArch||[]).find(x=>x.lab===lab)}
+var GLC={};
+function glArchive(G_){try{const X=GLX;if(!X||!X.g.length||X.season!==G_.season)return;G_.glArch=G_.glArch||[];const lab=seasonLabel(G_);if(!G_.glArch.some(x=>x.n===G_.season))G_.glArch.push({n:G_.season,lab});
+ const rec={season:X.season,g:X.g,p:X.p,cn:X.cn},key=X.sid+":"+X.season;glDB().then(db=>{const tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(rec,key);tx.oncomplete=()=>db.close()}).catch(()=>{});GLC[X.season]=rec}catch(e){console.error(e)}}
+function glLoadArch(n){if(GLC[n]||!GLX)return;const sid=GLX.sid;glDB().then(db=>{const rq=db.transaction("kv").objectStore("kv").get(sid+":"+n);rq.onsuccess=()=>{GLC[n]=rq.result||{g:[],p:{},cn:[],none:1};db.close();if(PD)try{renderP()}catch(e){}};rq.onerror=()=>{GLC[n]={g:[],p:{},cn:[],none:1}}}).catch(()=>{GLC[n]={g:[],p:{},cn:[],none:1}})}
+function openGlS(n){UI.glS=n;UI.pv="cur";UI.pt="st";glLoadArch(n);renderP()}
+function setGlS(v){UI.glS=v==="cur"?null:+v;if(UI.glS)glLoadArch(UI.glS);renderP()}
+function glSeasonSel(){const A=G.glArch||[];const opts=[["cur",seasonLabel(G)+" (сейчас)"],...[...A].reverse().map(x=>[String(x.n),x.lab])];return A.length?sel(opts,UI.glS?String(UI.glS):"cur","setGlS"):`<p class="muted sm" style="margin:2px 2px 6px">${esc(seasonLabel(G))} (сейчас)</p>`}
+const _glList0=glList;glList=function(p,sn){if(!sn)return _glList0(p);const X=GLC[sn];if(!X)return[];const s=X.p[p.id];if(!s)return[];const o=[],isG=p.pos==="G";
+ for(let i=0;i+4<s.length;i+=5){let n=0;for(let k=0;k<5;k++)n|=B64.indexOf(s[i+k])<<(6*k);const gm=X.g[n&8191];if(!gm)continue;const side=(n>>13)&1,us=side?gm[5]:gm[4],th=side?gm[4]:gm[5],opp=X.cn[side?gm[2]:gm[3]],tg=gm[1]===2?"ЛЧ":gm[1]===1?"ПО":"";
+  o.push([gm[0],tg,opp,side?0:1,us,th,gm[6]?1:0,isG?0:(n>>14)&7,isG?0:(n>>17)&7,isG?0:((n>>20)&15)-8,(n>>24)&63,0,isG?(n>>14)&63:0,isG?(n>>20)&15:0])}return o};
+const _nsHist=newSeason;newSeason=function(G_){const lab=seasonLabel(G_),own=[];
+ try{for(const t of Object.values(G_.teams)){stintCheck(t);for(const k of["G","D","F"])for(const p of t.p[k])if(p.st&&p.st.length)own.push([p,t.name,stintRows(p,t.name,lab),(p.hist||[]).length])}
+  for(const lg in(G_.bg||{})){const B=G_.bg[lg];try{bgFinishAll(B)}catch(e){}for(const t of Object.values(B.teams)){stintCheck(t);for(const k of["G","D","F"])for(const p of t.p[k]){const rows=stintRows(p,t.name,lab);if(rows.length)(p.hist=p.hist||[]).push(...rows)}}}
+  glArchive(G_)}catch(e){console.error(e)}
+ const r=_nsHist(G_);
+ try{for(const [p,tn,rows,n0] of own){const h=p.hist||[];if(h.length===n0+1&&h[h.length-1].s===lab){h.splice(h.length-1,1,...rows)}}
+  const clr=t=>{for(const k of["G","D","F"])t.p[k].forEach(p=>{p.st=[];p.base=null})};Object.values(G_.teams).forEach(clr);for(const lg in(G_.bg||{}))Object.values(G_.bg[lg].teams).forEach(clr)}catch(e){console.error(e)}
+ return r};
 </script></body></html>
