@@ -2007,7 +2007,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.17.5",APP_BUILD="16.12.2026 · 02:20 МСК";
+const APP_VER="0.17.9",APP_BUILD="16.12.2026 · 10:55 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2248,8 +2248,7 @@ function runMatch(info){
   if(!el)return;const a0=bx_[1].length-bx_[0].length,co=a0===0&&bx_[0].length>0;
   const counts=bx_.map(q=>5-q.length),fav=a0>0?0:1;
   const lab=a0!==0?`Большинство · ${shortClub(names[fav])} · ${counts[fav]} на ${counts[1-fav]}`:co?counts.join(" на "):"Равные составы · 5 на 5";
-  const pen=[0,1].flatMap(sd=>bx_[sd].map(x=>`${short(x.p.n)} · ${shortClub(names[sd])} · ещё ${Math.max(1,x.left)} мин`));
-  el.innerHTML=esc(lab)+(pen.length?`<small class="ppd">Удаления: ${pen.map(esc).join(" • ")}</small>`:"");el.className=a0||co||pen.length?"ppi on":"ppi"};
+  el.textContent=lab;el.className=a0||co?"ppi on":"ppi"};
  function emptyBadges(pull){["sa","sb"].forEach((id,i)=>{if(pull[i])$(id).dataset.empty="Пустые ворота";else delete $(id).dataset.empty})}
  function startMinute(){const r=S.r=matchStep(M);penSync(r.pre);try{fxPen(r.pre);if(!S._fo){S._fo=1;fxFace()}}catch(_){}emptyBadges(r.pull);S.possession=r.play.side;(S.pm=S.pm||[0,0])[S.possession]++;try{liveStats()}catch(_){}S.gdone=!r.goal;S.sdone=!r.play.shot;S.origin=S.puck.slice()}
  const posAt=t=>{const play=S.r.play,side=play.side,d=side?-1:1,actors=sk[side],loc=p=>{const s=actors.team.find(q=>q.p===p)||actors.g;return [s.x+d*10,s.y+3]},lerp=(a,b,u)=>a.map((v,j)=>v+(b[j]-v)*smooth(cl(u,0,1)));
@@ -4726,4 +4725,14 @@ const _mcU=mailCard;mailCard=function(m){let h=_mcU(m);try{if(m.ult&&m.st==="ope
 const _maU=mailAct;mailAct=function(id,act){const m=(G.mail||[]).find(x=>x.id===id);if(m&&m.st==="open"&&m.ult&&act==="ultok"){const f=findP(m.pid),X=f&&f.p;if(!X||f.t.name!==G.user){m.st="expired";m.res="Игрок уже не в клубе";save();return renderMail()}
  X.sal=r1(m.ask/26);if(m.sub==="leave"){X.unh=0;X.sulk=0;delete X.demand;mood10(X,3)}else mood10(X,1);return mailDone(m,`Условия приняты: ${m.ask} тыс.$ в сезон`+(m.sub==="leave"?", игрок остаётся":""),"Условия приняты")}return _maU(id,act)};
 (function(){const st=document.createElement("style");st.textContent=".lst{margin:2px 10px 0;padding:3px 0}#lstb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;text-align:center}#lstb span{min-width:0}#lstb small{display:block;color:var(--mut);font-size:9.5px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}#lstb b{display:block;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.match .feed{max-height:92px;margin:4px 10px;padding-bottom:6px}.match .mdock{padding-bottom:78px}.arenas #arenaList{max-height:26vh}.ppi .ppd{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.9}.ultb{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:9px;background:#3b1d1d;color:#ff8a80;font-size:11.5px;font-weight:700}";document.head.appendChild(st)})();
+
+/* ===== v0.17.8: увольнение посреди сезона при нулевом доверии ===== */
+const _bmFire=boardMatch;boardMatch=function(G_,gf,ga,ot,po){const r=_bmFire(G_,gf,ga,ot,po);try{if(G_&&!G_.fired&&G_.phase==="regular"&&!po&&!G_.post&&G_.round>=8&&G_.round<G_.schedule.length){
+  if(Math.round(G_.trust==null?60:G_.trust)<=0){G_.zeroT=(G_.zeroT||0)+1;
+   if(G_.zeroT===1)boardMail(G_,"Последнее предупреждение","Доверие руководства упало до нуля. Если за ближайшие 3 матча оно не вырастет, руководство расторгнет с вами контракт прямо посреди сезона.");
+   else if(G_.zeroT>=4){G_.fired=true;G_.midFire=true;boardMail(G_,"Вас уволили","Доверие руководства оставалось нулевым, и контракт расторгнут посреди сезона.");G_._fireShown=false}}
+  else G_.zeroT=0}}catch(e){console.error(e)}return r};
+const _pnFire=playNext;playNext=function(){if(G&&G.fired&&G.phase!=="done"&&G.midFire){G._fireShown=true;return showFired()}return _pnFire()};
+const _rnFire=render;render=function(k){const r=_rnFire(k);try{if(G&&G.fired&&G.midFire&&G.phase!=="done"&&!G._fireShown&&!LIVE){G._fireShown=true;setTimeout(()=>{try{if(G&&G.fired)showFired()}catch(e){}},700)}}catch(e){}return r};
+const _tcFire=takeClub;takeClub=function(n){const mid=G&&G.midFire;const r=_tcFire(n);if(mid&&!G.fired){G.midFire=false;G.zeroT=0;G._fireShown=false}return r};
 </script></body></html>
