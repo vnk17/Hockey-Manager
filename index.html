@@ -2008,7 +2008,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.18.2",APP_BUILD="16.12.2026 · 23:40 МСК";
+const APP_VER="0.18.6",APP_BUILD="17.12.2026 · 01:50 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2182,7 +2182,7 @@ function runMatch(info){
    if(s.p&&s.p!==p){leave(side,i,i+1);s.x=CX+(side?126:-126);s.y=Y1+20}s.p=p;s.n=p.num||"";s.c=p.cpt||0}};
  const S=LIVE;Object.assign(S,{gm:0,cur:-1,score:[0,0],hold:0,after:null,path:[],gdone:true,sdone:true,celebrate:0,puck:[CX,CY],trail:[],over:null,overT:0,end:false,speed:1,parts:[],lamp:null,so:false,fin:false,dead:false,soMode:false,soI:0,soT:0,soDone:-1,soRes:[[],[]]});
  const U=T[G.user];Object.assign(S,{M,us:a===G.user?0:1,lsel:null,snap:{G:U.p.G.slice(),D:U.p.D.slice(),F:U.p.F.slice()}});
- S.reNums=()=>setNums(S.us);try{S.momPlan=G.moments===false?[]:momPlan()}catch(_){S.momPlan=[]}const arenas=arenaBoard(info,S);arenas(true);
+ S.reNums=()=>setNums(S.us);try{S.momOn=G.moments!==false;S.momTot=S.momLeft=rnd()<.5?1:2;S.momLast=0}catch(_){S.momOn=false;S.momLeft=0}const arenas=arenaBoard(info,S);arenas(true);
  const SP=[.8,1.6,3.2],SPN=["низкая","средняя","высокая"],SOS=[.45,.7,1];
  const setSpd=()=>{[0,1,2].forEach(k=>{$("spd"+k).className=k===S.speed?"on":""})};[0,1,2].forEach(k=>{$("spd"+k).onclick=()=>{if(S.end)return;S.speed=k;setSpd()}});setSpd();
  const feed=$("feed");S.say=t=>{};
@@ -2251,7 +2251,7 @@ function runMatch(info){
   const lab=a0!==0?`Большинство · ${shortClub(names[fav])} · ${counts[fav]} на ${counts[1-fav]}`:co?counts.join(" на "):"Равные составы · 5 на 5";
   el.textContent=lab;el.className=a0||co?"ppi on":"ppi"};
  function emptyBadges(pull){["sa","sb"].forEach((id,i)=>{if(pull[i])$(id).dataset.empty="Пустые ворота";else delete $(id).dataset.empty})}
- function startMinute(){try{if(S.momPlan&&S.momPlan.length&&!S.skipped&&M.min+1>=S.momPlan[0]&&!(M.mf&&M.mf.defer)){S.momPlan.shift();M.mf={side:S.us,defer:true}}}catch(_){}const r=S.r=matchStep(M);if(r.mom&&!S.skipped){S.paused=true;S.momWait=1;try{momentScene(r,M,S,()=>{S.paused=false;S.momWait=0;S.resume=true;startMinute2(r)})}catch(e){console.error(e);try{momResolve(M,r,false)}catch(_){}S.paused=false;S.momWait=0;startMinute2(r)}return}startMinute2(r)}
+ function startMinute(){try{const mp=momPick(M,S);if(mp){S.momLeft--;S.momLast=M.min+1;M.mf={side:mp.side,defer:true,why:mp.why}}}catch(_){}const r=S.r=matchStep(M);if(r.mom&&!S.skipped){S.paused=true;S.momWait=1;try{momentScene(r,M,S,()=>{S.paused=false;S.momWait=0;S.resume=true;startMinute2(r)})}catch(e){console.error(e);try{momResolve(M,r,false)}catch(_){}S.paused=false;S.momWait=0;startMinute2(r)}return}startMinute2(r)}
  function startMinute2(r){penSync(r.pre);try{fxPen(r.pre);if(!S._fo){S._fo=1;fxFace()}}catch(_){}emptyBadges(r.pull);S.possession=r.play.side;(S.pm=S.pm||[0,0])[S.possession]++;try{liveStats()}catch(_){}S.gdone=!r.goal;S.sdone=!r.play.shot;S.origin=S.puck.slice()}
  const posAt=t=>{const play=S.r.play,side=play.side,d=side?-1:1,actors=sk[side],loc=p=>{const s=actors.team.find(q=>q.p===p)||actors.g;return [s.x+d*10,s.y+3]},lerp=(a,b,u)=>a.map((v,j)=>v+(b[j]-v)*smooth(cl(u,0,1)));
   const chain=play.chain,z=cl(t/.58,0,.9999)*chain.length,j=Math.floor(z),p=chain[j],dest=loc(p);
@@ -2270,7 +2270,7 @@ function runMatch(info){
   feed.innerHTML="";M.ev.forEach(addFeed);try{liveStats()}catch(_){}
   if(M.so){S.soRes=[[],[]];M.so.forEach(x=>S.soRes[x.side].push(x.goal));renderSob();const dd=document.createElement("div");void dd}
   $("ppi").className="ppi";$("ppi").textContent="Победа · "+w;if(!S.fin){S.fin=true;info.finish();restoreLines();save()}}
- $("skip").onclick=()=>{if(S.end)return;try{if(S.momWait&&S.momAuto)S.momAuto()}catch(_){}S.skipped=true;M.mf=null;S.momPlan=[];S.paused=false;S.soMode=false;$("tp").className="tp";$("lp").className="tp";while(!M.done)matchStep(M);S.parts=[];finishAll()};
+ $("skip").onclick=()=>{if(S.end)return;try{if(S.momWait&&S.momAuto)S.momAuto()}catch(_){}S.skipped=true;M.mf=null;S.momPlan=[];S.momLeft=0;S.paused=false;S.soMode=false;$("tp").className="tp";$("lp").className="tp";while(!M.done)matchStep(M);S.parts=[];finishAll()};
  $("cls").onclick=()=>{S.dead=true;$("ov").className="";$("ov").innerHTML="";showSheet(info)};
  let last=performance.now();
 
@@ -4790,19 +4790,59 @@ function loanBlock(){const L=loanInfo();if(!L)return"";const T=me(),POS={G:0,D:1
 const _scLn=screenContracts;screenContracts=function(){return _scLn()+loanBlock()};
 /* ===== v0.18.1: опасный момент в стиле Mini Soccer Star (свайп-бросок) ===== */
 function momPlan(){const n=rnd()<.5?1:2;return n===2?[ri(8,28),ri(34,54)]:[ri(8,54)]}
-function momForce(M,i,play,out){const u=M.onIce[i],Q=M.P[1-i];let s=play.shooter;if(s.pos!=="F"){const F=u.players.filter(p=>p.pos==="F").sort((a,b)=>eff(b)-eff(a));if(F.length)s=F[0]}
- const ch=play.chain.filter(p=>p!==s);ch.push(s);play.chain=ch;play.shooter=s;play.shot=true;M.shots[i]++;Q.Gp.sa++;s.sh=(s.sh||0)+1;out.play=play;out.mom={side:i,play};M.mf.defer=false;M.mf.done=1}
-function momResolve(M,r,goal,scorer,assister){const mo=r.mom;if(!mo||mo.done)return;mo.done=true;const i=mo.side,pl=mo.play;
+function momPick(M,S){try{if(!S.momOn||S.skipped||(M.mf&&M.mf.defer))return null;const m=M.min+1;if(m<5||m>57||S.momLeft<=0)return null;if(S.momLast&&m-S.momLast<8)return null;
+ const us=S.us,op=1-us,bu=M.box[us].length,bo=M.box[op].length,diff=M.score[us]-M.score[op],late=m>=50;if(M.pull[us]||M.pull[op])return null;
+ let wA=.4,wD=.28,why="Острый эпизод";
+ if(bo>bu){wA=3.4;wD=.15;why="Большинство: ваша атака"}else if(bu>bo){wD=3.4;wA=.35;why="Меньшинство: соперник давит"}
+ else if(late&&diff===0){wA=2.4;wD=2.4;why="Концовка при равном счёте"}else if(late&&diff<0&&diff>=-2){wA=2.6;wD=.6;why="Отыгрыш: вы проигрываете "+M.score[us]+":"+M.score[op]}else if(late&&diff>0&&diff<=2){wA=.8;wD=2.8;why="Удержать победу"}
+ const h=Math.min(.45,.04*(wA+wD)*(m>=40&&S.momLeft>=S.momTot?2.2:1));if(rnd()>=h)return null;
+ const side=rnd()<wA/(wA+wD)?us:op;return{side,why}}catch(e){return null}}
+function momForce(M,i,play,out){const why=M.mf&&M.mf.why;const u=M.onIce[i],Q=M.P[1-i];let s=play.shooter;if(s.pos!=="F"){const F=u.players.filter(p=>p.pos==="F").sort((a,b)=>eff(b)-eff(a));if(F.length)s=F[0]}
+ const ch=play.chain.filter(p=>p!==s);ch.push(s);play.chain=ch;play.shooter=s;play.shot=true;M.shots[i]++;Q.Gp.sa++;s.sh=(s.sh||0)+1;out.play=play;out.mom={side:i,play,why};M.mf.defer=false;M.mf.done=1}
+function momResolve(M,r,goal,scorer,assister,kind){const mo=r.mom;if(!mo||mo.done)return;mo.done=true;const i=mo.side,pl=mo.play;
  if(goal){if(scorer&&scorer!==pl.shooter){const ch=pl.chain.filter(p=>p!==scorer&&p!==pl.shooter);pl.chain=ch.concat(pl.shooter,scorer);pl.shooter.sh=Math.max(0,(pl.shooter.sh||1)-1);scorer.sh=(scorer.sh||0)+1;pl.shooter=scorer}
   const u=M.onIce[i],as=assistFix(pl.chain.slice(0,-1).reverse().slice(0,2),u.players,pl.shooter,M.side[i]);addGoal(M,i,pl.shooter,as,false,r,u.players,[]);
   if(r.pre&&r.pre[1-i].length-r.pre[i].length>0){M.ppg[i]++;if(r.goal)r.goal.pp=true}else if(r.pre&&r.pre[i].length-r.pre[1-i].length>0&&r.goal)r.goal.sh=true}
+ else if(kind==="miss"||kind==="post"){M.shots[i]=Math.max(0,M.shots[i]-1);M.P[1-i].Gp.sa=Math.max(0,M.P[1-i].Gp.sa-1);pl.shooter.sh=Math.max(0,(pl.shooter.sh||1)-1)}
  else{r.shots=r.shots||[];r.shots.push({side:i,goal:false})}}
 function momAbort(M,r){const mo=r.mom,i=mo.side,pl=mo.play;M.shots[i]=Math.max(0,M.shots[i]-1);M.P[1-i].Gp.sa=Math.max(0,M.P[1-i].Gp.sa-1);pl.shooter.sh=Math.max(0,(pl.shooter.sh||1)-1);pl.shot=false;mo.done=true}
+
+function gpose(P){const dr=P.drop||0,hy=-40+dr*20,ub=dr*18,rest={"-1":[-26,-46],"1":[26,-60]},A=[-1,1].map(s=>{const sx=s*16,sy=-69;let hx=rest[s][0],hy2=rest[s][1]+dr*7,th=s*.12;if(P.reach>0&&P.side===s){const dx=P.tx-sx,dy=(P.ty-ub)-sy,L=Math.hypot(dx,dy)||1,m=Math.min(L,27);hx+=(sx+dx/L*m-hx)*P.reach;hy2+=(sy+dy/L*m-hy2)*P.reach;th=th*(1-P.reach)+Math.atan2(dx,-dy)*P.reach}return{sx,sy,hx,hy:hy2,th,ex:(sx+hx)/2+s*3.5,ey:(sy+hy2)/2+1.5}}),stx=A[0].hx,sty=A[0].hy,ex=stx+(P.stick>0?(Math.max(-60,Math.min(60,P.tx))-stx)*P.stick:15),ey=-ub+1;return{dr,hy,ub,A,stx,sty,ex,ey}}
+function gHit(gX,baseY,P,x,y){const G=gpose(P),ub=G.ub,cs=Math.cos(-P.lean),sn=Math.sin(-P.lean),dx=x-gX,dy=y-baseY,lx=dx*cs-dy*sn,ly=dx*sn+dy*cs,M2=2.5,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ if(Math.abs(lx)<=17+M2&&ly>=-77+ub-M2&&ly<=-38+ub+M2)return"torso";
+ if(Math.hypot(lx,ly-(-84+ub))<=9+M2)return"head";
+ for(const s of[-1,1]){const ang=-s*(.42+(P.drop||0)*.95),ddx=lx-s*7.5,ddy=ly-(G.hy+1),ca=Math.cos(-ang),sa=Math.sin(-ang),u=ddx*ca-ddy*sa,v=ddx*sa+ddy*ca;if(u>=-11-M2&&u<=11+M2&&v>=-1&&v<=46)return"pad"}
+ for(let k=0;k<2;k++){const q=G.A[k],hx=q.hx,hyy=q.hy+ub,ddx=lx-hx,ddy=ly-hyy,ca=Math.cos(-q.th),sa=Math.sin(-q.th),u=ddx*ca-ddy*sa,v=ddx*sa+ddy*ca,hw=k?9.5:7.5,top=k?-21:-24;if(Math.abs(u)<=hw+M2&&v>=top-M2&&v<=7+M2)return k?"glove":"blocker";
+  const sx=q.sx,sy=q.sy+ub,ex2=q.ex,ey2=q.ey+ub;for(const sg of[[sx,sy,ex2,ey2],[ex2,ey2,hx,hyy]]){const vx=sg[2]-sg[0],vy=sg[3]-sg[1],t=cl(((lx-sg[0])*vx+(ly-sg[1])*vy)/(vx*vx+vy*vy||1),0,1);if(Math.hypot(lx-(sg[0]+vx*t),ly-(sg[1]+vy*t))<=4.4+M2)return"arm"}}
+ const sp=[[G.stx-5,G.sty-22+ub],[G.stx,G.sty+ub],[G.ex,G.ey+ub]];for(let i=0;i<2;i++){const a=sp[i],b=sp[i+1],vx=b[0]-a[0],vy=b[1]-a[1],t=cl(((lx-a[0])*vx+(ly-a[1])*vy)/(vx*vx+vy*vy||1),0,1);if(Math.hypot(lx-(a[0]+vx*t),ly-(a[1]+vy*t))<=2.6+M2)return"stick"}
+ const bw=(P.stick>0?(G.ex>G.stx?1:-1):1)*16,b0=Math.min(G.ex,G.ex+bw),b1=Math.max(G.ex,G.ex+bw);if(lx>=b0-M2&&lx<=b1+M2&&Math.abs(ly-(G.ey+ub))<=3.4+M2)return"blade";
+ return null}
+function momCalc(sh0,gk,pw,xf,yf,xi,adv){adv=Math.max(-1,Math.min(1,adv||0));const clp=(v,a,b)=>Math.max(a,Math.min(b,v)),gs=()=>(rnd()+rnd()+rnd()-1.5)/.75,GLx=80,GRx=240,GTy=90,GBy=190;
+ const sdp=clp((100-eff(sh0))/500,.03,.12)*80*(.8+.6*pw);let x1=xf+gs()*sdp,y1=yf+gs()*sdp*1.2;
+ const pg=clp(.80+(eff(gk)-eff(sh0))/300,.58,.92)*(1-clp(Math.abs(xf-xi)/90,0,.45)),guess=rnd()<pg;
+ let Tx,Ty;if(guess){Tx=xi+gs()*12;Ty=yf+gs()*16}else{Tx=160-(xi-160)*(.5+rnd()*.4);Ty=GBy-10-rnd()*60}
+ Tx=clp(Tx,GLx+6,GRx-6);Ty=clp(Ty,GTy+8,GBy);
+ const gXw=clp(160+(Tx-160)*.78,GLx+14,GRx-14),low=Ty>GBy-34,P={drop:low?1:.12,lean:clp((gXw-160)/80*.1,-.12,.12),side:Tx<gXw?-1:1,tx:Tx-gXw,ty:Ty-(GBy+3),reach:(low?.55:1)*(1-.3*pw)*(1-.08*adv),stick:low?1:0};
+ let res,kind=null;
+ if(x1<GLx-6||x1>GRx+6||y1<GTy-6||y1>GBy+10)res="miss";
+ else if((Math.abs(x1-GLx)<=5||Math.abs(x1-GRx)<=5||Math.abs(y1-GTy)<=5)&&rnd()<.6){res="post";if(Math.abs(x1-GLx)<=5)x1=GLx;else if(Math.abs(x1-GRx)<=5)x1=GRx;else y1=GTy}
+ else{kind=gHit(gXw,GBy+3,P,x1,y1);res=kind?"save":"goal"}
+ return{res,x1,y1,gXw,P,guess,kind}}
+function momDefTarget(){const s=rnd()<.5?-1:1,q=rnd();let x,y;if(q<.38){x=160+s*(40+rnd()*28);y=100+rnd()*30}else if(q<.7){x=160+s*(35+rnd()*30);y=182-rnd()*26}else if(q<.88){x=160+s*(8+rnd()*28);y=130+rnd()*40}else{x=160+s*rnd()*14;y=180-rnd()*70}return[x,y]}
+function momCalcDef(sh0,gk,ex,ey,Tx,Ty,pw,adv){adv=Math.max(-1,Math.min(1,adv||0));const clp=(v,a,b)=>Math.max(a,Math.min(b,v)),gs=()=>(rnd()+rnd()+rnd()-1.5)/.75,GLx=80,GRx=240,GTy=90,GBy=190;
+ const sdp=clp((100-eff(sh0))/500,.03,.12)*80*.9;let x1=ex+gs()*sdp*.8,y1=ey+gs()*sdp;
+ const gXw=clp(160+(Tx-160)*.78,GLx+14,GRx-14),low=Ty>GBy-34,rch=clp(.86+(eff(gk)-eff(sh0))/250,.7,1.1)*(.8+.3*pw),P={drop:low?1:.12,lean:clp((gXw-160)/80*.1,-.12,.12),side:Tx<gXw?-1:1,tx:Tx-gXw,ty:Ty-(GBy+3),reach:clp(rch*(1-.08*adv),.5,1)*(low?.55:1),stick:low?1:0};
+ let res,kind=null;
+ if(x1<GLx-6||x1>GRx+6||y1<GTy-6||y1>GBy+10)res="miss";
+ else if((Math.abs(x1-GLx)<=5||Math.abs(x1-GRx)<=5||Math.abs(y1-GTy)<=5)&&rnd()<.6){res="post";if(Math.abs(x1-GLx)<=5)x1=GLx;else if(Math.abs(x1-GRx)<=5)x1=GRx;else y1=GTy}
+ else{kind=gHit(gXw,GBy+3,P,x1,y1);res=kind?"save":"goal"}
+ return{res,x1,y1,gXw,P,kind}}
 function momentScene(r,M,S,done){const mo=r.mom,side=mo.side,pl=mo.play,sh0=pl.shooter,gk=M.P[1-side].Gp,opp=M.side[1-side].name,me=M.side[side].name,gcol=(PAL[opp]||["#44505c","#ddd"])[0];
  const clp=(v,a,b)=>Math.max(a,Math.min(b,v)),gs=()=>(rnd()+rnd()+rnd()-1.5)/.75;
- let st="aim",fin=false,anim=null,pts=[],drag=false,hint="Проведите пальцем от шайбы к цели";
+ const ADV=Math.sign(M.box[1-side].length-M.box[side].length),def=mo.side!==S.us,tgt=def?momDefTarget():null,rel=clp(.74+(70-eff(sh0))/250,.5,.86),hn=def?(rnd()<rel?[tgt[0]+gs()*9,tgt[1]+gs()*9]:[160+(rnd()<.5?-1:1)*(10+rnd()*60),100+rnd()*85]):null,t0def=performance.now();
+ let st="aim",fin=false,anim=null,pts=[],drag=false,hint=def?"Проведите пальцем: куда прыгнет вратарь":"Проведите пальцем от шайбы к цели";
  const el=document.createElement("div");el.id="mom";
- el.innerHTML=`<div class="momc"><div class="momh"><b>⏱ Время замерло</b><small>${M.min}′ · ${esc(short(me))} ${M.score[0]}:${M.score[1]}</small></div><div class="moms" id="moms"></div><canvas id="momcv" width="320" height="380"></canvas><div class="momr"><button class="momb ghost" id="momauto">Доверить игроку</button></div></div>`;
+ el.innerHTML=`<div class="momc"><div class="momh"><b>${def?"🧤 Вы в воротах":"⏱ Время замерло"}</b><small>${M.min}′ · ${esc(short(me))} ${M.score[0]}:${M.score[1]}</small></div>${mo.why?`<div style="margin:0 2px 6px"><span style="display:inline-block;padding:3px 10px;border-radius:12px;background:#24303b;color:#b4ff00;font-size:12px;font-weight:600">${esc(mo.why)}</span></div>`:""}<div class="moms" id="moms"></div><canvas id="momcv" width="320" height="380"></canvas><div class="momr"><button class="momb ghost" id="momauto">${def?"Доверить вратарю":"Доверить игроку"}</button></div></div>`;
  document.body.appendChild(el);const cv=el.querySelector("#momcv"),cx=cv.getContext("2d"),moms=el.querySelector("#moms");
  const lg=(x0,y0,x1,y1,s)=>{const g=cx.createLinearGradient(x0,y0,x1,y1);s.forEach(([o,cc])=>g.addColorStop(o,cc));return g};
  const GL=80,GR=240,GT=90,GB=190,PX=160,PY=334,X=fx=>160+fx*80,Y=fy=>GB-fy*100;
@@ -4853,13 +4893,13 @@ function momentScene(r,M,S,done){const mo=r.mom,side=mo.side,pl=mo.play,sh0=pl.s
   pad(-1);pad(1);
   cx.save();cx.translate(0,ub);
   poly([[-14,-40],[14,-40],[15,-33],[-15,-33]],"#1a222c");
-  const rest={"-1":[-26,-46],"1":[26,-60]},A=[-1,1].map(s=>{const sx=s*16,sy=-69;let hx=rest[s][0],hy2=rest[s][1]+dr*7,th=s*.12;if(P.reach>0&&P.side===s){const dx=P.tx-sx,dy=(P.ty-ub)-sy,L=Math.hypot(dx,dy)||1,m=Math.min(L,24);hx+=(sx+dx/L*m-hx)*P.reach;hy2+=(sy+dy/L*m-hy2)*P.reach;th=th*(1-P.reach)+Math.atan2(dx,-dy)*P.reach}return{sx,sy,hx,hy:hy2,th,ex:(sx+hx)/2+s*3.5,ey:(sy+hy2)/2+1.5}});
+  const G=gpose(P),A=G.A;
   A.forEach(q=>{seg([[q.sx,q.sy],[q.ex,q.ey],[q.hx,q.hy]],7.4,dk(gc,.8));seg([[q.sx+(q.ex-q.sx)*.5,q.sy+(q.ey-q.sy)*.5],[q.ex,q.ey]],7.4,WH);seg([[q.ex,q.ey],[q.ex+(q.hx-q.ex)*.22,q.ey+(q.hy-q.ey)*.22]],7.4,accent)});
   poly([[-9,-76],[0,-70],[0,-40],[-14,-40],[-17,-50],[-18,-70]],gc);poly([[9,-76],[0,-70],[0,-40],[14,-40],[17,-50],[18,-70]],dk(gc,.72));
   poly([[-14,-40],[0,-47],[0,-40]],dk(gc,.6),false);poly([[14,-40],[0,-47],[0,-40]],dk(gc,.45),false);poly([[-18,-55],[0,-58],[0,-52],[-17,-49]],dk(gc,.85),false);
   poly([[-9,-76],[-18,-70],[-17.5,-65],[-7,-71.5]],WH);poly([[-7,-71.5],[-17.5,-65],[-17.2,-62],[-6,-68.5]],accent);poly([[9,-76],[18,-70],[17.5,-65],[7,-71.5]],WS);poly([[7,-71.5],[17.5,-65],[17.2,-62],[6,-68.5]],dk(accent,.75));
   poly([[-4.2,-77],[4.2,-77],[0,-69.5]],WH);
-  const bl=A[0],stx=bl.hx,sty=bl.hy,ex=stx+(P.stick>0?(Math.max(-60,Math.min(60,P.tx))-stx)*P.stick:15),ey=-ub+1;
+  const bl=A[0],stx=G.stx,sty=G.sty,ex=G.ex,ey=G.ey;
   seg([[stx-5,sty-22],[stx,sty],[ex,ey]],2.8,gc);seg([[stx-5,sty-22],[stx-4,sty-18]],2.8,WH);const bw=(P.stick>0?(ex>stx?1:-1):1)*16;poly([[ex,ey-2.4],[ex+bw,ey-1.2],[ex+bw*1.05,ey+1.8],[ex,ey+2]],dk(gc,.6));
   const blk=(x,y,th)=>{cx.save();cx.translate(x,y);cx.rotate(th);poly([[-6,-21],[6,-21],[6.5,1],[-6.5,1]],WH);poly([[0,-21],[6,-21],[6.5,1],[0,1]],WS);poly([[-6,-21],[-2.4,-21],[-2.4,1],[-6.5,1]],gc);poly([[-2.4,-21],[-.8,-21],[-.8,1],[-2.4,1]],accent);poly([[-6,-21],[6,-21],[5.2,-24],[-5.2,-24]],"#c1cbd5");poly([[-5,1],[5,1],[4.4,6],[-4.4,6]],gc);cx.restore()};
   const cat=(x,y,th)=>{cx.save();cx.translate(x,y);cx.rotate(th);poly([[-4.4,1],[4.4,1],[4,6],[-4,6]],gc);poly([[-7,0],[-8.4,-10],[-5,-18],[0,-20],[6,-17],[8.4,-9],[7,0]],WH);poly([[0,-20],[6,-17],[8.4,-9],[7,0],[0,0]],WS);poly([[-4.4,-4],[-3.6,-15],[3.6,-14],[4.2,-3]],"#1b2430",false);cx.strokeStyle="rgba(190,203,216,.6)";cx.lineWidth=.6;cx.beginPath();cx.moveTo(-3.8,-9);cx.lineTo(4,-9);cx.moveTo(0,-14);cx.lineTo(0,-3.5);cx.stroke();poly([[-8.4,-8],[-11,-6],[-10,-1],[-7.4,-2]],WH);cx.restore()};
@@ -4873,37 +4913,41 @@ function momentScene(r,M,S,done){const mo=r.mom,side=mo.side,pl=mo.play,sh0=pl.s
   cx.strokeStyle="#f6f8fa";cx.lineWidth=1.5;cx.lineJoin="round";cx.beginPath();cx.moveTo(-6,-4);cx.lineTo(6,-4);cx.lineTo(7.2,2);cx.lineTo(5.4,7);cx.lineTo(-5.4,7);cx.lineTo(-7.2,2);cx.closePath();cx.stroke();
   cx.restore();cx.restore();cx.restore()}
  const base=()=>clp(.44-(eff(sh0)-eff(gk))/220,.32,.56);
- const setUi=()=>{moms.innerHTML=st==="aim"?`<b>${esc(sh0.n)}</b> · рейтинг ${eff(sh0)}<br><span class="muted">${hint}</span>`:`<b>${esc(sh0.n)}</b>`};
- function end(ok,text){fin=true;st="res";moms.innerHTML=`<b>${text}</b>`;setTimeout(()=>{try{el.remove()}catch(_){}
-   if(ok===true)momResolve(M,r,true,sh0);else momResolve(M,r,false);try{S.msg={t:"⚡ "+text,u:performance.now()+2400}}catch(_){}done()},1500)}
- function shoot(p0,pe,pi,mid,pw,xf,yf,xi){const fxN=(xf-160)/80,fyN=(GB-yf)/100,xin=(xi-160)/80,sd=clp((100-eff(sh0))/500,.03,.12)*(.8+.6*pw);
-  const fx=fxN+gs()*sd,fy=fyN+gs()*sd,pg=clp(.60+(eff(gk)-eff(sh0))/300,.42,.78)*(1-clp(Math.abs(xf-xi)/90,0,.45)),guess=rnd()<pg,
-   gx=guess?clp(xin*.82+gs()*.12,-.92,.92):-(Math.sign(xin)||1)*.4,gy=guess?clp(fy*.85+.05,.12,.8):.32,top=fy>.7&&Math.abs(fx)>.55,rr2=base()*(1.12-.34*pw)*(top?.62:1)*(guess?.9:1);
-  let res;if(fx<-1.04||fx>1.04||fy>1.06||fy<-.05)res="miss";else if(Math.abs(fx)>.96||fy>.97)res=rnd()<.55?"post":"miss";else res=(Math.hypot(fx-gx,(fy-gy)*.9)<rr2||(!guess&&rnd()<.22))?"save":"goal";
-  const cxm=2*mid.x-(p0.x+xf)/2,cym=2*mid.y-(p0.y+yf)/2;anim={t:performance.now(),dur:760-320*pw,x0:p0.x,y0:p0.y,cx:cxm,cy:cym,x1:xf,y1:yf,gx,gy,fx,fy,res};st="shot";moms.innerHTML=`<b>${esc(sh0.n)}</b> бросает!`}
- function release(){drag=false;if(st!=="aim")return;const p0=pts[0],pe=pts[pts.length-1];if(!p0||pts.length<4){pts=[];return}
-  const ch=Math.hypot(pe.x-p0.x,pe.y-p0.y);if(ch<45||pe.y>=p0.y-20){hint="Бросок слишком короткий: проведите длиннее вверх";pts=[];setUi();return}
+ const setUi=()=>{moms.innerHTML=st==="aim"?(def?`<b>Бросает ${esc(sh0.n)}</b> · рейтинг ${eff(sh0)}<br><span class="muted">${hint}</span>`:`<b>${esc(sh0.n)}</b> · рейтинг ${eff(sh0)}<br><span class="muted">${hint}</span>`):`<b>${esc(sh0.n)}</b>`};
+ function end(ok,text,kind){fin=true;st="res";moms.innerHTML=`<b>${text}</b>`;setTimeout(()=>{try{el.remove()}catch(_){}
+   if(ok===true)momResolve(M,r,true,sh0);else momResolve(M,r,false,null,null,kind);try{if(ok!==true){const fd=document.getElementById("feed");if(fd){const d=document.createElement("div");d.innerHTML=`<span class="fm">${M.min}'</span> <b>${esc(short(sh0.n))}</b> <small>· ${text.toLowerCase()}</small>`;fd.insertBefore(d,fd.firstChild)}}}catch(_){}try{S.msg={t:"⚡ "+text,u:performance.now()+2400}}catch(_){}done()},1500)}
+ function shoot(p0,pe,pi,mid,pw,xf,yf,xi){const R=momCalc(sh0,gk,pw,xf,yf,xi,ADV),cxm=2*mid.x-(p0.x+R.x1)/2,cym=2*mid.y-(p0.y+R.y1)/2;
+  anim={t:performance.now(),dur:760-320*pw,x0:p0.x,y0:p0.y,cx:cxm,cy:cym,x1:R.x1,y1:R.y1,P:R.P,gXw:R.gXw,res:R.res,kind:R.kind};st="shot";moms.innerHTML=`<b>${esc(sh0.n)}</b> бросает!`}
+ function defShoot(Tx,Ty,pw){const R=momCalcDef(sh0,gk,tgt[0],tgt[1],Tx,Ty,pw,ADV);anim={t:performance.now(),dur:560,x0:PX,y0:PY,cx:(PX+R.x1)/2+gs()*6,cy:(PY+R.y1)/2,x1:R.x1,y1:R.y1,P:R.P,gXw:R.gXw,res:R.res,kind:R.kind};st="shot";moms.innerHTML=`<b>${esc(sh0.n)}</b> бросает!`}
+ function release(){drag=false;if(st!=="aim")return;const p0=pts[0],pe=pts[pts.length-1];
+  if(def){if(!p0)return;const ch=Math.hypot(pe.x-p0.x,pe.y-p0.y),dt=Math.max(30,pe.t-p0.t),pw=ch<12?.5:clp((ch/dt-.4)/1.4,.1,1);defShoot(clp(pe.x,GL+6,GR-6),clp(pe.y,GT+8,GB),pw);return}
+ if(!p0||pts.length<4){pts=[];return}
+  const ch=Math.hypot(pe.x-p0.x,pe.y-p0.y);if(ch<30||pe.y>=p0.y-14){hint="Бросок слишком короткий: проведите длиннее вверх";pts=[];setUi();return}
   const dt=Math.max(30,pe.t-p0.t),sp=ch/dt;let pw=clp((sp-.45)/1.5,.05,1),xf=clp(pe.x,16,304),yf=clp(pe.y,GT-34,GB+30);
-  if(pe.y>GB+14){const k=(p0.y-(GB-8))/(p0.y-pe.y);xf=clp(p0.x+(pe.x-p0.x)*k,16,304);yf=GB-8;pw*=.55}
+  if(pe.y>GB+14){const k=(p0.y-(GB-8))/(p0.y-pe.y);xf=clp(p0.x+(pe.x-p0.x)*k,16,304);yf=GB-8;pw*=.85}
   let pi=pts.find(q=>Math.hypot(q.x-p0.x,q.y-p0.y)>=ch*.28)||pe;let xi=xf;if(p0.y-pi.y>6)xi=clp(p0.x+(pi.x-p0.x)*(p0.y-yf)/(p0.y-pi.y),-60,380);
   const mid=pts[Math.floor(pts.length/2)];shoot(p0,pe,pi,mid,pw,xf,yf,xi)}
- function auto(){if(st!=="aim")return;const xf=160+(rnd()<.5?-1:1)*(20+rnd()*45),yf=GB-clp(.5+gs()*.3,.15,.9)*100,p0={x:PX,y:PY},xi=xf+gs()*8;shoot(p0,{x:xf,y:yf},{x:xf,y:yf},{x:(PX+xf)/2,y:(PY+yf)/2},.55,xf,yf,xi)}
+ function auto(){if(st!=="aim")return;if(def){const T=rnd()<.5?[hn[0]+gs()*14,hn[1]+gs()*14]:[160+(rnd()<.5?-1:1)*(10+rnd()*55),110+rnd()*70];defShoot(clp(T[0],GL+6,GR-6),clp(T[1],GT+8,GB),.5);return}const xf=160+(rnd()<.5?-1:1)*(20+rnd()*45),yf=GB-clp(.5+gs()*.3,.15,.9)*100,p0={x:PX,y:PY},xi=xf+gs()*8;shoot(p0,{x:xf,y:yf},{x:xf,y:yf},{x:(PX+xf)/2,y:(PY+yf)/2},.55,xf,yf,xi)}
  S.momAuto=auto;el.querySelector("#momauto").onclick=auto;
  const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*320/b.width,y:(e.clientY-b.top)*380/b.height,t:performance.now()}};
- cv.addEventListener("pointerdown",e=>{if(st!=="aim")return;const p=pos(e);if(Math.hypot(p.x-PX,p.y-PY)>56){hint="Начните движение от шайбы";setUi();return}drag=true;pts=[p];try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ cv.addEventListener("pointerdown",e=>{if(st!=="aim")return;const p=pos(e);if(!def&&(Math.hypot(p.x-PX,p.y-PY)>92||p.y<PY-100)){hint="Начните движение от шайбы";setUi();return}drag=true;pts=[p];try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  cv.addEventListener("pointermove",e=>{if(!drag)return;pts.push(pos(e));e.preventDefault()});
  cv.addEventListener("pointerup",e=>{if(drag){pts.push(pos(e));release()}});cv.addEventListener("pointercancel",()=>{drag=false;pts=[]});
  const draw=()=>{if(!el.isConnected)return;const now=performance.now();cx.clearRect(0,0,320,380);drawRink();drawGoal();
-  let gxn=Math.sin(now/520)*.07,P={drop:.05+.03*Math.sin(now/300),lean:Math.sin(now/520)*.03};
-  if(anim){const u=clp((now-anim.t)/(anim.dur*.7),0,1),e=u*u*(3-2*u),low=anim.fy<.36||(Math.abs(anim.fx)>.68&&anim.fy<.5);gxn=anim.gx*e;P.drop=low?e:.12*e;P.lean=clp(anim.gx*.1*e,-.12,.12);const gXw=X(gxn);P.side=X(anim.fx)<gXw?-1:1;P.tx=X(anim.fx)-gXw;P.ty=Y(anim.fy)-(GB+3);P.reach=(low?.5:1)*e*(anim.res==="goal"?.8:1);P.stick=low?e:0}
-  drawGoalie(X(gxn),GB+3,P);
+  let gXd=160+Math.sin(now/520)*.07*80,P={drop:.05+.03*Math.sin(now/300),lean:Math.sin(now/520)*.03};
+  if(anim){const u=clp((now-anim.t)/(anim.dur*.7),0,1),e=u*u*(3-2*u),F=anim.P;gXd=160+(anim.gXw-160)*e;P={drop:.06+(F.drop-.06)*e,lean:F.lean*e,side:F.side,tx:F.tx,ty:F.ty,reach:F.reach*e,stick:F.stick*e}}
+  drawGoalie(gXd,GB+3,P);
   cx.fillStyle="rgba(20,30,42,.22)";cx.beginPath();cx.ellipse(160,PY+10,70,10,0,0,7);cx.fill();
-  if(st==="aim"){const pu=1+.12*Math.sin(now/220);cx.strokeStyle="rgba(180,255,0,.85)";cx.lineWidth=2;cx.shadowColor="#b4ff00";cx.shadowBlur=10;cx.beginPath();cx.arc(PX,PY,17*pu,0,7);cx.stroke();cx.shadowBlur=0;
+  if(st==="aim"&&def){if(!drag&&now-t0def>4600)defShoot(160,150,.2);const tl=clp(1-(now-t0def)/4600,0,1);cx.fillStyle="rgba(10,16,22,.6)";cx.fillRect(20,10,280,8);cx.fillStyle=tl>.35?"#b4ff00":"#ff5a4a";cx.fillRect(20,10,280*tl,8);
+   const pu=1+.12*Math.sin(now/200);cx.strokeStyle="rgba(255,90,74,.85)";cx.lineWidth=2;cx.shadowColor="#ff5a4a";cx.shadowBlur=10;cx.beginPath();cx.arc(PX,PY,17*pu,0,7);cx.stroke();cx.shadowBlur=0;
+   const hx=PX+(hn[0]-PX)*.5,hy=PY+(hn[1]-PY)*.5;cx.strokeStyle="rgba(255,130,100,.85)";cx.lineWidth=2.5;cx.setLineDash([3,6]);cx.beginPath();cx.moveTo(PX,PY-20);cx.lineTo(hx,hy);cx.stroke();cx.setLineDash([]);
+   if(pts.length){const l=pts[pts.length-1];cx.strokeStyle="rgba(120,220,255,.95)";cx.lineWidth=2.2;cx.beginPath();cx.arc(l.x,l.y,13,0,7);cx.moveTo(l.x-18,l.y);cx.lineTo(l.x-6,l.y);cx.moveTo(l.x+6,l.y);cx.lineTo(l.x+18,l.y);cx.moveTo(l.x,l.y-18);cx.lineTo(l.x,l.y-6);cx.moveTo(l.x,l.y+6);cx.lineTo(l.x,l.y+18);cx.stroke()}}
+  if(st==="aim"&&!def){const pu=1+.12*Math.sin(now/220);cx.strokeStyle="rgba(180,255,0,.85)";cx.lineWidth=2;cx.shadowColor="#b4ff00";cx.shadowBlur=10;cx.beginPath();cx.arc(PX,PY,17*pu,0,7);cx.stroke();cx.shadowBlur=0;
    if(pts.length>1){cx.strokeStyle="rgba(180,255,0,.9)";cx.lineWidth=3;cx.lineCap="round";cx.setLineDash([2,6]);cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)cx.lineTo(pts[i].x,pts[i].y);cx.stroke();cx.setLineDash([]);const l=pts[pts.length-1];cx.fillStyle="rgba(180,255,0,.9)";cx.beginPath();cx.arc(l.x,l.y,6,0,7);cx.fill()}
    else{cx.strokeStyle="rgba(180,255,0,.5)";cx.lineWidth=2;cx.setLineDash([3,7]);cx.beginPath();cx.moveTo(PX,PY-26);cx.quadraticCurveTo(PX+40,PY-120,PX+10,PY-190);cx.stroke();cx.setLineDash([]);cx.fillStyle="rgba(180,255,0,.75)";cx.beginPath();cx.moveTo(PX+10,PY-198);cx.lineTo(PX+3,PY-184);cx.lineTo(PX+17,PY-186);cx.closePath();cx.fill()}}
   let pxp=PX,pyp=PY,sz=9;if(anim){const u=clp((now-anim.t)/anim.dur,0,1),e=1-Math.pow(1-u,1.6),a=1-e;pxp=a*a*anim.x0+2*a*e*anim.cx+e*e*anim.x1;pyp=a*a*anim.y0+2*a*e*anim.cy+e*e*anim.y1;sz=9-5*u;
    cx.strokeStyle="rgba(255,255,255,.55)";cx.lineWidth=2.2;cx.beginPath();for(let k=0;k<=12;k++){const tt=Math.max(0,e-k*.02),aa=1-tt;const qx=aa*aa*anim.x0+2*aa*tt*anim.cx+tt*tt*anim.x1,qy=aa*aa*anim.y0+2*aa*tt*anim.cy+tt*tt*anim.y1;k?cx.lineTo(qx,qy):cx.moveTo(qx,qy)}cx.stroke();
-   if(u>=1&&!fin){const rs=anim.res;if(rs==="goal")end(true,"ГОЛ! "+short(sh0.n)+" забивает!");else if(rs==="save")end(false,"Сейв вратаря");else if(rs==="post")end(false,"Штанга!");else end(false,"Мимо ворот")}}
+   if(u>=1&&!fin){const rs=anim.res;if(rs==="goal")end(true,def?"Гол в ваши ворота: "+short(sh0.n):"ГОЛ! "+short(sh0.n)+" забивает!");else if(rs==="save")end(false,def?"Сейв! Вы отразили бросок":"Сейв вратаря","save");else if(rs==="post")end(false,"Штанга!","post");else end(false,"Мимо ворот","miss")}}
   if(!fin||anim){cx.fillStyle="#0b0d10";cx.strokeStyle="#eaf3fa";cx.lineWidth=1.3;cx.beginPath();cx.ellipse(pxp,pyp,sz,sz*.64,0,0,7);cx.fill();cx.stroke()}
   if(anim&&anim.res==="goal"&&clp((now-anim.t)/anim.dur,0,1)>=1){cx.fillStyle="rgba(255,255,255,"+(.35*Math.max(0,1-((now-anim.t-anim.dur)/400)))+")";cx.fillRect(0,0,320,380)}
   requestAnimationFrame(draw)};
