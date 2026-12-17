@@ -896,7 +896,7 @@ function boardVerdict(G){try{seasonExp(G)}catch(e){}const t=Math.round(G.trust==
 var SALCAP=1700,SALFLOOR=700,LOANMAX=1200;const TAXRATE=.2,LOANR=.2;
 
 const coachOf=n=>n===G.user?(G.coach||"Вы"):((DATA.coaches||{})[n]||"—");
-const cptTag=p=>p.cpt===2?'<i class="cpt c">C</i>':"";
+const cptTag=p=>(p.cpt===2?'<i class="cpt c">C</i>':"")+loanTag(p);
 const cptName=t=>{const p=all_(t).find(x=>x.cpt===2);return p?p.n:"—"};
 function ensureCpt(t){const L=all_(t);if(!L.length)return;L.forEach(p=>{if(p.cpt===1||(p.cpt&&(p.age<22||p.pos==="G")))p.cpt=0});
  if(L.filter(p=>p.cpt===2).length!==1){L.forEach(p=>{if(p.cpt===2)p.cpt=0});const sc=p=>p.ovr+Math.min(p.age,32)*.8+((p.ct||1)>1?1:0);const c=L.filter(p=>p.age>=22&&p.pos!=="G").sort((a,b)=>sc(b)-sc(a))[0]||L.find(p=>p.pos!=="G");if(c)c.cpt=2}}
@@ -1745,7 +1745,7 @@ function renderP(){const f=findP(PD);if(!f){closeP();return}
  const natLine=`<div class="natl"><span>${p.nat?esc(natName(p.nat)):"гражданство не подтверждено"}</span>${p.nat?fl(p.nat):""}</div>`;
  const mvs=(G.transfers||[]).filter(x=>x.id===p.id).reverse();
  let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="closeP()">← Назад</button><span>Карточка игрока</span></div>
- <div class="hcard" style="--c:${(PAL[t.name]||["#3a4b5a"])[0]}">${phHero(p)}<div class="pdh">${ring(ovrV(p),99,96,ovCol,ovrT(p),"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags">${roleChips(p,t)}<span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}</div>${natLine}<div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div>${end?`<small>${end}</small>`:""}</div></div>${has?"":`<p class="muted sm" style="text-align:center;margin:0">Игрок ещё не играл в этом сезоне — профиль заполнится после матчей.</p>`}</div>
+ <div class="hcard" style="--c:${(PAL[t.name]||["#3a4b5a"])[0]}">${phHero(p)}<div class="pdh">${ring(ovrV(p),99,96,ovCol,ovrT(p),"OVR")}<div class="grow"><b class="pdn">${esc(p.n)}</b><div class="tags">${roleChips(p,t)}<span class="tg c-${pos}">${posN}</span>${p.num?`<span class="tg">№${p.num}</span>`:""}<span class="tg">${ageTxt(p)} л.</span><span class="tg">${role}</span>${p.reb?`<span class="tg me">🔄 перерождений: ${p.reb}</span>`:""}${p.loan?`<span class="tg me">🌱 аренда: ${esc(p.loan.from)} · ${loanLeftTxt(p)}</span>`:""}</div>${natLine}<div class="pdt">${logo(t.name,22)} <span>${t.name}</span></div>${end?`<small>${end}</small>`:""}</div></div>${has?"":`<p class="muted sm" style="text-align:center;margin:0">Игрок ещё не играл в этом сезоне — профиль заполнится после матчей.</p>`}</div>
  <div class="pdcond"><div class="pcr"><small>Состояние</small><b style="color:${condCol(c)}">${c}%</b></div><i class="fb big"><s style="width:${c}%;background:${condCol(c)}"></s></i>${p.inj>0?`<div class="msg" style="margin-top:8px">🩹 Травма: пропустит ещё ${p.inj} ${matches(p.inj)}</div>`:""}</div>
  ${pcTabs(p,t,mine,{cur,rows,tot,statCells,isG,ax,seasonHint,sv,kn})}`;
  h+=contractHtml(p,mine);
@@ -2008,7 +2008,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.18.7",APP_BUILD="17.12.2026 · 02:15 МСК";
+const APP_VER="0.18.8",APP_BUILD="17.12.2026 · 03:20 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -4670,7 +4670,7 @@ const _rpMin=renderP;renderP=function(){_rpMin();try{const f=findP(PD);if(!f)ret
  const posN={G:"Вратарь",D:"Защитник",F:"Нападающий"}[pos],role=pos==="F"?(i<12?`${Math.floor(i/3)+1}-е звено`:"запас"):pos==="D"?(i<6?`${Math.floor(i/2)+1}-я пара`:"запас"):(i===0?"основной":i===1?"запасной":"запас"),
   c=cond(p),ovCol=p.ovr>=75?"#b4ff00":p.ovr>=65?"#7bd37f":p.ovr>=55?"#f2c94c":"#ff9f6b",rc=retireChance(p.age+1),end=rc>=1?"В конце сезона завершит карьеру":rc>0?`Шанс завершить карьеру в конце сезона ≈ ${Math.round(rc*100)}%`:"",
   meta=[posN,ageTxt(p)+" л.",p.num?"№"+p.num:"",role].filter(Boolean).join(" · "),ini=(p.n.split(" ").map(s=>s[0]).join("").slice(0,2)||"").toUpperCase(),ph=phHero(p);
- hc.outerHTML=`<div class="mh"><div class="mh1"><div class="mhp">${ph||esc(ini)}</div><div class="mht"><b>${esc(p.n)}</b><span>${esc(meta)}${roleChips(p,t)}${p.reb?" · 🔄 "+p.reb:""}</span><span>${logo(t.name,16)}${esc(t.name)}${p.nat?" · "+fl(p.nat)+esc(natName(p.nat)):""}</span></div><div class="mho" style="color:${ovCol}">${ovrT(p)}<small>OVR</small></div></div>${end?`<div class="mn">${end}</div>`:""}</div>`;
+ hc.outerHTML=`<div class="mh"><div class="mh1"><div class="mhp">${ph||esc(ini)}</div><div class="mht"><b>${esc(p.n)}</b><span>${esc(meta)}${roleChips(p,t)}${p.reb?" · 🔄 "+p.reb:""}</span><span>${logo(t.name,16)}${esc(t.name)}${p.nat?" · "+fl(p.nat)+esc(natName(p.nat)):""}</span>${p.loan?`<span style="color:#b4ff00;font-weight:600">🌱 Аренда у «${esc(p.loan.from)}» · ${loanLeftTxt(p)}</span>`:""}</div><div class="mho" style="color:${ovCol}">${ovrT(p)}<small>OVR</small></div></div>${end?`<div class="mn">${end}</div>`:""}</div>`;
  if(cd)cd.outerHTML=`<div class="mc"><span>Состояние</span><i><s style="width:${c}%;background:${condCol(c)}"></s></i><b style="color:${condCol(c)}">${c}%</b></div>${p.inj>0?`<div class="mn" style="margin:-4px 0 12px">🩹 Травма: пропустит ещё ${p.inj} ${matches(p.inj)}</div>`:""}`;
  pd.classList.toggle("xo",!!UI.ext)}catch(e){console.error(e)}};
 
@@ -4739,6 +4739,10 @@ const _rnFire=render;render=function(k){const r=_rnFire(k);try{if(G&&G.fired&&G.
 const _tcFire=takeClub;takeClub=function(n){const mid=G&&G.midFire;const r=_tcFire(n);if(mid&&!G.fired){G.midFire=false;G.zeroT=0;G._fireShown=false}return r};
 
 /* ===== v0.18.0: фарм-клуб запрашивает игрока у основной команды ===== */
+function loanLeft(p){if(!p||!p.loan)return null;return p.loan.games>0?Math.max(0,p.loan.start+p.loan.games-G.round):null}
+function loanLeftTxt(p){const n=loanLeft(p);return n==null?"до конца сезона":"осталось матчей: "+n}
+function loanTag(p){try{if(!p||!p.loan)return"";const n=loanLeft(p);return `<i class="lnb" title="Аренда у «${esc(p.loan.from)}»: ${loanLeftTxt(p)}">🌱${n==null?"сез.":n}</i>`}catch(e){return""}}
+(function(){const st=document.createElement("style");st.textContent=".lnb{font-style:normal;font-size:10px;font-weight:700;background:#1f3a14;color:#b4ff00;border:1px solid #3d6a20;border-radius:8px;padding:0 5px;margin-left:4px;white-space:nowrap;vertical-align:middle}";document.head.appendChild(st)})();
 function loanInfo(){try{if(!G||G.phase==="wc"||(G.lg||LGX)!=="bvl"||!G.bg||!G.bg.bel)return null;const pn=FARM[G.user];if(!pn)return null;const pt=G.bg.bel.teams[pn];return pt?{pn,pt,B:G.bg.bel}:null}catch(e){return null}}
 const LOAN_MAX=3;
 const loanList=()=>all_(me()).filter(p=>p.loan);
@@ -4785,7 +4789,7 @@ function loanBlock(){const L=loanInfo();if(!L)return"";const T=me(),POS={G:0,D:1
  const rows=srt(all_(L.pt)).map(p=>{const av=loanAvail(p,L);return row(p,av.k==="inj"||av.k==="loan"?`<span class="gpill bad">${av.t}</span>`:`<button class="mb ${av.k==="core"?"ghost":""}" onclick="loanOpen(${p.id})">Запросить</button>`,av.t)}).join("");
  return `<details class="sec" ${UI.loanOpen?"open":""} ontoggle="UI.loanOpen=this.open"><summary>🌱 Запрос игрока у основы «${esc(L.pn)}»</summary>
   <p class="muted sm" style="margin:6px 4px">Основа сама решает, отдать ли игрока: на 10 или 20 матчей или до конца сезона. Игроки основы отдаются неохотно. Арендовано: ${act.length} из ${LOAN_MAX}.</p>
-  ${act.length?`<h4>В аренде у вас</h4>`+act.map(p=>row(p,`<button class="mb ghost" onclick="loanReturnNow(${p.id})">Вернуть</button>`,p.loan.games?`до ${p.loan.start+p.loan.games}-го тура`:"до конца сезона")).join(""):""}
+  ${act.length?`<h4>В аренде у вас</h4>`+act.map(p=>row(p,`<button class="mb ghost" onclick="loanReturnNow(${p.id})">Вернуть</button>`,loanLeftTxt(p))).join(""):""}
   <h4>Игроки основы (${all_(L.pt).length})</h4>${rows}</details>`}
 const _scLn=screenContracts;screenContracts=function(){return _scLn()+loanBlock()};
 /* ===== v0.18.1: опасный момент в стиле Mini Soccer Star (свайп-бросок) ===== */
@@ -4934,7 +4938,7 @@ function momentScene(r,M,S,done){const mo=r.mom,side=mo.side,pl=mo.play,sh0=pl.s
  cv.addEventListener("pointermove",e=>{if(!drag)return;pts.push(pos(e));e.preventDefault()});
  cv.addEventListener("pointerup",e=>{if(drag){pts.push(pos(e));release()}});cv.addEventListener("pointercancel",()=>{drag=false;pts=[]});
  const draw=()=>{if(!el.isConnected)return;const now=performance.now();cx.clearRect(0,0,320,380);drawRink();drawGoal();
-  let gXd=160+Math.sin(now/520)*.07*80,P={drop:.05+.03*Math.sin(now/300),lean:Math.sin(now/520)*.03};
+  let gXd=160,P={drop:.06,lean:0};
   if(anim){const u=clp((now-anim.t)/(anim.dur*.7),0,1),e=u*u*(3-2*u),F=anim.P;gXd=160+(anim.gXw-160)*e;P={drop:.06+(F.drop-.06)*e,lean:F.lean*e,side:F.side,tx:F.tx,ty:F.ty,reach:F.reach*e,stick:F.stick*e}}
   drawGoalie(gXd,GB+3,P);
   cx.fillStyle="rgba(20,30,42,.22)";cx.beginPath();cx.ellipse(160,PY+10,70,10,0,0,7);cx.fill();
