@@ -2008,7 +2008,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.19.1",APP_BUILD="17.12.2026 · 20:25 МСК";
+const APP_VER="0.19.2",APP_BUILD="17.12.2026 · 20:35 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2936,7 +2936,7 @@ const _fsn=finishSeason;finishSeason=function(G_){_fsn(G_);try{careerEnd(G_)}cat
 const ORDS={att:["Атака 5′",{attack:20,risk:10,defence:-10}],def:["Оборона 5′",{defence:20,attack:-15,risk:-10}],prs:["Прессинг 5′",{press:25,tempo:10}],sav:["Беречь силы 5′",{tempo:-20,press:-15,risk:-10}]};
 function ordHtml(){const o=LIVE.ord||(LIVE.ord={n:0,to:0}),M=LIVE.M,P=M.P[LIVE.us],conc=P.Gp.ga-P.ga0,g2=me().p.G[1];
  return `<div class="ordp"><div class="tph2"><b>Приказы звеньям</b><small>осталось ${3-o.n} · на 5 минут${M.ord?" · действует: "+esc(M.ord.nm):""}</small></div><div class="ords">${Object.entries(ORDS).map(([k,v])=>`<button onclick="liveOrd('${k}')" ${o.n>=3||M.ord?"disabled":""}>${v[0]}</button>`).join("")}</div>
- <div class="ords two"><button onclick="liveTO()" ${o.to?"disabled":""}>Тайм-аут${o.to?" (использован)":""}</button><button onclick="liveGK()" class="${conc>=3?"hl":""}" ${g2&&!(g2.inj>0)?"":"disabled"}>Сменить вратаря${conc>=3?" · рекомендуем":""}</button></div></div>`}
+ </div>`}
 function liveOrd(k){if(!LIVE||!LIVE.M)return;const o=LIVE.ord||(LIVE.ord={n:0,to:0}),M=LIVE.M,t=me(),d=ORDS[k];if(o.n>=3||M.ord)return;
  M.ord={until:M.min+5,saved:{...t.tac},tn:t.tacName,side:LIVE.us,nm:d[0].replace(" 5′","")};for(const [a,v] of Object.entries(d[1]))t.tac[a]=clamp((t.tac[a]||50)+v,0,100);
  if(k==="sav")[...t.p.F.slice(0,12),...t.p.D.slice(0,6)].forEach(p=>{p.fat=Math.max(0,(p.fat||0)-4)});t.tacName="Приказ: "+M.ord.nm;o.n++;tacApplied("Приказ: "+M.ord.nm);openTac()}
@@ -4734,7 +4734,6 @@ function pullRule(M,i,m,d){let us=false;try{us=!!(G&&M.side[i].name===G.user)}ca
  return !!(M.dyn[i]&&DIFF>=2&&m>=57&&m<=60&&(d===1||(d===2&&m>=59)))}
 function liveGP(){if(!LIVE||!LIVE.M)return;const M=LIVE.M;M.upull=!M.upull;tacApplied(M.upull?"Вратарь снят: шесть полевых игроков":"Вратарь вернулся в ворота");openTac()}
 function cyclePull(inLive){G.apull=((G.apull||0)+1)%3;save();toast("Автоснятие вратаря: "+PULL_MODES[G.apull]);if(inLive&&LIVE&&LIVE.M){if(LIVE.M.upull!=null)LIVE.M.upull=undefined;openTac()}else{try{openPrep()}catch(e){}}}
-const _oHp=ordHtml;ordHtml=function(){let h=_oHp();try{const M=LIVE.M,on=M.upull===true;h=h.replace(/<\/div><\/div>$/,`</div><div class="ords two"><button onclick="liveGP()" class="${on?"hl":""}">${on?"Вернуть вратаря":"Снять вратаря · 6 на 5"}</button><button onclick="cyclePull(1)">Авто: ${["выкл","умное","агрессивное"][G.apull||0]}</button></div><small class="muted" style="display:block;margin:6px 2px 0">Шесть полевых: больше бросков, но риск пустых ворот.</small></div>`)}catch(e){console.error(e)}return h};
 const _opP=openPrep;openPrep=function(){_opP();try{const bar=document.querySelector(".pbr");if(bar&&!bar.querySelector("#apb")){const b=document.createElement("button");b.className="pbb";b.id="apb";b.setAttribute("onclick","cyclePull(0)");b.innerHTML="Вратарь снимать<b>"+["выкл","умное","агрессивно"][G.apull||0]+"</b>";bar.appendChild(b)}}catch(e){}};
 
 /* ===== v0.17.0: ультиматумы игроков, больше анимаций, лига и клуб хозяев на льду ===== */
