@@ -1356,7 +1356,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const KEY="hk_save_v6",OLDKEY="hk_save_v5",META="hk_save_v6_meta";
 /* ===== v0.15.0: сохранение в IndexedDB (gzip) + копия в Telegram CloudStorage ===== */
 var SVM=null,SVST={idb:0,tg:0,err:"",tgErr:"",cloud:null},_svTm=null,_tgBusy=0,_tgLast=0,_tgDirty=0,_svRec=null;
-const SV={get(){return SVM},set(s){SVM=s;_tgDirty=1;clearTimeout(_svTm);_svTm=setTimeout(svFlush,450)},del(){SVM=null;_tgDirty=0;try{svOpen().then(db=>{const tx=db.transaction("s","readwrite");tx.objectStore("s").delete("save");tx.oncomplete=()=>db.close()}).catch(()=>{})}catch(e){}svTgDel()}};
+const SV={get(){try{svPending()}catch(e){}return SVM},set(s){SVM=s;_tgDirty=1;clearTimeout(_svTm);_svTm=setTimeout(svFlush,450)},del(){SVM=null;_tgDirty=0;try{svOpen().then(db=>{const tx=db.transaction("s","readwrite");tx.objectStore("s").delete("save");tx.oncomplete=()=>db.close()}).catch(()=>{})}catch(e){}svTgDel()}};
 function svOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("hk_main",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function svPack(str){try{if(typeof CompressionStream==="function"){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"));const buf=await new Response(cs).arrayBuffer();return{z:1,b:buf,t:Date.now()}}}catch(e){}return{z:0,s:str,t:Date.now()}}
 async function svUnpack(rec){if(!rec)return null;if(!rec.z)return rec.s;const ds=new Blob([rec.b]).stream().pipeThrough(new DecompressionStream("gzip"));return await new Response(ds).text()}
@@ -1387,7 +1387,11 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeo
 
 let G=null,LIVE=null,PD=null;
 const UI={tab:"liga",sub:{liga:"table",team:"contracts",more:"stats"},sel:null,tc:null,want:null,give:null,draft:null,tname:"",msg:"",cash:0,ss:"pts",sp:"all",gs:"sv",as:"avg",ay:"cur",cs:"pos",cd:"asc",tn:null,tt:"ov",ext:0,ts:"pts",sd:"2",tour:null,tourTab:"table",so:null,mv:"all",calM:null,calD:null,pl:0,trT:"scout",trn:"bel",tpick:false,mk:{pos:"all",club:"all",cty:"all",ovrMin:40,ovrMax:95,ageMin:17,ageMax:42,sort:"ovr",w:false}};
-const save=()=>{if(LIVE&&!LIVE.end)return;try{G.nid=NID;G.savedAt=Date.now();SV.set(JSON.stringify(G));saveMeta()}catch(e){toast("Не удалось сохранить карьеру. Экспортируйте копию в настройках.")}};
+let _svReq=0,_svT2=0;
+const saveNow=()=>{if(LIVE&&!LIVE.end)return;try{G.nid=NID;G.savedAt=Date.now();SV.set(JSON.stringify(G));saveMeta()}catch(e){toast("Не удалось сохранить карьеру. Экспортируйте копию в настройках.")}};
+function svPending(){if(_svReq){_svReq=0;clearTimeout(_svT2);saveNow()}}
+const save=()=>{if(LIVE&&!LIVE.end)return;_svReq=1;clearTimeout(_svT2);_svT2=setTimeout(svPending,400)};
+addEventListener("visibilitychange",()=>{if(document.hidden)svPending()});addEventListener("pagehide",svPending);
 function saveMeta(){try{const st=standings(G),pl=st.findIndex(t=>t.name===G.user)+1;localStorage.setItem(META,JSON.stringify({club:G.user,coach:G.coach||"",season:seasonLabel(G),round:G.round,len:G.schedule.length,phase:G.phase,place:pl,budget:Math.round(G.budget),diff:G.diff==null?2:G.diff,at:G.savedAt,champion:G.champion||null,titles:(G.history||[]).filter(h=>h.champion===(h.user||G.user)).length,seasons:(G.history||[]).length}))}catch(e){}}
 const logoN=(n,s=26)=>`<img class="lg" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
 const logo=(n,s=26)=>`<img class="lg lk" data-t="${esc(n)}" style="width:${s}px;height:${s}px" src="${DATA.logos[n]||""}" alt="">`;
@@ -2008,7 +2012,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.22.1",APP_BUILD="18.12.2026 · 09:30 МСК";
+const APP_VER="0.22.2",APP_BUILD="18.12.2026 · 23:55 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
