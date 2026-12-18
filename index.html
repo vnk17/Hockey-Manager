@@ -1978,8 +1978,8 @@ function screenTour(){
  <div class="tdh"><b>Сезон ${d.season}${d.live?" · идёт":""}</b>${d.champion?`<div class="tdc">${logo(d.champion,34)}<span>🏆 ${d.champion}</span></div><small>Финалист: ${d.finalist||"—"}</small>`:`<small>Чемпион ещё не определён</small>`}${d.userPlace?`<small>${d.user&&d.user!==G.user?esc(d.user)+": ":"Ваш результат: "}${d.userPlace}-е место · ${d.userResult}</small>`:""}</div>`+
  subnav("tour",[["table","Таблица","📊"],["po","Плей-офф","🏆"],["lead","Лидеры","🥇"],["aw","Награды","🏅"]],tab)+b}
 function screenMore(){const s=UI.sub.more;let b="";
- if(s==="stats")b=statsSkaters();else if(s==="goalies")b=statsGoalies();else if(s==="att")b=statsAtt();else if(s==="spec")b=statsSpec();else b=screenSum();
- return `<h3 style="margin-top:4px">Статистика</h3>`+subnav("more",[["stats","Игроки","🏒"],["goalies","Вратари","🥅"],["att","Зрители","🎟️"],["spec","Спецбригады","⏱"],["sum","Награды","🏅"]],s)+b}
+ if(s==="stats")b=statsSkaters();else if(s==="goalies")b=statsGoalies();else if(s==="att")b=statsAtt();else if(s==="spec")b=statsSpec();else if(s==="an")b=analyticsHtml();else b=screenSum();
+ return `<h3 style="margin-top:4px">Статистика</h3>`+subnav("more",[["stats","Игроки","🏒"],["goalies","Вратари","🥅"],["att","Зрители","🎟️"],["spec","Спецбригады","⏱"],["an","Аналитика","📈"],["sum","Награды","🏅"]],s)+b}
 const cupSvg=(c1,c2,sz)=>{const id="cg"+c1.slice(1);return `<svg width="${sz||54}" height="${sz||54}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M18 8h28v14c0 9-6 15-14 16-8-1-14-7-14-16z" fill="url(#${id})"/><path d="M18 12H9c0 8 4 13 11 14M46 12h9c0 8-4 13-11 14" fill="none" stroke="${c2}" stroke-width="3" stroke-linecap="round"/><rect x="29" y="38" width="6" height="9" fill="${c2}"/><rect x="21" y="47" width="22" height="7" rx="2" fill="url(#${id})"/></svg>`};
 const CUPC={gold:["#ffe27a","#c8921a"],silver:["#f1f4f7","#8c98a3"],bronze:["#f0b27a","#a35a22"],lime:["#d6ff5c","#7fb800"],blue:["#9cd1ff","#3f7fc4"],off:["#3a4854","#27323c"]};
 const cup=(k,sz)=>cupSvg(CUPC[k][0],CUPC[k][1],sz);
@@ -2008,7 +2008,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="fmh">Личные награды тренера</div>${grid(T.coach.map(h=>tile("blue","Лучший тренер",h.season,uOf(h))),"Пока нет — награда выдаётся за превышение ожиданий")}
  <div class="fmh">Награды ваших игроков · ${T.players.length}</div>${T.players.length?`<div class="mgrp">${[...T.players].reverse().map(x=>`<div class="tpl"><div class="grow"><b>${esc(x.l)}</b><small>${esc(x.who)} · ${esc(x.det)}</small></div><em>${x.h.season}</em></div>`).join("")}</div>`:`<div class="tempty">${cup("off",34)}<span>Пока нет — игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="fmh">Достижения · ${done}/${A.length}</div><div class="mgrp">${A.map(([t,d,v,m])=>`<div class="ach ${v>=m?"ok":""}"><span class="ach_i">${v>=m?"✓":""}</span><div class="grow"><b>${t}</b><small>${d}</small><div class="achb"><s style="width:${v/m*100}%"></s></div></div><em>${v>=m?"Получено":v+" / "+m}</em></div>`).join("")}</div>`}
-const APP_VER="0.21.0",APP_BUILD="18.12.2026 · 01:20 МСК";
+const APP_VER="0.22.1",APP_BUILD="18.12.2026 · 09:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -4993,12 +4993,14 @@ const _opM=openPrep;openPrep=function(){_opM();try{const bar=document.querySelec
 
 /* ===== v0.19.0: таблица с зонами плей-офф / плей-ин ===== */
 function zoneTable(h){const box=document.createElement("div");box.innerHTML=h;
- const piL=({del:"Пре-плей-офф",fin:"Уайлд-кард",cze:"Предварительный раунд",swe:"1/8 финала"})[LGX]||"Плей-ин",LB={playoff:"Плей-офф",playin:piL,out:"Вне плей-офф"},IC={playoff:"",playin:"",out:""};
+ const L0=(typeof UI!=="undefined"&&UI.tab==="tour"&&UI.tourBg)?UI.tourBg:LGX,piL=({del:"Пре-плей-офф",fin:"Уайлд-кард",cze:"Предварительный раунд",swe:"1/8 финала"})[L0]||"Плей-ин",LB={playoff:"Плей-офф",playin:piL,out:"Вне плей-офф"},IC={playoff:"",playin:"",out:""};
  box.querySelectorAll(".tbl").forEach(tb=>{const rows=[...tb.querySelectorAll(".tr")];if(!rows.length||!rows[0].querySelector(".pl"))return;tb.querySelectorAll(".sep").forEach(x=>x.remove());
   const segs=[];let prev=null;rows.forEach((r,i)=>{const z=((r.querySelector(".pl").className.match(/z-(\w+)/)||[])[1])||"out";r.classList.add("zr-"+z);if(z!==prev){segs.push({z,from:i+1,el:r});prev=z}});
   segs.forEach((s,k)=>{s.to=segs[k+1]?segs[k+1].from-1:rows.length;const d=document.createElement("div");d.className="zdiv "+s.z;d.innerHTML=`<i></i><span>${LB[s.z]} · ${s.from===s.to?s.from:s.from+"–"+s.to}</span><i></i>`;s.el.parentNode.insertBefore(d,s.el)})});
  return box.innerHTML}
 const _slZone=screenLiga;screenLiga=function(){const h=_slZone();try{if(typeof h==="string"&&h.indexOf('class="tbl"')>=0&&h.indexOf('class="pl z-')>=0)return zoneTable(h)}catch(e){console.error(e)}return h};
+const _zw=fn=>function(){const h=fn.apply(this,arguments);try{if(typeof h==="string"&&h.indexOf('class="tbl"')>=0&&h.indexOf('class="pl z-')>=0&&h.indexOf('zdiv')<0)return zoneTable(h)}catch(e){console.error(e)}return h};
+for(const nm of["screenTour","screenMenu","screenMore","screenTeam","screenHof","screenSum","screenFarm"]){try{eval(nm+"=_zw("+nm+")")}catch(e){console.error(nm,e)}}
 (function(){const st=document.createElement("style");st.textContent=`
 .tbl{padding:2px 2px 4px;border-radius:0;background:none;box-shadow:none}
 .tbl .th{letter-spacing:.5px;text-transform:uppercase;font-size:10px;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -5064,4 +5066,192 @@ function revalueAll(G_){const teams=worldTeams(G_),len=(G_.schedule&&G_.schedule
 const _ldRv=loadGame;loadGame=function(){const r=_ldRv.apply(this,arguments);try{if(G&&G.teams){let ch=false;if(!G.dfx1218){G.dfx1218=1;applyDataFix(G);ch=true}if(!G.rv1218){G.rv1218=1;revalueAll(G);ch=true}if(ch)save()}}catch(e){console.error(e)}return r};
 const _sgRv=startGame;startGame=function(){const r=_sgRv.apply(this,arguments);try{if(G){G.dfx1218=1;G.rv1218=1}}catch(e){}return r};
 const _srRv=stepRound;stepRound=function(G_){try{if(G_.phase==="regular"){const len=(G_.schedule&&G_.schedule.length)||52;if(G_.round===Math.floor(len/2)&&G_.rvM!==G_.season){G_.rvM=G_.season;revalueAll(G_)}}}catch(e){console.error(e)}return _srRv.apply(this,arguments)};
+
+/* ===== v0.22.0: звенья в матче, агенты, аналитика, программы клуба ===== */
+lpRender=function(){const U=me();const h=`<div class="sheet prep lpv"><div class="pmt"><button class="x" onclick="lpClose()" aria-label="Закрыть">✕</button><div class="pmv"><div class="pmk">${logoN(G.user,34)}<b>Звенья на матч</b></div></div><span class="pmsp"></span></div><div class="pms"><span>Изменения действуют только в этом матче</span></div>${unitEditor()}<div class="lnr">${rinkHtml(U)}</div><div class="prepbar"><button class="btn ghost" onclick="lpReset()">Сброс</button><button class="btn ghost" onclick="lpAuto()">Авто</button><button class="btn big" onclick="lpClose()">Продолжить</button></div></div>`;const sc=$("lp").scrollTop;$("lp").innerHTML=h;$("lp").scrollTop=sc};
+function lpAuto(){if(!LIVE)return;autoLines(me());UI.sel=null;lpApply();lpRender()}
+lpOpen=function(){if(!LIVE||LIVE.end)return;LIVE.paused=true;LIVE.lsel=null;UI.sel=null;UI.pl=UI.pl||0;lpRender();$("lp").className="tp on"};
+lpClose=function(){$("lp").className="tp";UI.sel=null;if(LIVE){LIVE.lsel=null;LIVE.paused=false;LIVE.resume=true}};
+const lpOn=()=>{try{return LIVE&&LIVE.M&&$("lp").classList.contains("on")}catch(e){return false}};
+const _tpL=tapPlayer;tapPlayer=function(){const r=_tpL.apply(this,arguments);try{if(lpOn())lpApply()}catch(e){}return r};
+const _euL=editUnit;editUnit=function(){const r=_euL.apply(this,arguments);try{if(lpOn())lpApply()}catch(e){}return r};
+
+/* --- агенты и торг по контракту --- */
+const AGN_F=["Игорь","Максим","Сергей","Андрей","Томас","Юхан","Матс","Лукаш","Эрик","Ларс","Павел","Денис","Райан","Олаф","Виктор","Кристиан"],AGN_L=["Ковалёв","Бергстрём","Новак","Мюллер","Лаарсен","Фишер","Иванов","Хольм","Соколов","Янссон","Крамер","Ринне","Орлов","Свобода","Дальгрен","Петров"];
+const agentName=p=>{const h=spHash(String(p.id)+"agn");return AGN_F[h%AGN_F.length]+" "+AGN_L[(h>>>4)%AGN_L.length]};
+const AGN_B=[{n:"Без бонуса",k:0,f:1.05},{n:"Бонус 20%",k:.2,f:1},{n:"Бонус 40%",k:.4,f:.95}];
+const agnPref=p=>Math.max(1,Math.min(maxYears(p),p.age<=30?3:p.age<=33?2:1));
+function agnReserve(p,y,bi){let r=askPay(p,y);const m=extMood(G,p).v;r*=m>=80?.96:m>=60?1:m>=40?1.04:1.09;r*=moodK(p);try{r*=1-.03*skL("n")}catch(e){}r*=AGN_B[bi].f;r*=1+.025*Math.abs(y-agnPref(p));return Math.max(1,Math.round(r*10)/10)}
+const agnThr=(R,pat)=>R*(1+.10*Math.max(0,pat)/3);
+function agnState(p){const k=extKey(G);if(!p.agn||p.agn.key!==k){const m=extMood(G,p).v;p.agn={key:k,pat:m>=60?3:m>=40?2:1,round:0,log:[]}}return p.agn}
+function agnUI(p){if(!UI.ag||UI.ag.pid!==p.id){const y=agnPref(p),R=agnReserve(p,y,1);UI.ag={pid:p.id,y,b:1,s:Math.round(agnThr(R,agnState(p).pat)*26*.93)}}return UI.ag}
+function agnSet(k,v){const p=findP(PD).p,u=agnUI(p);if(k==="s")u.s=Math.max(26,u.s+v);else if(k==="y")u.y=v;else if(k==="b")u.b=v;else if(k==="ask"){u.s=v}renderP()}
+function agnMoney(p,u){const o=u.s/26,bonus=Math.round(u.s*AGN_B[u.b].k),fee=Math.round(u.s*u.y*.04);return{o,bonus,fee,tot:Math.round(u.s*u.y)+bonus+fee}}
+function agnSend(){const f=findP(PD);if(!f)return;const p=f.p;if(p.extTry===extKey(G))return toast("Игрок отказался. Вернитесь к переговорам после ближайшего матча.");
+ const st=agnState(p),u=agnUI(p),m=agnMoney(p,u),R=agnReserve(p,u.y,u.b),T=agnThr(R,st.pat);
+ if(m.bonus+m.fee>G.budget)return toast("Не хватает денег на бонус и комиссию агента: "+(m.bonus+m.fee)+" тыс.$");
+ st.round++;
+ if(m.o>=T-1e-9){G.budget-=m.bonus+m.fee;finOne(G,"Контракт: "+short(p.n)+" (бонус и агент)",-(m.bonus+m.fee));p.ct+=u.y;p.nsal=Math.round(m.o*10)/10;p.extFail=0;p.extTry=null;p.agn=null;UI.ag=null;save();render();renderP();toast(`${short(p.n)}: контракт до ${endYear(G,p)}, ${u.s} тыс.$/сез`);return}
+ const ratio=m.o/R;st.pat-=ratio<.85?2:1;
+ if(st.pat<=0&&m.o<R){p.extTry=extKey(G);p.extFail=(p.extFail||0)+1;st.log.unshift("Агент "+agentName(p)+" прекратил переговоры.");save();render();renderP();toast("Агент прекратил переговоры");return}
+ const ask=Math.round(agnThr(agnReserve(p,u.y,u.b),Math.max(0,st.pat))*26);st.log.unshift(ratio<.85?`Ваше предложение ${u.s} слишком низкое. Агент просит ${ask}.`:`Агент не согласен с ${u.s}. Встречное: ${ask} тыс.$/сез.`);st.ask=ask;u.s=Math.max(u.s,Math.round(ask*.97));save();renderP()}
+extHtml=function(p){const my=maxYears(p);if(!my)return `<h4>Продление контракта</h4><div class="card"><p class="muted sm" style="margin:0">Продление недоступно: игрок уже подписан на максимальный срок или возраст не позволяет.</p></div>`;
+ const st=agnState(p),u=agnUI(p),m=extMood(G,p),mc=dkc(m.v>=80?"#5fe08a":m.v>=60?"#b4ff00":m.v>=40?"#f2c94c":"#ff6b6b"),blocked=p.extTry===extKey(G),mn=agnMoney(p,u),R=agnReserve(p,u.y,u.b),open=Math.round(agnThr(R,st.pat)*26),ask=st.ask||open;
+ const yb=Array.from({length:my},(_,k)=>k+1).map(k=>`<button class="${u.y===k?"on":""}" onclick="agnSet('y',${k})">${k} ${yrs(k)}</button>`).join(""),bb=AGN_B.map((b,i)=>`<button class="${u.b===i?"on":""}" onclick="agnSet('b',${i})">${b.n}</button>`).join("");
+ const pips=[0,1,2].map(i=>`<i class="${i<st.pat?"on":""}"></i>`).join("");
+ return `<h4>Переговоры с агентом</h4><div class="card agn"><div class="agh"><div class="aga">${esc(agentName(p).split(" ").map(x=>x[0]).join(""))}</div><div class="grow"><b>${esc(agentName(p))}</b><small>агент · ${esc(short(p.n))}</small></div><div class="agp"><small>терпение</small><span class="pips2">${pips}</span></div></div>
+ <div class="agm"><span style="color:${mc}">${m.v}%</span><div class="exf">${m.f.map(([t,d])=>`<span class="${d>0?"pos":"neg"}">${d>0?"+":"−"}${Math.abs(d)} ${t}</span>`).join("")}</div></div>
+ <div class="agb">${st.round?`«Мой клиент хочет не меньше <b>${ask}</b> тыс.$ в сезон.»`:`«Для начала мы рассчитываем на <b>${open}</b> тыс.$ в сезон. Давайте обсудим.»`}</div>
+ <div class="exh">Срок</div><div class="exy">${yb}</div>
+ <div class="exh">Зарплата в сезон, тыс.$</div><div class="agst"><button onclick="agnSet('s',-10)">−10</button><button onclick="agnSet('s',-2)">−2</button><b>${u.s}</b><button onclick="agnSet('s',2)">+2</button><button onclick="agnSet('s',10)">+10</button></div>
+ ${st.round?`<button class="mb ghost agq" onclick="agnSet('ask',${ask})">Принять встречное: ${ask}</button>`:""}
+ <div class="exh">Бонус за подпись</div><div class="exy">${bb}</div>
+ <div class="exsum"><div><small>Контракт</small><b>${u.s} × ${u.y}</b></div><div><small>Бонус + агент</small><b>${mn.bonus} + ${mn.fee}</b></div><div><small>Всего</small><b>${mn.tot}</b></div></div>
+ ${st.log.length?`<div class="aglog">${st.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join("")}</div>`:""}
+ ${blocked?`<div class="exno">Агент ушёл. Переговоры возобновятся после ближайшего матча.</div>`:""}
+ <button class="btn big" ${blocked?"disabled":""} onclick="agnSend()">Предложить · ${u.s} тыс.$ × ${u.y}</button></div>`};
+
+/* --- программы клуба с отдачей на льду --- */
+Object.assign(INV_DEF,{coach:{n:"Тренерский штаб",ic:"🎓",cost:[400,720,1200],up:32,eff:"рост игроков +0,3 за уровень, ветераны стареют медленнее"},acad:{n:"Академия",ic:"🧒",cost:[350,600,1000],up:24,eff:"молодые до 22 лет растут быстрее, перерождённые новички сильнее"},fit:{n:"Фитнес-центр",ic:"💪",cost:[300,520,900],up:22,eff:"усталость уходит быстрее: −2,5 за день на уровень"}});
+const _grP=growth;growth=function(G_,p,t){const r=_grP.apply(this,arguments);try{if(t&&G_&&t.name===G_.user){const i=G_.inv||{};let d=r.d;d+=(i.coach||0)*(p.age<=27?.3:p.age>=31?.25:.1);if(p.age<=22)d+=(i.acad||0)*.5;r.d=Math.max(-7,Math.min(7,d))}}catch(e){}return r};
+const _rbP=rebirth;rebirth=function(p,t){const o=_rbP.apply(this,arguments);try{if(t&&G&&t.name===G.user){const a=(G.inv||{}).acad||0;if(a)p.ovr=Math.min(94,p.ovr+a*2)}}catch(e){}return o};
+const _rdP=restDay;restDay=function(G_){const r=_rdP.apply(this,arguments);try{const f=(G_.inv||{}).fit||0;if(f){const t=G_.teams[G_.user];for(const pos of["G","D","F"])t.p[pos].forEach(p=>{if(p.fat>0)p.fat=Math.max(0,p.fat-f*2.5)})}}catch(e){}return r};
+
+/* --- аналитика: форма, карта бросков, сравнение --- */
+const _hmG=(()=>{let s=0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}})();
+const hmN=(m,sd)=>m+((_hmG()+_hmG()+_hmG()-1.5)/.75)*sd,hmC=v=>Math.max(.02,Math.min(.98,v));
+function hmSample(pos,goal){const r=_hmG();let x,y;
+ if(pos==="D"){if(r<(goal?.55:.78)){x=hmN(.2,.06);y=hmN(.5,.22)}else{x=hmN(.42,.08);y=hmN(.5,.2)}}
+ else if(goal){if(r<.5){x=hmN(.82,.05);y=hmN(.5,.07)}else if(r<.72){x=hmN(.92,.03);y=hmN(.5,.08)}else{x=hmN(.68,.09);y=_hmG()<.5?hmN(.27,.06):hmN(.73,.06)}}
+ else{if(r<.3){x=hmN(.8,.07);y=hmN(.5,.09)}else if(r<.65){x=hmN(.63,.1);y=_hmG()<.5?hmN(.26,.06):hmN(.74,.06)}else if(r<.9){x=hmN(.8,.08);y=_hmG()<.5?hmN(.1,.05):hmN(.9,.05)}else{x=hmN(.92,.03);y=hmN(.5,.08)}}
+ return[Math.round(hmC(x)*1000)/1000,Math.round(hmC(y)*1000)/1000]}
+function hmAdd(us,pos,goal,n){const H=G.hm||(G.hm={f:[],a:[]}),L=us?H.f:H.a;for(let k=0;k<n;k++){const g=goal&&k===n-1,p=hmSample(pos,g);L.push([p[0],p[1],g?1:0,pos==="D"?1:0])}if(L.length>1500)L.splice(0,L.length-1500)}
+const _msHm=matchStep;matchStep=function(M){const s0=M&&M.shots?M.shots.slice():[0,0];const out=_msHm.apply(this,arguments);try{if(out&&G&&M.side&&M.shots)for(let i=0;i<2;i++){const dn=M.shots[i]-s0[i];if(dn>0&&(M.side[i].name===G.user||M.side[1-i].name===G.user)){const us=M.side[i].name===G.user,pl=out.play&&out.play.side===i?out.play:null,pos=pl&&pl.shooter?pl.shooter.pos:"F",goal=!!(out.goal&&out.goal.side===i);hmAdd(us,pos,goal,dn)}}}catch(e){}return out};
+function anRink(){return `<rect x="6" y="6" width="328" height="268" rx="4" fill="#eaf3fa" stroke="#9db0bf" stroke-width="2"/><path d="M6 6H334V224A50 50 0 0 1 284 274H56A50 50 0 0 1 6 224Z" fill="#f4f9fd" stroke="#9db0bf" stroke-width="2"/><rect x="6" y="6" width="328" height="5" fill="#2a63c9"/><line x1="6" y1="250" x2="334" y2="250" stroke="#d33" stroke-width="2"/><path d="M148 250A22 22 0 0 1 192 250Z" fill="#cde4fb" stroke="#d33" stroke-width="1.5"/><rect x="152" y="250" width="36" height="14" rx="2" fill="#fff" stroke="#c0392b" stroke-width="2"/><g fill="none" stroke="#d33" stroke-width="1.2" opacity=".7"><circle cx="80" cy="165" r="30"/><circle cx="260" cy="165" r="30"/></g><g fill="#d33" opacity=".7"><circle cx="80" cy="165" r="3"/><circle cx="260" cy="165" r="3"/></g>`}
+function anHeat(list,filt){const pts=list.filter(q=>filt==="goal"?q[2]:filt==="F"?!q[3]:filt==="D"?q[3]:true).map(q=>[20+q[1]*300,10+q[0]*240,q[2]]);
+ if(pts.length<8)return `<p class="muted sm" style="margin:10px 4px">Пока мало данных: ${pts.length} бросков. Сыграйте несколько матчей.</p>`;
+ const cs=8,W=340,H=280,sg=17,cells=[];let mx=0;
+ for(let gx=0;gx<W/cs;gx++)for(let gy=0;gy<H/cs;gy++){const cx_=gx*cs+cs/2,cy_=gy*cs+cs/2;if(cy_>268||cy_<8)continue;let s=0;for(const [px,py] of pts){const dx=px-cx_,dy=py-cy_;if(dx*dx+dy*dy<4*sg*sg*2)s+=Math.exp(-(dx*dx+dy*dy)/(2*sg*sg))}if(s>0){cells.push([gx*cs,gy*cs,s]);if(s>mx)mx=s}}
+ const col=t=>t<.25?`rgba(70,130,255,${.18+t*.8})`:t<.5?`rgba(40,200,130,${.35+t*.4})`:t<.75?`rgba(250,210,50,${.5+t*.3})`:`rgba(255,70,50,${.65+t*.3})`;
+ const rects=cells.filter(x=>x[2]/mx>.06).map(([x,y,s])=>`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${col(s/mx)}"/>`).join("");
+ const goals=pts.filter(q=>q[2]).slice(-60).map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#fff" stroke="#111" stroke-width="1.2"/>`).join("");
+ return `<svg viewBox="0 0 340 280" class="anh">${anRink()}${rects}${goals}</svg><div class="anl"><span><i style="background:rgba(70,130,255,.7)"></i>редко</span><span><i style="background:rgba(40,200,130,.8)"></i></span><span><i style="background:rgba(250,210,50,.9)"></i></span><span><i style="background:rgba(255,70,50,.95)"></i>часто</span><span><i class="g"></i>гол</span></div><p class="muted sm" style="margin:6px 4px">Бросков на карте: ${pts.length}. Сверху синяя линия, внизу ворота.</p>`}
+function anForm(){const gm=clubGames(G.user);if(gm.length<2)return `<p class="muted sm" style="margin:10px 4px">Форма появится после нескольких матчей.</p>`;
+ const n=gm.length,pts=gm.map(g=>g.w?2:g.ot?1:0),roll=pts.map((_,i)=>{const a=pts.slice(Math.max(0,i-4),i+1);return a.reduce((x,y)=>x+y,0)/a.length});
+ let gd=0;const cum=gm.map(g=>(gd+=g.gf-g.ga)),mxg=Math.max(5,...cum.map(Math.abs)),W=340,H=170,x=i=>14+i*(W-28)/Math.max(1,n-1),y=v=>10+(2-v)*(H-30)/2,y2=v=>10+(H-30)/2-v/mxg*(H-30)/2;
+ const l1=roll.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(""),l2=cum.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y2(v).toFixed(1)).join("");
+ const last=gm.slice(-10).map(g=>`<i class="${g.w?"w":"l"}" title="${g.gf}:${g.ga}">${g.w?"В":"П"}</i>`).join("");
+ const w=gm.filter(g=>g.w).length,r5=roll[roll.length-1];
+ return `<div class="fms"><div><b>${w}-${n-w}</b><small>побед/поражений</small></div><div><b>${r5.toFixed(1)}</b><small>очков за матч (5 игр)</small></div><div><b>${gd>=0?"+":""}${gd}</b><small>разница шайб</small></div></div>
+ <div class="fmh">Форма · последние 10</div><div class="anf">${last}</div>
+ <div class="fmh">Динамика очков за матч (скользящее среднее 5)</div><svg viewBox="0 0 ${W} ${H}" class="anc"><g stroke="currentColor" opacity=".15"><line x1="14" x2="${W-14}" y1="${y(1)}" y2="${y(1)}"/><line x1="14" x2="${W-14}" y1="${y(2)}" y2="${y(2)}"/><line x1="14" x2="${W-14}" y1="${y(0)}" y2="${y(0)}"/></g><path d="${l1}" fill="none" stroke="#b4ff00" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${x(n-1)}" cy="${y(roll[n-1])}" r="4" fill="#b4ff00"/><text x="16" y="${y(2)-3}" font-size="9" fill="currentColor" opacity=".6">2</text><text x="16" y="${y(0)-3}" font-size="9" fill="currentColor" opacity=".6">0</text></svg>
+ <div class="fmh">Разница шайб нарастающим итогом</div><svg viewBox="0 0 ${W} ${H}" class="anc"><line x1="14" x2="${W-14}" y1="${y2(0)}" y2="${y2(0)}" stroke="currentColor" opacity=".25"/><path d="${l2}" fill="none" stroke="#5bb6ff" stroke-width="2.6" stroke-linejoin="round"/></svg>`}
+const CMP_ROWS=p=>p.pos==="G"?[["Рейтинг",p.ovr,1],["Возраст",p.age,-1],["Игры",p.gp,1],["Отражено, %",p.sa?+((1-p.ga/p.sa)*100).toFixed(1):0,1],["Пропущено за игру",p.gp?+(p.ga/p.gp).toFixed(2):0,-1],["Сухие",p.so||0,1],["Зарплата, тыс.$/сез",annual(p),-1]]:[["Рейтинг",p.ovr,1],["Возраст",p.age,-1],["Игры",p.gp,1],["Голы",p.g,1],["Передачи",p.a,1],["Очки",p.g+p.a,1],["Очки за игру",p.gp?+((p.g+p.a)/p.gp).toFixed(2):0,1],["+/−",p.pm||0,1],["Броски",p.sh||0,1],["Реализация, %",p.sh?+(p.g/p.sh*100).toFixed(1):0,1],["Штраф, мин",p.pim||0,-1],["Зарплата, тыс.$/сез",annual(p),-1]];
+function anPl(slot){const A=UI.an||(UI.an={}),club=A["c"+slot]||G.user,teams=Object.values(G.teams),t=G.teams[club]||G.teams[G.user],list=all(t).slice().sort((a,b)=>b.ovr-a.ovr),id=A["p"+slot];
+ const p=list.find(q=>q.id===id)||list[slot];return{t,list,p}}
+function anCmp(){const A=UI.an||(UI.an={}),a=anPl(0),b=anPl(1),names=Object.keys(G.teams).sort();
+ const sel=(slot,x)=>`<div class="cmps"><select onchange="anPick(${slot},'c',this.value)">${names.map(n=>`<option ${n===x.t.name?"selected":""}>${esc(n)}</option>`).join("")}</select><select onchange="anPick(${slot},'p',+this.value)">${x.list.map(p=>`<option value="${p.id}" ${p===x.p?"selected":""}>${esc(short(p.n))} · ${p.pos} · ${p.ovr}</option>`).join("")}</select></div>`;
+ const same=a.p&&b.p&&a.p.pos==="G"===(b.p.pos==="G");let rows="";
+ if(a.p&&b.p){if(!same)rows=`<p class="muted sm" style="margin:8px 4px">Сравнивайте вратарей с вратарями, а полевых игроков с полевыми.</p>`;else{const ra=CMP_ROWS(a.p),rb=CMP_ROWS(b.p);rows=ra.map((r,i)=>{const va=r[1],vb=rb[i][1],dir=r[2],wa=va===vb?0:(dir>0?va>vb:va<vb),wb=va===vb?0:(dir>0?vb>va:vb<va),mx=Math.max(Math.abs(va),Math.abs(vb),1);return `<div class="cmr"><b class="${wa?"win":""}">${va}</b><div class="cmb"><s style="width:${Math.abs(va)/mx*100}%" class="${wa?"win":""}"></s><s style="width:${Math.abs(vb)/mx*100}%" class="${wb?"win":""}"></s></div><b class="${wb?"win":""}">${vb}</b><small>${r[0]}</small></div>`}).join("")}}
+ return `<div class="cmh2"><div>${sel(0,a)}<div class="cmn" onclick="${a.p?`openP(${a.p.id})`:""}"><b>${a.p?esc(short(a.p.n)):"—"}</b><small>${a.p?esc(a.t.name)+" · "+a.p.pos:""}</small></div></div><div>${sel(1,b)}<div class="cmn" onclick="${b.p?`openP(${b.p.id})`:""}"><b>${b.p?esc(short(b.p.n)):"—"}</b><small>${b.p?esc(b.t.name)+" · "+b.p.pos:""}</small></div></div></div>${rows}`}
+function anPick(slot,k,v){const A=UI.an||(UI.an={});A[k+slot]=v;if(k==="c")A["p"+slot]=null;render(true)}
+function anSet(k){(UI.an=UI.an||{}).t=k;render(true)}
+function anHmSet(k,v){(UI.an=UI.an||{})[k]=v;render(true)}
+function analyticsHtml(){const A=UI.an||(UI.an={}),t=A.t||"form",tabs=[["form","Форма"],["heat","Карта бросков"],["cmp","Сравнение"]].map(([k,l])=>`<button class="${t===k?"on":""}" onclick="anSet('${k}')">${l}</button>`).join("");let b;
+ if(t==="heat"){const side=A.side||"f",fl=A.fl||"all",H=G.hm||{f:[],a:[]},ch=(key,val,lab)=>`<button class="${(A[key]||(key==="side"?"f":"all"))===val?"on":""}" onclick="anHmSet('${key}','${val}')">${lab}</button>`;
+  b=`<div class="ktab">${ch("side","f","Наши броски")}${ch("side","a","Броски соперников")}</div><div class="ktab">${ch("fl","all","Все")}${ch("fl","goal","Голы")}${ch("fl","F","Нападающие")}${ch("fl","D","Защитники")}</div>`+anHeat(side==="a"?H.a:H.f,fl)}
+ else if(t==="cmp")b=anCmp();else b=anForm();
+ return `<div class="ktab">${tabs}</div>${b}`}
+
+(function(){const st=document.createElement("style");st.textContent=`
+.agn{padding:12px}.agh{display:flex;align-items:center;gap:10px}.aga{width:40px;height:40px;border-radius:50%;background:#26333f;border:1.5px solid #5d7185;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--neon)}
+.agh small{display:block;color:var(--mut);font-size:11px}.agp{text-align:right}.agp small{display:block}.pips2{display:inline-flex;gap:4px}.pips2 i{width:10px;height:10px;border-radius:50%;background:#2a343e}.pips2 i.on{background:var(--neon)}
+.agm{display:flex;align-items:center;gap:10px;margin:10px 0 4px}.agm>span{font-size:22px;font-weight:800}
+.agb{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4}
+.agst{display:flex;align-items:center;gap:6px;margin:4px 0 8px}.agst b{flex:1;text-align:center;font-size:22px}.agst button,.agq{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:8px 10px;font-weight:700}
+.agq{width:100%;margin:0 0 8px}.aglog{font-size:12px;color:var(--mut);margin:8px 0}.aglog div{padding:3px 0;border-top:1px solid rgba(255,255,255,.05)}
+#lp .lpv{min-height:100%}#lp.tp{background:#0a0e12}html.light #lp.tp{background:#e2e8ee}
+.anh{width:100%;display:block;border-radius:12px;margin:6px 0}.anc{width:100%;display:block;color:var(--tx);background:var(--card);border-radius:12px;margin:4px 0}
+.anl{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--mut);margin:2px 4px}.anl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}.anl i.g{background:#fff;border:2px solid #111;border-radius:50%}
+.anf{display:flex;gap:5px;margin:4px 2px 10px}.anf i{flex:1;text-align:center;font-style:normal;font-weight:800;font-size:12px;padding:7px 0;border-radius:8px}.anf i.w{background:#18381f;color:#7be59a}.anf i.l{background:#3a1c20;color:#ff8f8f}
+.cmh2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.cmps select{width:100%;margin:0 0 4px;padding:8px 6px;font-size:12.5px}.cmn{background:var(--card);border-radius:12px;padding:10px;text-align:center}.cmn b{display:block}.cmn small{color:var(--mut);font-size:11px}
+.cmr{display:grid;grid-template-columns:50px 1fr 50px;gap:6px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}.cmr b{text-align:center;font-size:14px}.cmr b.win{color:var(--neon)}.cmr small{grid-column:1/-1;text-align:center;color:var(--mut);font-size:11px;margin-top:-2px}
+.cmb{display:flex;flex-direction:column;gap:3px}.cmb s{display:block;height:6px;border-radius:3px;background:#46586a;text-decoration:none}.cmb s.win{background:var(--neon)}
+html.light .agb{background:rgba(20,40,60,.06)}html.light .aga{background:#dce4ea}html.light .agst button,html.light .agq{background:#fff}
+`;document.head.appendChild(st)})();
+
+/* ===== v0.22.0: спонсоры — большой каталог и новый дизайн ===== */
+const SPG_PRE=["Альфа","Вектор","Гранит","Север","Атлант","Ресурс","Эталон","Прима","Орион","Меридиан","Вираж","Каскад","Полюс","Зенит","Квант","Ладья","Маяк","Омега","Паритет","Рубеж","Сфера","Титан","Фаворит","Хронос","Цитадель","Эверест","Юпитер","Ярус","Баланс","Вега","Горизонт","Диамант","Импульс","Каравелла","Лидер","Магнат","Навигатор","Оазис","Пульсар","Радиус","Старт","Тандем","Ультра","Финиш","Центр","Шторм","Арсенал","Бастион","Гамма","Дельта","Знамя","Кедр","Лотос","Мост","Норд","Олимп","Пик","Рассвет","Стрела","Трон","Факел"];
+const TITLE_IND={A:["Банк","Страхование","Инвестиции","Финансы"],B:["Стройка","Энергетика","Агро","Холдинг"],C:["Связь","Электроника","Ритейл","Транспорт"]};
+function spgName(G_,ind,seed){const reg=spRegion(G_),P=(SP_PRE[reg]||[]).concat(SPG_PRE),ws=SP_IND[ind]||["Групп","Холдинг","Инвест"],used=new Set(G_.spUsed||[]);let h=spHash(seed+reg+ind),nm="";
+ for(let t=0;t<120;t++){h=Math.imul(h^(t+1),2654435761)>>>0;const pre=P[h%P.length],w=ws[(h>>>9)%ws.length];nm=((h>>>5)&1)?pre+" "+w:pre+"-"+w;if(!used.has(nm))break}
+ (G_.spUsed=G_.spUsed||[]).push(nm);if(G_.spUsed.length>1800)G_.spUsed.splice(0,300);return nm}
+spNames=function(G_){const key=(G_.user||"")+"|"+G_.season;if(G_.spNm&&G_.spNm.key===key)return G_.spNm;const old=G_.spNm,reg=spRegion(G_),nm={key,ind:{}};
+ for(const id of["A","B","C"]){if(G_.sp&&G_.sp.id===id&&G_.sp.signedS!==G_.season&&(G_.sp.yrs||1)>1&&old&&old[id]){nm[id]=old[id];nm.ind[id]=(old.ind||{})[id]||TITLE_IND[id][0];continue}
+  if(!old&&reg==="bel"){nm[id]=SP_DEFN[id];nm.ind[id]=TITLE_IND[id][0];continue}
+  const h=spHash(key+id+"t"),ind=TITLE_IND[id][h%TITLE_IND[id].length];nm.ind[id]=ind;nm[id]=spgName(G_,ind,key+id)}
+ G_.spNm=nm;return nm};
+const spxPerkTxt=pk=>{const o=[];if(pk.food)o.push("🍔 буфеты +"+pk.food+"%");if(pk.merch)o.push("👕 мерч +"+pk.merch+"%");if(pk.fill)o.push("🎟 заполняемость +"+String(pk.fill).replace(".",",")+"%");if(pk.rest)o.push("💤 восстановление +"+pk.rest);return o};
+function spxGenerate(G_){const key=G_.user+"|"+G_.season;
+ if(G_.spxGen&&G_.spxGen.key===key){for(const d of G_.spxGen.defs)if(!SPX.some(x=>x.id===d.id))SPX.push(d);return G_.spxGen.ids}
+ let h=spHash(key+"gen");const r2=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
+ const r0=G_.teams[G_.user].rank0||7,strong=r0<=4?.85:r0<=9?.5:.2,base=SPX.filter(d=>!d.gen);
+ const w=d=>{const hard=d.d>=.06,easy=d.d<=0;return .5+(hard?strong*2:0)+(easy?(1-strong)*2:0)+(d.pn===0&&!hard?.4*(1-strong):0)};
+ const it=base.map(d=>({d,k:-Math.log(r2()+1e-9)/w(d)})).sort((a,b)=>a.k-b.k),defs=[],kinds={},rd=(v,s)=>Math.round(v*s*100)/100;
+ for(const x of it){if(defs.length>=16)break;const d0=x.d;if((kinds[d0.k]||0)>=2)continue;kinds[d0.k]=(kinds[d0.k]||0)+1;
+  const sc=.85+.3*r2(),pk={},n=1+(r2()<.4?1:0),opts=["food","merch","fill","rest"];
+  for(let q=0;q<n;q++){const k=opts[Math.floor(r2()*4)];if(pk[k])continue;pk[k]=k==="food"?8+Math.floor(r2()*11):k==="merch"?8+Math.floor(r2()*9):k==="fill"?.5+Math.floor(r2()*5)*.5:1+Math.floor(r2()*3)}
+  const tr=r2()<.3?1+Math.floor(r2()*3):0,parts=spxPerkTxt(pk).map(s=>s.replace(/^\S+\s/,""));if(tr)parts.push("доверие +"+tr);
+  const d={id:"g"+G_.season+"_"+defs.length+"_"+(h%9973),gen:1,n:spgName(G_,d0.ind,key+d0.id+defs.length),n0:"",ind:d0.ind,k:d0.k,d:Math.round((d0.d+(r2()-.5)*.04)*100)/100,f:rd(d0.f,sc),bn:rd(d0.bn,.9+.25*r2()),pn:rd(d0.pn,.8+.4*r2()),pk,pt:parts.join(", ")||d0.pt,tr};
+  d.n0=d.n;defs.push(d);SPX.push(d)}
+ G_.spxGen={key,ids:defs.map(d=>d.id),defs};return G_.spxGen.ids}
+{const _lc=spxLocalize;spxLocalize=function(G_){const keep=SPX.filter(d=>d.gen).map(d=>[d,d.n]);SPX.splice(0,SPX.length,...SPX.filter(d=>!d.gen));_lc(G_);for(const [d] of keep)SPX.push(d)}}
+spxPool=function(G_){spxEnsure(G_);return spxGenerate(G_)};
+const spColor=s=>`hsl(${spHash(String(s))%360} 50% 36%)`,spMono=n=>String(n).replace(/[^A-Za-zА-Яа-яЁё\s-]/g,"").split(/[\s-]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+const spChips=(pk,tr)=>spxPerkTxt(pk||{}).concat(tr?["🤝 доверие +"+tr]:[]).map(t=>`<span class="spch">${esc(t)}</span>`).join("");
+function spxPlate(sl,i){const v=spxVal(G,sl),st=spxStat(sl,v);return `<button class="spx1 ${st[1]}" onclick="spxOpen(${i})"><div class="sxh"><span class="spm sm" style="background:${spColor(sl.n)}">${esc(spMono(sl.n))}</span><b>${esc(sl.n)}</b><span class="gpill ${st[1]}">${st[0]}</span></div><small>${esc(sl.ind)}</small><div class="sxc">${esc(spxCondTxt(sl))}</div><div class="sxb"><s style="width:${v.pct}%"></s></div><div class="sxf"><span>${esc(v.txt)}</span><span class="pos">+${sl.bn}</span>${sl.pn?`<span class="neg">−${sl.pn}</span>`:""}</div></button>`}
+function spxOpen(i){const sl=(G.spx||[])[i],b=sponBase(G);let h=`<div class="pdc"><div class="topbar"><button class="back" onclick="${UI.gate?"sponsorBack()":"closeHelp()"}">← Назад</button><span>${sl?"Партнёр сезона":"Выбор партнёра"}</span></div>`;
+ if(sl){const v=spxVal(G,sl),st=spxStat(sl,v);h+=`<div class="spo"><div class="spm" style="background:${spColor(sl.n)}">${esc(spMono(sl.n))}</div><div class="spb"><div class="sph2"><b>${esc(sl.n)}</b><span class="gpill ${st[1]}">${st[0]}</span></div><small>${esc(sl.ind)}</small><div class="spchips">${spChips(sl.pk,sl.trust)}</div><div class="spgoal">🎯 ${esc(spxCondTxt(sl))}</div><div class="sxb"><s style="width:${v.pct}%"></s></div><div class="spmoney"><span>Сейчас <b>${esc(v.txt)}</b></span><span>Фикс <b>${sl.fix}</b></span><span class="pos">Бонус <b>+${sl.bn}</b></span><span class="neg">${sl.pn?"Штраф −"+sl.pn:"без штрафа"}</span></div>${sl.st==="open"&&spxCan()?`<button class="btn" onclick="spxDrop(${i})">Расторгнуть договор</button>`:""}</div></div>`}
+ else{const used=new Set((G.spx||[]).filter(Boolean).map(x=>x.id)),pool=spxPool(G),list=SPX.filter(d=>pool.includes(d.id)&&!used.has(d.id));
+  h+=`<p class="muted sm" style="margin:8px 4px">Новые предложения на сезон: ${list.length}.${spxCan()?"":" Подписать можно до 6-го тура."}</p>`;
+  list.forEach(d=>{const t=spxTgt(d),risk=d.pn===0?["Надёжный","ok"]:(d.pn>=.12||d.bn>=.2)?["Рискованный","bad"]:["Баланс","warn"];
+   h+=`<div class="spo"><div class="spm" style="background:${spColor(d.n)}">${esc(spMono(d.n))}</div><div class="spb"><div class="sph2"><b>${esc(d.n)}</b><span class="gpill ${risk[1]}">${risk[0]}</span></div><small>${esc(d.ind)}</small><div class="spchips">${spChips(d.pk,d.tr)}</div><div class="spgoal">🎯 ${esc(SPXT[d.k](t))}</div><div class="spmoney"><span>Фикс <b>${Math.round(b*d.f)}</b></span><span class="pos">Бонус <b>+${Math.round(b*d.bn)}</b></span><span class="neg">${d.pn?"Штраф −"+Math.round(b*d.pn):"без штрафа"}</span></div>${spxCan()?`<button class="btn big" onclick="spxSign(${i},'${d.id}')">Подписать</button>`:""}</div></div>`})}
+ $("hp").innerHTML=h+`</div>`;$("hp").className="on";$("hp").scrollTop=0}
+sponsorGateHtml=function(){const ok=sponsorReady(),np=(G.spx||[]).filter(Boolean).length,loy=G.spLoy||0,can=spxCan(),nm=spNames(G);
+ const cards=["A","B","C"].map(id=>{const d=SP_DEF[id],o=mkSponsor(G,id),cur=G.sp&&G.sp.id===id,risk=id==="A"?"ok":id==="B"?"warn":"bad";
+  return `<div class="spo ${cur?"cur":""}"><div class="spm" style="background:${spColor(d.n)}">${esc(spMono(d.n))}</div><div class="spb"><div class="sph2"><b>${esc(d.n)}</b><span class="gpill ${risk}">${d.tag}</span></div><small>${esc((nm.ind||{})[id]||"")}</small><div class="spmoney"><span>Фикс <b>${o.fix}</b> тыс.$</span><span class="pos">${o.bonus?`Бонус <b>+${o.bonus}</b> за «${GSTAGES[o.need]}»`:"без бонусов"}</span></div>${cur?`<div class="spok">✔ Подписан: ${G.sp.left>1?"ещё "+G.sp.left+" сез.":"на этот сезон"}</div>`:""}${can?`<div class="row"><button class="btn" onclick="signTitle('${id}',1)">1 сезон</button><button class="btn ghost" onclick="signTitle('${id}',2)">2 сезона · +6%</button></div>`:""}</div></div>`}).join("");
+ const slots=[0,1,2,3].map(i=>{const s=(G.spx||[])[i];return s?`<button class="sps on" onclick="spxOpen(${i})" style="--c:${spColor(s.n)}"><i>${esc(spMono(s.n))}</i><b>${esc(s.n)}</b><small>+${s.bn}</small></button>`:`<button class="sps" onclick="spxOpen(${i})"><i>+</i><b>Партнёр</b><small>слот ${i+1}</small></button>`}).join("");
+ return `<div class="pdc"><div class="topbar"><button class="back" onclick="UI.gate=false;closeHelp()">← Назад</button><span>🤝 Новый сезон · партнёры</span></div>
+ <div class="spstat ${ok?"ok":"bad"}"><div><b>${ok?"Всё готово":"Нужно выбрать"}</b><small>титульный спонсор + минимум 2 партнёра · лояльность ${loy>0?"+":""}${loy}${loy?` (${loy>0?"выгоднее на "+loy*3+"%":"хуже на "+(-loy*3)+"%"})`:""}</small></div><span class="spsn">${(G.sp?1:0)+np}<small>/3+</small></span></div>
+ <p class="muted sm" style="margin:6px 4px">Договоры можно менять до 6-го тура, дальше они действуют до конца сезона.</p>
+ <h4>1 · Титульный спонсор</h4>${cards}<h4>2 · Партнёры сезона</h4><div class="spslots">${slots}</div>
+ <div class="row"><button class="btn ghost" onclick="sponsorAuto()">Подобрать автоматически</button><button class="btn big" onclick="sponsorDone()">Готово</button></div></div>`};
+
+(function(){const st=document.createElement("style");st.textContent=`
+.spo{display:flex;gap:12px;background:linear-gradient(180deg,var(--card),#131a21);border:1px solid var(--bd,var(--line));border-radius:16px;padding:12px;margin:8px 0}
+.spo.cur{border-color:var(--neon);box-shadow:0 0 0 1px rgba(180,255,0,.3)}
+.spm{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.35)}.spm.sm{width:26px;height:26px;border-radius:8px;font-size:11px;margin-right:6px}
+.spb{flex:1;min-width:0}.sph2{display:flex;align-items:center;gap:8px;justify-content:space-between}.sph2 b{font-size:15px}
+.spb>small{display:block;color:var(--mut);font-size:11.5px;margin:1px 0 6px}
+.spchips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}.spch{background:rgba(255,255,255,.07);border-radius:10px;padding:3px 8px;font-size:11.5px}
+.spgoal{font-size:12.5px;background:rgba(180,255,0,.07);border-radius:10px;padding:7px 9px;margin-bottom:8px}
+.spmoney{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;margin:2px 0 8px;color:var(--mut)}.spmoney b{color:var(--tx)}
+.spb .btn{margin:0 0 4px}.spb .row{display:flex;gap:8px}.spb .row .btn{flex:1}.spok{color:#7be59a;font-size:12.5px;margin-bottom:6px}
+.spstat{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:12px 14px;margin:4px 0;background:rgba(95,224,138,.1);border:1px solid rgba(95,224,138,.35)}.spstat.bad{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.35)}
+.spstat small{display:block;color:var(--mut);font-size:11.5px}.spsn{font-size:26px;font-weight:800}.spsn small{display:inline;font-size:12px}
+.spslots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.sps{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px dashed var(--line);background:var(--card);color:var(--tx);border-radius:14px;padding:10px;text-align:left}
+.sps i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--c,#2a3846);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}.sps.on{border-style:solid}.sps b{font-size:13px}.sps small{color:var(--mut);font-size:11px}
+.sxh{display:flex;align-items:center}.sxh .gpill{margin-left:auto}
+html.light .spo{background:linear-gradient(180deg,#fff,#f3f6f8)}html.light .spch{background:rgba(20,40,60,.07)}html.light .spgoal{background:rgba(100,160,0,.1)}
+`;document.head.appendChild(st)})();
+
+(function(){const st=document.createElement("style");st.textContent=`
+html.light .tbl .tr.zr-playoff .pl{color:#17924a}html.light .tbl .tr.zr-playin .pl{color:#a97800}
+html.light .ktab button.on{color:#3f7f00;border-color:#3f8f00;background:#f3f9e8}
+html.light .spok{color:#17784a}html.light .aga{color:#3f7f00}
+html.light .mh1 .mho,html.light .mho{color:#1d7a3a!important}html.light .kzc .kzw,html.light .kzw{color:#b3261e!important}html.light .pst em{color:#9a5b00}
+html.light [style*="#5fe08a"]{color:#1d7a3a!important}html.light [style*="#ff6b6b"]{color:#c0392b!important}html.light [style*="#ff8a80"]{color:#b3261e!important}html.light [style*="#b4ff00"]:not(button){color:#3f7f00}
+html.light .anc{background:#fff}html.light .cmb s{background:#c4ccd3}html.light .cmb s.win,html.light .cmr b.win{background:#3f8f00;color:#2f7d00}html.light .cmr b.win{background:none}
+html.light .anf i.w{background:#dff3e5;color:#1d7a3a}html.light .anf i.l{background:#f8dedb;color:#b3261e}
+`;document.head.appendChild(st)})();
 </script></body></html>
