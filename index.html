@@ -2027,7 +2027,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.39.1",APP_BUILD="20.12.2026 · 19:10 МСК";
+const APP_VER="0.39.2",APP_BUILD="21.12.2026 · 00:40 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -5491,7 +5491,8 @@ function skSets(){const T=skTotals(),sk=G.sk,pls=Object.values(sk.p),cl={},L=[];
  return L}
 function skClaim(id){id=decodeURIComponent(id);const sk=G.sk,rw=sk.rw=sk.rw||{},s=skSets().find(x=>x.id===id);if(!s||rw[id]||s.cur<s.tot)return;rw[id]=G.season;G.budget+=s.money;if(s.trust)try{addTrust(G,s.trust)}catch(e){}try{save()}catch(e){}toast("🎁 "+s.n+": +"+s.money+" тыс.$"+(s.trust?" · доверие +"+s.trust:""));openStk(true)}
 function openStk(keep){acEnsure();const sk=G.sk,tab=UI.skT||"c",lg0=UI.skL||G.lg||LGX,fl0=UI.skF||"all",T=skTotals(),tot=T.all+Object.keys(sk.p).length*4,pct=tot?T.have/tot:0,pl=skPlayed();
- const tabs=[["c","Клубы"],["p","Игроки"],["m","Матчи"],["s","Сезоны"],["a","Премии"],["r","Наборы"]].map(([k,t])=>`<button class="chip ${tab===k?"on":""}" onclick="skSet('skT','${k}')">${t}</button>`).join("");
+ const rdy=skSets().filter(s=>s.cur>=s.tot&&!(sk.rw||{})[s.id]).length,cnt={m:sk.m.length,s:sk.ss.length},bd=k=>k==="r"&&rdy?` <em class="chbd">${rdy}</em>`:cnt[k]?` <small>${cnt[k]}</small>`:"";
+ const tabs=[["c","Клубы"],["p","Игроки"],["m","Матчи"],["s","Сезоны"],["a","Премии"],["r","Наборы"]].map(([k,t])=>`<button class="chip ${tab===k?"on":""}" onclick="skSet('skT','${k}')">${t}${bd(k)}</button>`).join("");
  const lgc=LGS.map(l=>{let have=0,all=0;if(tab==="c"){for(const n of skClubs(l)){all++;if(clubInfo(l,n).t)have++}}else{for(const id in sk.p)if(sk.p[id].lg===l){all++;if(sk.p[id].t)have++}}
   return `<button class="lgc ${lg0===l?"on":""} ${pl.has(l)?"":"dim"}" onclick="skSet('skL','${l}')">${lgLogo(l,22)}<span>${esc(lgTitle(l))}</span><em>${have}/${all}</em></button>`}).join("");
  const flt=tab==="c"?`<div class="chips">${[["all","Все"],["have","Есть"],["none","Нет"]].map(([k,t])=>`<button class="chip sm ${fl0===k?"on":""}" onclick="skSet('skF','${k}')">${t}</button>`).join("")}</div>`:"";
@@ -5693,9 +5694,9 @@ function oddsHtml(){if(G.phase!=="regular")return `<div class="tempty"><span>Р�
  const key=G.season+"|"+G.round+"|"+G.user;if(!UI._odds||UI._odds.k!==key)UI._odds={k:key,d:oddsCalc(500)};const d=UI._odds.d,pc=v=>v>=.995?"100%":v<.005?"0%":(v*100).toFixed(v<.1?1:0)+"%";
  const bar=(v,col)=>`<span class="odb"><s style="width:${Math.round(v*100)}%;background:${col}"></s><i>${pc(v)}</i></span>`;
  const fx=G.schedule[G.round]||[],matches=fx.map(([h,a])=>{const p=oddsP(h,a),me=h===G.user||a===G.user;return `<div class="odm ${me?"me":""}"><span class="odt r">${logoN(h,20)}<b>${esc(h)}</b></span><span class="odv"><span class="odw" style="--p:${Math.round(p*100)}%"><s></s></span><small>${Math.round(p*100)}% : ${Math.round((1-p)*100)}%</small></span><span class="odt">${logoN(a,20)}<b>${esc(a)}</b></span></div>`}).join("");
- const rows=d.rows.slice().sort((a,b)=>b.ch-a.ch||b.po-a.po);
+ const so=UI.oddsS||"ch",rows=d.rows.slice().sort((a,b)=>(so==="pts"?b.exp-a.exp:b[so]-a[so])||b.ch-a.ch||b.po-a.po);
  return `<div class="fmh">Ближайший тур — шансы на победу</div><div class="mgrp odmw">${matches||"<div class='tempty'><span>Нет матчей.</span></div>"}</div><p class="muted sm" style="margin:4px 4px 8px">Считается по рейтингам команд с небольшим бонусом хозяевам. Около 17% матчей заканчиваются в овертайме или по буллитам.</p>
- <div class="fmh">Шансы на сезон · ${d.N} симуляций</div><div class="tbl odtb"><div class="th"><span></span><span class="nm">Команда</span><span>Очки</span><span>Ожид.</span><span>Плей-офф</span><span>Кубок</span></div>`+
+ <div class="fmh">Шансы на сезон · ${d.N} симуляций</div><div class="chips">${[["ch","По Кубку"],["po","По плей-офф"],["top","По 1-му месту"],["pts","По очкам"]].map(([k,t])=>`<button class="chip sm ${so===k?"on":""}" onclick="UI.oddsS='${k}';render()">${t}</button>`).join("")}</div><div class="tbl odtb"><div class="th"><span></span><span class="nm">Команда</span><span>Очки</span><span>Ожид.</span><span>Плей-офф</span><span>Кубок</span></div>`+
  rows.map((r,i)=>`<div class="tr lk ${r.n===G.user?"me":""}" onclick="openT('${r.n}')"><span class="pl">${i+1}</span><span class="nm">${logoN(r.n,22)} ${esc(r.n)}<small>рейтинг ${r.rt} · 1-е место ${pc(r.top)}</small></span><span>${r.pts}</span><span>${Math.round(r.exp)}</span><span>${bar(r.po,"#5fe08a")}</span><span>${bar(r.ch,"#ffd24a")}</span></div>`).join("")+
  `</div><p class="muted sm" style="margin:6px 4px">Плей-офф: попадание в зону плей-офф или плей-ин. Кубок: упрощённый турнир на ${d.K} команд, серии до четырёх побед. Таблица пересчитывается после каждого тура.</p>`}
 {const _sl=screenLiga;screenLiga=function(){const nav=cur=>subnav("liga",[["table","Таблица","📊"],["odds","Шансы","🎲"],["bracket","Плей-офф","🏆"],["cal","Календарь","📅"]],cur);if(UI.sub.liga==="odds")return nav("odds")+oddsHtml();let h=_sl.apply(this,arguments);try{if(typeof h==="string")h=h.replace(/^<div class="seg">[\s\S]*?<\/div>/,nav(UI.sub.liga))}catch(e){}return h}}
@@ -5824,4 +5825,22 @@ function callAct(m,act){const L=loanInfo(),T=me(),p=all_(T).find(x=>x.id===m.pid
  const body=X?`Основа «${esc(m.pn)}» хочет вызвать ${plink(X)} <small>(${pdesc(X)})</small>. Он сильнее запасного на этой позиции${m.inj?", а в основе есть травмированные":""}. Компенсация фарму: <b class="pos">${m.comp} тыс.$</b>.${m.full?" Основа отправит к вам слабого игрока взамен.":""} Предложение действует до ${m.until}-го тура.`:"Игрок больше недоступен.";
  return `<div class="mc ${open?"":"done"}"><div class="mch"><span class="mcav">${logoN(m.pn,28)}</span><b>${esc(m.pn)}</b><small>вызов в основу</small></div>${open?`<div class="mcb">${body}</div><div class="mca"><button class="mb" onclick="mailAct(${m.id},'ok')">Отпустить</button><button class="mb ghost" onclick="mailAct(${m.id},'no')">Отказать</button></div>`:`<div class="mcr">${esc(m.res||"")}</div>`}</div>`}}
 {const _rd=restDay;restDay=function(G_,po){const r=_rd.apply(this,arguments);if(!po){callExpire(G_);callGen(G_)}return r}}
+
+/* ===== v0.39.2: эмблемы-запасной вариант и улучшения ===== */
+(function(){const rev={};let built=-1;const nm=src=>{const ks=Object.keys(DATA.logos);if(built!==ks.length){built=ks.length;for(const k of ks)rev[DATA.logos[k]]=k}return rev[src]};
+ const badge=n=>{const pal=(typeof PAL!=="undefined"&&PAL[n])||["#44505c","#dddddd"],t=String(n||"?").replace(/[^A-Za-zА-Яа-яЁё0-9 ]/g,"").split(/\s+/).filter(Boolean),ini=(t.length>1?t[0][0]+t[1][0]:(t[0]||"?").slice(0,2)).toUpperCase();
+  return "data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="${pal[0]}" stroke="${pal[1]}" stroke-width="4"/><text x="32" y="${ini.length>1?40:42}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="${ini.length>1?24:30}" fill="${pal[1]}">${ini}</text></svg>`)};
+ const enc=p=>{const a=p.split("/"),f=a.pop();return a.join("/")+"/"+encodeURIComponent(f)};
+ document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!=="IMG")return;const s=im.getAttribute("src")||"";if(!s||s.startsWith("data:"))return;const n=im.__n||nm(s);if(!n)return;im.__n=n;
+  if(!im.__c){let d=s;try{d=decodeURIComponent(s)}catch(_){}const a=d.split("/"),f=a.pop(),pre=a.join("/")+"/",c=[f.normalize("NFD"),f.normalize("NFC"),f.replace("Админрал","Адмирал"),f.replace("Адмирал","Админрал"),f.replace(/\.png$/i,".PNG"),f.replace(/\.png$/i,".jpg"),f.replace(/\.png$/i,".webp")];
+   im.__c=[...new Set(c)].filter(x=>x!==f).map(x=>pre+encodeURIComponent(x));im.__i=0}
+  if(im.__i<im.__c.length){im.src=im.__c[im.__i++];return}
+  im.src=badge(n);im.classList.add("lgbd")},true)})();
+{const _nc=nextCard;nextCard=function(){let h=_nc.apply(this,arguments);try{if(G.phase==="regular"&&h.includes('<div class="nxf">')){const fx=G.schedule[G.round].find(([a,b])=>a===G.user||b===G.user),home=fx[0]===G.user,p=oddsP(fx[0],fx[1]),u=Math.round((home?p:1-p)*100);
+  h=h.replace('<div class="nxf">',`<div class="nxo"><span>Шанс на победу</span><span class="odw" style="--p:${u}%"><s></s></span><b>${u}%</b></div><div class="nxf">`)}}catch(e){}return h}}
+{const _pt=ptile;ptile=function(p){let h=_pt.apply(this,arguments);try{if(p.dev&&xDEVP[p.dev.k])h=h.replace("<em>","<em>"+xDEVP[p.dev.k].ic+" ")}catch(e){}return h}}
+(function(){const st=document.createElement("style");st.textContent=`
+.nxo{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--mut)}.nxo .odw{flex:1;height:6px;border-radius:3px;background:#ff6b6b;position:relative;overflow:hidden}.nxo .odw s{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:#5fe08a}.nxo b{color:#fff;min-width:34px;text-align:right}
+.chbd{font-style:normal;background:#ff4d4d;color:#fff;border-radius:9px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:3px}.chip small{opacity:.6;font-size:10.5px;margin-left:2px}
+`;document.head.appendChild(st)})();
 </script></body></html>
