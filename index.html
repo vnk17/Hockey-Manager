@@ -2027,7 +2027,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.39.2",APP_BUILD="21.12.2026 · 00:40 МСК";
+const APP_VER="0.39.3",APP_BUILD="21.12.2026 · 00:25 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -5836,8 +5836,6 @@ function callAct(m,act){const L=loanInfo(),T=me(),p=all_(T).find(x=>x.id===m.pid
    im.__c=[...new Set(c)].filter(x=>x!==f).map(x=>pre+encodeURIComponent(x));im.__i=0}
   if(im.__i<im.__c.length){im.src=im.__c[im.__i++];return}
   im.src=badge(n);im.classList.add("lgbd")},true)})();
-{const _nc=nextCard;nextCard=function(){let h=_nc.apply(this,arguments);try{if(G.phase==="regular"&&h.includes('<div class="nxf">')){const fx=G.schedule[G.round].find(([a,b])=>a===G.user||b===G.user),home=fx[0]===G.user,p=oddsP(fx[0],fx[1]),u=Math.round((home?p:1-p)*100);
-  h=h.replace('<div class="nxf">',`<div class="nxo"><span>Шанс на победу</span><span class="odw" style="--p:${u}%"><s></s></span><b>${u}%</b></div><div class="nxf">`)}}catch(e){}return h}}
 {const _pt=ptile;ptile=function(p){let h=_pt.apply(this,arguments);try{if(p.dev&&xDEVP[p.dev.k])h=h.replace("<em>","<em>"+xDEVP[p.dev.k].ic+" ")}catch(e){}return h}}
 (function(){const st=document.createElement("style");st.textContent=`
 .nxo{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--mut)}.nxo .odw{flex:1;height:6px;border-radius:3px;background:#ff6b6b;position:relative;overflow:hidden}.nxo .odw s{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:#5fe08a}.nxo b{color:#fff;min-width:34px;text-align:right}
