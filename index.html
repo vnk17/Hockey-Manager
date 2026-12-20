@@ -2027,7 +2027,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.39.0",APP_BUILD="20.12.2026 · 18:40 МСК";
+const APP_VER="0.39.1",APP_BUILD="20.12.2026 · 19:10 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -5793,4 +5793,35 @@ STF.push(["dev","Развитие"]);
 .dvb{border:1px solid #2c3946;background:#1b2530;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.dvb small{display:inline;color:var(--mut);font-size:11px;margin:0}.dvb.on{border-color:var(--neon);background:#27350f}.dvb.x{font-size:12px;color:#ff9f9f}
 .dvcur{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dvcur span{font-size:24px}.dvcur small{display:block;color:var(--mut);font-size:11px}
 `;document.head.appendChild(st)})();
+
+/* ===== v0.39.1: вызовы из фарма основным клубом (ИИ) ===== */
+NCP.call=1;
+function callGen(G_){try{const L=loanInfo();if(!L||G_.phase!=="regular")return;if(G_.callS!==G_.season){G_.callS=G_.season;G_.callN=0}
+ if((G_.callN||0)>=4||(G_.callCd||0)>G_.round||(G_.mail||[]).some(m=>m.kind==="call"&&m.st==="open"))return;
+ const T=G_.teams[G_.user],pt=L.pt,best=[];
+ for(const pos of["G","D","F"]){const n=STARTERS[pos],L2=pt.p[pos],bench=L2[n]||L2[L2.length-1],inj=L2.slice(0,n).filter(x=>x.inj>0).length,ref=bench?bench.ovr:0;
+  for(const p of T.p[pos]){if(p.loan||p.inj>0||!canRemove(T,p))continue;const gap=p.ovr-ref+(inj?2:0);if(gap>=1)best.push({p,gap,inj})}}
+ if(!best.length)return;best.sort((a,b)=>b.gap-a.gap);if(rnd()>Math.min(.35,.1+.04*best[0].gap))return;
+ const c0=best[0],p=c0.p;let comp=20;try{comp=Math.max(10,Math.round(value(p)*.12))}catch(e){}
+ G_.mid=(G_.mid||0)+1;G_.mail=G_.mail||[];G_.mail.push({id:G_.mid,kind:"call",st:"open",pid:p.id,pn:L.pn,comp,inj:c0.inj,until:G_.round+4,full:all_(pt).length>=MAXR});
+ G_.callCd=G_.round+3;try{toast("📨 «"+L.pn+"» хочет вызвать "+short(p.n))}catch(e){}}catch(e){console.error(e)}}
+function callExpire(G_){try{for(const m of(G_.mail||[]))if(m.kind==="call"&&m.st==="open"&&G_.round>m.until){m.st="expired";m.res="Предложение утратило силу: основа не дождалась ответа"}}catch(e){}}
+function callAct(m,act){const L=loanInfo(),T=me(),p=all_(T).find(x=>x.id===m.pid);
+ if(!L||!p){m.st="expired";m.res="Предложение утратило силу";save();renderMail();return}
+ if(act==="no"){G.loanRel=Math.max(-3,(G.loanRel||0)-.4);G.callCd=G.round+5;return mailDone(m,"Вы отказали «"+L.pn+"»","Отказ отправлен")}
+ if(p.inj>0||p.loan){m.st="expired";m.res="Игрок травмирован или в аренде — вызов отменён";save();renderMail();return}
+ if(!canRemove(T,p))return toast("Нельзя: в фарме не хватит игроков на этой позиции");
+ const pt=L.pt;let back=null;
+ if(all_(pt).length>=MAXR){back=all_(pt).filter(q=>!q.loan&&q.id!==p.id&&canRemove(pt,q)).sort((a,b)=>a.ovr-b.ovr)[0];if(!back)return toast("Основа не может принять игрока: нет места")}
+ T.p[p.pos].splice(T.p[p.pos].indexOf(p),1);pt.p[p.pos].push(p);p.listed=false;p.sal=salIn(p,"bel");
+ if(back){pt.p[back.pos].splice(pt.p[back.pos].indexOf(back),1);T.p[back.pos].push(back);back.sal=salIn(back,"bvl")}
+ sortAuto(T);sortAuto(pt);G.budget+=m.comp;try{finOne(G,"Вызов в основу: "+short(p.n),m.comp)}catch(e){}
+ G.loanRel=Math.min(3,(G.loanRel||0)+.5);G.callCd=G.round+4;G.callN=(G.callN||0)+1;
+ try{logMove(G,p,T.name,L.pn,"trade",0,{swap:"вызван в основу"});if(back)logMove(G,back,L.pn,T.name,"trade",0,{swap:"отправлен в фарм"})}catch(e){}
+ mailDone(m,`${p.n} вызван в «${L.pn}», компенсация +${m.comp} тыс.$${back?". Взамен вам отправлен "+back.n+" ("+back.pos+", "+back.ovr+")":""}`,p.n+" вызван в основу")}
+{const _ma=mailAct;mailAct=function(id,act){const m=(G.mail||[]).find(x=>x.id===id);if(m&&m.kind==="call"&&m.st==="open")return callAct(m,act);return _ma.apply(this,arguments)}}
+{const _mc=mailCard;mailCard=function(m){if(m.kind!=="call")return _mc(m);const fx=findP(m.pid),X=fx&&fx.p,open=m.st==="open";
+ const body=X?`Основа «${esc(m.pn)}» хочет вызвать ${plink(X)} <small>(${pdesc(X)})</small>. Он сильнее запасного на этой позиции${m.inj?", а в основе есть травмированные":""}. Компенсация фарму: <b class="pos">${m.comp} тыс.$</b>.${m.full?" Основа отправит к вам слабого игрока взамен.":""} Предложение действует до ${m.until}-го тура.`:"Игрок больше недоступен.";
+ return `<div class="mc ${open?"":"done"}"><div class="mch"><span class="mcav">${logoN(m.pn,28)}</span><b>${esc(m.pn)}</b><small>вызов в основу</small></div>${open?`<div class="mcb">${body}</div><div class="mca"><button class="mb" onclick="mailAct(${m.id},'ok')">Отпустить</button><button class="mb ghost" onclick="mailAct(${m.id},'no')">Отказать</button></div>`:`<div class="mcr">${esc(m.res||"")}</div>`}</div>`}}
+{const _rd=restDay;restDay=function(G_,po){const r=_rd.apply(this,arguments);if(!po){callExpire(G_);callGen(G_)}return r}}
 </script></body></html>
