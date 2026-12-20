@@ -2027,7 +2027,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.38.1",APP_BUILD="20.12.2026 · 03:50 МСК";
+const APP_VER="0.39.0",APP_BUILD="20.12.2026 · 18:40 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -5412,7 +5412,7 @@ const seasonYears=lab=>{const m=String(lab||"").match(/(\d{4})\/(\d{2})/);return
 function k2Splat(j0,j1,seed){let h=(seed>>>0)||1;const r=()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296},c2=lum(j1)>205?shadeHex(j0,.55):j1;let s=`<svg viewBox="0 0 176 250" preserveAspectRatio="none"><rect width="176" height="250" fill="#eef1f4"/><path d="M0 0H100C74 18 40 24 0 76Z" fill="${j0}"/><path d="M176 250H76C106 228 150 216 176 160Z" fill="${c2}"/><path d="M176 0H146C160 24 168 54 176 82Z" fill="${c2}" opacity=".9"/><path d="M0 250H34C20 232 8 214 0 190Z" fill="${j0}" opacity=".9"/>`;
  for(let i=0;i<64;i++){const corner=i%4,rx=r()*84,ry=r()*104;let x,y;if(corner===0){x=rx;y=ry}else if(corner===1){x=176-rx;y=250-ry}else if(corner===2){x=176-rx*.5;y=ry*.9}else{x=rx*.5;y=250-ry*.9}const rad=.5+r()*r()*3.6;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${corner%2?c2:j0}" opacity="${(.45+r()*.55).toFixed(2)}"/>`}
  return s+`</svg>`}
-function k2Card(o){const pcl=o.pcl||["#44505c","#dddddd"],j0=pcl[0],j1=pcl[1],yr=o.yrs||seasonYears(null),nmLen=(o.name||"").length,fs=Math.max(8.5,Math.min(19,+(138/(Math.max(1,nmLen)*.74)).toFixed(1)));
+function k2Card(o){const pcl=o.pcl||["#44505c","#dddddd"],j0=pcl[0],j1=pcl[1],yr=o.yrs||seasonYears(null),nmLen=(o.name||"").length,fs=11.5;
  return `<div class="k2 t${o.t}${o.cls?" "+o.cls:""}" style="--j0:${shadeHex(j0,.8)};--j1:${shadeHex(j0,.38)}" onclick="this.classList.toggle('open')"><div class="k2i"><div class="k2bg">${k2Splat(j0,j1,o.seed||1)}</div>
   <div class="k2lg">${o.lg||""}</div>
   <div class="k2ph ${o.light?"light":""}">${o.photo}<div class="k2pos">${o.pos}</div>${o.ovr!=null?`<div class="k2ovr">${o.ovr}</div>`:""}<div class="k2st"><b>${o.stat[0]}</b><small>${o.stat[1]}</small></div><div class="k2tg"><span>${TAG[o.t]}</span><div class="stkpips">${GEM(o.t)}</div></div></div>
@@ -5731,5 +5731,66 @@ function oddsHtml(){if(G.phase!=="regular")return `<div class="tempty"><span>Р�
 .tri:active{transform:translateY(-2px)}
 .trpl{position:relative;display:grid;gap:7px;margin:8px 2px 0}.plq{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(8,12,17,.55);border:1px solid #2c3946;color:inherit;font:inherit;text-align:left}.plq b{display:block;font-size:13px}.plq small{display:block;font-size:11px;color:var(--mut);margin-top:1px}.plq em{font-style:normal;font-weight:800;color:#ffd24a}
 .trmd{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 2px 0}.md{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:14px;background:rgba(8,12,17,.55);border:1px solid #26323e;color:inherit;font:inherit}.md b{font-size:11px;font-weight:700;text-align:center}.md s{display:block;width:70%;height:4px;border-radius:2px;background:#26323e;overflow:hidden;text-decoration:none}.md s i{display:block;height:100%;background:#b4ff00}.md:not(.ok) b{color:var(--mut)}.md.ok{border-color:#5a4a14}
+`;document.head.appendChild(st)})();
+
+/* ===== v0.38.2: больше навыков тренера ===== */
+Object.assign(SKD,{
+ f:{n:"Физподготовка",ic:"🏋️",d:["Усталость игроков снимается быстрее: −2 к усталости в день отдыха.","−4 к усталости в день отдыха.","−6 к усталости в день отдыха."]},
+ g:{n:"Тренер вратарей",ic:"🧤",d:["Вратари чаще растут в межсезонье: +12% шанс +1. В матчах вратарь сильнее на 0,3.","+24% шанс +1, вратарь сильнее на 0,6.","+36% шанс +1, вратарь сильнее на 0,9."]},
+ b:{n:"Спецбригады",ic:"⏱️",d:["Реализация большинства +3%.","Реализация большинства +6%.","Реализация большинства +9%."]},
+ p:{n:"Психология",ic:"🧠",d:["В плей-офф команда сильнее: +0,6 к атаке, контролю и вратарю.","В плей-офф +1,2 к атаке, контролю и вратарю.","В плей-офф +1,8 к атаке, контролю и вратарю."]},
+ l:{n:"Лидерство",ic:"🎖️",d:["Недовольство игроков возникает на 15% реже.","Недовольство возникает на 30% реже.","Недовольство возникает на 45% реже."]},
+ v:{n:"Школа ветеранов",ic:"🎩",d:["Игроки от 31 года чаще прибавляют в межсезонье: +10% шанс +1.","+20% шанс +1 для ветеранов.","+30% шанс +1 для ветеранов."]},
+ c:{n:"Маркетинг",ic:"💰",d:["Доход от билетов +4%.","Доход от билетов +8%.","Доход от билетов +12%."]}
+});
+{const _rd=restDay;restDay=function(G_,po){const r=_rd.apply(this,arguments);try{const l=skL("f");if(l&&G_.teams[G_.user])for(const pos of["G","D","F"])G_.teams[G_.user].p[pos].forEach(p=>{if(p.fat>0)p.fat=Math.max(0,p.fat-2*l)})}catch(e){}return r}}
+{const _pm=params;params=function(t){const P=_pm(t);try{if(G&&G.user&&t.name===G.user&&G.x&&G.x.sk){const lv=G.x.sk.lv;if(lv.g)P.G+=.3*lv.g;if(lv.b)P.pgm=(P.pgm||1)*(1+.03*lv.b);if(lv.p&&G.phase==="post"){P.off+=.6*lv.p;P.ctrl+=.6*lv.p;P.G+=.6*lv.p}}}catch(e){}return P}}
+{const _tg=ticketGross;ticketGross=function(){const v=_tg.apply(this,arguments);try{const l=skL("c");return l?v*(1+.04*l):v}catch(e){return v}}}
+{const _un=unh;unh=function(p,d){try{const l=skL("l");if(l&&rnd()<.15*l)return}catch(e){}return _un.apply(this,arguments)}}
+{const _v7p=v7SeasonPost;v7SeasonPost=function(G_,pre){_v7p.apply(this,arguments);try{if(!pre||!G_.x||!G_.x.sk)return;const lv=G_.x.sk.lv,T=G_.teams[G_.user];let g=0,v=0;
+ if(lv.g)for(const p of T.p.G)if(p.age<=34&&p.ovr<92&&rnd()<.12*lv.g){p.ovr++;g++}
+ if(lv.v)for(const p of all_(T))if(p.age>=31&&p.ovr<92&&rnd()<.1*lv.v){p.ovr++;v++}
+ if(g||v){sortAuto(T);addChr("skill","🎓","Работа тренерского штаба","Дополнительно выросли: вратарей — "+g+", ветеранов — "+v+".",1)}}catch(e){console.error(e)}}}
+
+(function(){const st=document.createElement("style");st.textContent=`
+.k2{isolation:isolate;z-index:0;height:auto}
+.k2i{display:flex;flex-direction:column}
+.k2ft{min-height:82px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start}
+.k2nm{height:18px;line-height:18px;margin-top:3px}
+.k2sb{height:12px;line-height:12px}
+#hp .topbar,#pd .topbar{z-index:60}
+.stkg .k2,.skfav .k2{width:100%}
+`;document.head.appendChild(st)})();
+
+/* ===== v0.39.0: программы развития игроков ===== */
+const xDEVP={plan:{n:"Индивидуальный план",ic:"📈",c:60,d:"Рост в межсезонье +0,7. Игроки до 27 лет (кроме вратарей).",ok:p=>p.pos!=="G"&&p.age<=27},
+ mentor:{n:"Наставник",ic:"🤝",c:30,d:"Рост +0,5 рядом с опытным игроком. До 22 лет; в составе нужен игрок от 30 лет.",ok:(p,T)=>p.age<=22&&all_(T).some(q=>q!==p&&q.age>=30)},
+ care:{n:"Берегут ресурс",ic:"🧊",c:50,d:"Возрастной спад вдвое слабее. Игроки от 29 лет.",ok:p=>p.age>=29},
+ gk:{n:"Спецкурс вратаря",ic:"🥅",c:70,d:"Рост +0,8. Вратари до 30 лет.",ok:p=>p.pos==="G"&&p.age<=30}};
+const xdevSlots=()=>3+skL("y"),xdevList=()=>all_(G.teams[G.user]).filter(p=>p.dev);
+function xdevSet(id,k){const T=G.teams[G.user],p=all_(T).find(x=>x.id===id);if(!p)return;const old=p.dev?xDEVP[p.dev.k].c:0;
+ if(k==="x"){if(!p.dev)return;G.budget+=old;delete p.dev;toast("Программа отменена, +"+old+" тыс.$")}
+ else{const d=xDEVP[k];if(!d.ok(p,T))return toast("Программа не подходит этому игроку");if(!p.dev&&xdevList().length>=xdevSlots())return toast("Все места заняты: "+xdevSlots());if(G.budget+old<d.c)return toast("Не хватает денег: "+d.c+" тыс.$");G.budget+=old-d.c;p.dev={k,s:G.season};toast(d.ic+" "+d.n+": "+short(p.n)+" · −"+d.c+" тыс.$")}
+ try{save()}catch(e){}render(true);try{if(PD)renderP()}catch(e){}}
+function xdevBtns(p,T){return Object.keys(xDEVP).filter(k=>xDEVP[k].ok(p,T)).map(k=>`<button class="dvb ${p.dev&&p.dev.k===k?"on":""}" onclick="xdevSet(${p.id},'${k}')" title="${esc(xDEVP[k].n)}">${xDEVP[k].ic} <small>${xDEVP[k].c}</small></button>`).join("")}
+function xdevHtml(p){const T=G.teams[G.user];if(!all_(T).includes(p))return"";const cur=p.dev?xDEVP[p.dev.k]:null,b=xdevBtns(p,T),used=xdevList().length;
+ return `<h4>Развитие</h4><div class="card dvc">${cur?`<div class="dvcur"><span>${cur.ic}</span><div class="grow"><b>${esc(cur.n)}</b><small>${esc(cur.d)}</small></div><button class="dvb x" onclick="xdevSet(${p.id},'x')">Отмена</button></div>`:""}${b?`<div class="dvbs">${b}</div><small class="muted">Места: ${used} из ${xdevSlots()} · эффект в межсезонье · цена в тыс.$</small>`:`<small class="muted">Для этого игрока нет подходящих программ.</small>`}</div>`}
+{const _eh=extHtml;extHtml=function(p){let h="";try{h=xdevHtml(p)}catch(e){}return _eh.apply(this,arguments)+h}}
+function xdevScreen(){const T=G.teams[G.user],act=xdevList(),n=xdevSlots();
+ const cand=all_(T).filter(p=>!p.dev&&Object.keys(xDEVP).some(k=>xDEVP[k].ok(p,T))).sort((a,b)=>a.age-b.age||b.ovr-a.ovr).slice(0,12);
+ return `<div class="skh"><div><small>Места в программах</small><b>${act.length} / ${n}</b></div><div class="skr"><small>Бюджет</small><b>${Math.round(G.budget)}</b></div></div>
+ <p class="muted sm" style="margin:2px 4px 10px">Выберите игрока и программу — деньги спишутся сразу, а эффект придёт в межсезонье. Отмена возвращает сумму. Больше мест даёт навык «Работа с молодёжью».</p>
+ <div class="fmh">Программы</div><div class="mgrp">${Object.keys(xDEVP).map(k=>`<div class="dvrow"><span class="ski">${xDEVP[k].ic}</span><div class="grow"><b>${xDEVP[k].n}</b><small>${xDEVP[k].d}</small></div><em>${xDEVP[k].c}</em></div>`).join("")}</div>
+ <div class="fmh">Сейчас в программах</div>${act.length?`<div class="mgrp">${act.map(p=>`<div class="dvrow" onclick="openP(${p.id})"><span class="ski">${xDEVP[p.dev.k].ic}</span><div class="grow"><b>${esc(short(p.n))}</b><small>${p.pos} · ${p.age} л. · ${p.ovr} · ${esc(xDEVP[p.dev.k].n)}</small></div><button class="dvb x" onclick="event.stopPropagation();xdevSet(${p.id},'x')">Отмена</button></div>`).join("")}</div>`:`<div class="tempty"><span>Пока никого. Выберите игроков ниже.</span></div>`}
+ <div class="fmh">Кандидаты</div><div class="mgrp">${cand.map(p=>`<div class="dvrow"><div class="grow" onclick="openP(${p.id})"><b>${esc(short(p.n))}</b><small>${p.pos} · ${p.age} л. · ${p.ovr}</small></div><div class="dvbs">${xdevBtns(p,T)}</div></div>`).join("")}</div>`}
+STF.push(["dev","Развитие"]);
+{const _s=staffScreen;staffScreen=function(){if((UI.stf||"state")!=="dev")return _s.apply(this,arguments);return `<div class="seg sm">${STF.map(([a,l])=>`<button class="${a==="dev"?"on":""}" onclick="stfSet('${a}')">${l}</button>`).join("")}</div>`+xdevScreen()}}
+{const _gr=growth;growth=function(G_,p,t){const r=_gr.apply(this,arguments);try{if(p.dev&&t&&t.name===G_.user){const k=p.dev.k;let b=0;if(k==="plan"&&p.age<=27)b=.7;else if(k==="mentor"&&p.age<=22&&all_(t).some(q=>q!==p&&q.age>=30))b=.5;else if(k==="gk"&&p.pos==="G"&&p.age<=30)b=.8;if(b)r.d+=b;else if(k==="care"&&p.age>=29&&r.d<0)r.d*=.5}}catch(e){}return r}}
+{const _ns=newSeason;newSeason=function(G_){const s0=G_.season,snap={};try{all_(G_.teams[G_.user]).forEach(p=>{if(p.dev)snap[p.id]=p.ovr})}catch(e){}const r=_ns.apply(this,arguments);try{if(G_.season!==s0){const out=[];all_(G_.teams[G_.user]).forEach(p=>{if(snap[p.id]!=null){const d=p.ovr-snap[p.id];out.push(short(p.n)+" "+(d>0?"+":"")+d);delete p.dev}});if(out.length)addChr("skill","🎓","Программы развития завершены",out.join(", ")+".",2)}}catch(e){console.error(e)}return r}}
+(function(){const st=document.createElement("style");st.textContent=`
+.dvrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #18222b}.dvrow:last-child{border-bottom:0}.dvrow b{font-size:13px}.dvrow small{display:block;color:var(--mut);font-size:11px;margin-top:1px}.dvrow em{font-style:normal;color:var(--neon);font-size:12px}
+.dvbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.dvrow .dvbs{margin:0;justify-content:flex-end}
+.dvb{border:1px solid #2c3946;background:#1b2530;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.dvb small{display:inline;color:var(--mut);font-size:11px;margin:0}.dvb.on{border-color:var(--neon);background:#27350f}.dvb.x{font-size:12px;color:#ff9f9f}
+.dvcur{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dvcur span{font-size:24px}.dvcur small{display:block;color:var(--mut);font-size:11px}
 `;document.head.appendChild(st)})();
 </script></body></html>
