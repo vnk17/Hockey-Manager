@@ -2024,7 +2024,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.46.0",APP_BUILD="21.12.2026 · 17:30 МСК";
+const APP_VER="0.46.1",APP_BUILD="21.12.2026 · 17:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -6040,10 +6040,10 @@ html.light header .bud{color:#0f4fb0}
 nav#nav{padding:6px 8px calc(6px + var(--safe-b));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.28)}
 html.light nav#nav{background:#fff;border-top:1px solid #d6e3f1;box-shadow:0 -6px 18px rgba(22,104,216,.08)}
 nav#nav .nv{display:flex;align-items:flex-end;justify-content:space-between;max-width:640px;margin:0 auto;gap:2px}
-.nt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mut);font:600 10.5px/1.1 inherit;font-family:inherit;padding:6px 0 4px;position:relative;cursor:pointer}
+.nt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mut);font-weight:600;font-size:10.5px;line-height:1.1;font-family:inherit;padding:6px 0 4px;position:relative;cursor:pointer}
 .nt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nt.on{color:var(--acc)}html.light .nt.on{color:#1668d8}
 .nt.on::after{content:"";position:absolute;left:50%;bottom:-3px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:var(--acc)}
-.nf{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--acc);font:700 10.5px/1.1 inherit;font-family:inherit;margin-top:-30px;padding:0;cursor:pointer}
+.nf{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--acc);font-weight:700;font-size:10.5px;line-height:1.1;font-family:inherit;margin-top:-30px;padding:0;cursor:pointer}
 .nf b{width:62px;height:62px;border-radius:50%;background:var(--acc-grad);color:var(--on-acc);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px var(--acc-sh);border:4px solid var(--bg)}
 .nf b svg{fill:currentColor;stroke:none;margin-left:2px}html.light .nf{color:#1668d8}
 #fab{display:none}
@@ -6176,7 +6176,7 @@ function skDock(){try{const sk=XV().sk,br=SKT.find(b=>b.id===(UI.skBr||"pl"))||S
 html.light .hubt{box-shadow:0 2px 10px rgba(22,104,216,.10);border-color:#d6e3f1}
 .hubt .ico{width:48px;height:48px;border-radius:16px;background:var(--accsoft);color:var(--acc);display:flex;align-items:center;justify-content:center}html.light .hubt .ico{color:#1668d8}
 .hubt b{font-size:13.5px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hubt .cnt{position:absolute;top:8px;right:10px;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font:800 11.5px/20px inherit;font-family:inherit;font-style:normal;text-align:center;padding:0 5px}
+.hubt .cnt{position:absolute;top:8px;right:10px;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font-weight:800;font-size:11.5px;line-height:20px;font-family:inherit;font-style:normal;text-align:center;padding:0 5px}
 .hubt:active,.mnt:active{transform:scale(.97)}
 .swt{flex:none;position:relative;width:52px;height:30px;border-radius:15px;background:var(--line);transition:background .15s}
 .swt i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
@@ -6204,7 +6204,7 @@ function tgColors(){try{const m=document.querySelector('meta[name="theme-color"]
 {const _at=applyTheme;applyTheme=function(t){const r=_at.apply(this,arguments);tgColors();return r}}
 setTimeout(tgColors,300);
 (function(){const st=document.createElement("style");st.id="rd45";st.textContent=`
-.nbd{position:absolute;top:0;left:calc(50% + 4px);min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font:800 10px/16px inherit;font-family:inherit;font-style:normal;padding:0 4px;text-align:center;box-shadow:0 0 0 2px var(--card)}
+.nbd{position:absolute;top:0;left:calc(50% + 4px);min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font-weight:800;font-size:10px;line-height:16px;font-family:inherit;font-style:normal;padding:0 4px;text-align:center;box-shadow:0 0 0 2px var(--card)}
 html.light .ktab button.on{background:#1668d8;color:#fff}html.light .ktab button.on em{opacity:.9}html.light .ktab button em{opacity:1}
 @media (pointer:coarse){select{font-size:16px}}html.light .plc button em,html.light .plc button.on em{opacity:1}
 `;document.head.appendChild(st)})();
@@ -6223,7 +6223,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  pct=S.GP?Math.round(S.W/S.GP*100):0,
  pl=n===1?"сезон":n>=2&&n<=4?"сезона":"сезонов",
  sec=(t,svgf,arr,kind)=>{const hit=TRL.filter(d=>cnt(arr,d[0])).length;return `<div class="trsec"><b>${t}</b><span class="pill">${hit} / ${TRL.length}</span></div><div class="trgrid">${TRL.map(d=>{const k=cnt(arr,d[0]);return `<button class="ttl ${k?"on":"lock"} ${d[0]===LGX?"cur":""}" onclick="trTile('${kind}','${d[0]}')">${svgf(d[3])}${k>1?`<em class="ttx">×${k}</em>`:""}<small>${d[1]}</small></button>`}).join("")}</div>`},
- row=(t,s,tro)=>`<div class="trrow"><div class="trrt"><b>${t}</b><span>${s.GP?Math.round(s.W/s.GP*100):0}%</span>${tro?`<em>${nIc("trophy",13)} ${tro}</em>`:""}</div><div class="trrn">${[s.GP,s.W,s.OTL,s.L,s.GF,s.GA,s.PTS].map(v=>`<span>${v}</span>`).join("")}</div></div>`,
+ row=(t,s,tro,ck)=>`<div class="trrow ${ck?"lk":""}" ${ck?`onclick="${ck}"`:""}><div class="trrt"><b>${t}</b><span>${s.GP?Math.round(s.W/s.GP*100):0}%</span>${tro?`<em>${nIc("trophy",13)} ${tro}</em>`:""}${ck?`<i class="chv">${nIc("chev",16)}</i>`:""}</div><div class="trrn">${[s.GP,s.W,s.OTL,s.L,s.GF,s.GA,s.PTS].map(v=>`<span>${v}</span>`).join("")}</div></div>`,
  troOf=u=>T.cups.filter(h=>uOf(h)===u).length+T.reg.filter(h=>uOf(h)===u).length+T.coach.filter(h=>uOf(h)===u).length,
  byClub=clubs.map(u=>[u,trSum(R.filter(r=>r.u===u)),troOf(u)]).filter(x=>x[1].GP||x[2]),
  doubles=T.cups.filter(h=>h.regWinner===uOf(h)).length,clubsC=new Set(T.cups.map(uOf)).size,grp=trGroups(T),
@@ -6231,7 +6231,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  return `<button class="back" style="margin:2px 0 10px" onclick="closeTrophies()">← Настройки</button>
  <div class="trhero"><div class="trlogo">${logoN(G.user,44)}</div><div class="grow"><small>Трофейная комната</small><b>${esc(G.coach||G.user)}</b><span>${esc(G.user)}</span><div class="trpills"><i>${nIc("calendar",13)} ${n} ${pl}</i><i>${nIc("stats",13)} ${pct}% побед</i></div></div><div class="trbadge">${nIc("trophy",26)}<b>${total}</b></div></div>
  <div class="trcards"><div class="trc"><span class="trci">${nIc("fin",22)}</span><div><small>Касса клуба</small><b>${Math.round(G.budget).toLocaleString("ru-RU")} <i>тыс.$</i></b></div></div><div class="trc"><span class="trci">${nIc("team",22)}</span><div><small>Клубов в карьере</small><b>${clubs.length}</b></div></div></div>
- <div class="trtbl"><div class="trth"><span></span><span>И</span><span>В</span><span>ПО</span><span>П</span><span>ЗГ</span><span>ПГ</span><span>О</span></div>${row("Карьера · "+clubs.length+" "+(clubs.length===1?"клуб":clubs.length<5?"клуба":"клубов"),S,total)}${byClub.length>1?`<details class="trdt"><summary>По клубам</summary>${byClub.map(([u,s,t])=>row(esc(u),s,t)).join("")}</details>`:""}</div>
+ <div class="trtbl"><div class="trth"><span>И</span><span>В</span><span>ПО</span><span>П</span><span>ЗГ</span><span>ПГ</span><span>О</span></div>${row("Карьера · "+n+" "+pl,S,total,"openCareerList('seasons')")}${row("Клубы ("+clubs.length+")",trSum(R.filter(r=>r.u===G.user)),troOf(G.user),"openCareerList('clubs')")}${row("Лиги ("+new Set(R.map(r=>trLg(r.h)).concat([LGX])).size+")",trSum(R.filter(r=>trLg(r.h)===LGX)),T.cups.filter(h=>trLg(h)===LGX).length+T.reg.filter(h=>trLg(h)===LGX).length+T.coach.filter(h=>trLg(h)===LGX).length,"openCareerList('lgs')")}</div>
  ${sec("Чемпионаты",c=>trCup(c[0],c[1],40,""),T.cups,"cup")}${sec("Регулярный чемпионат",c=>trShield(c[0],c[1],36),T.reg,"reg")}${sec("Приз лучшему тренеру",c=>trPlaque(c[0],c[1],40),T.coach,"coach")}
  <div class="trsec"><b>Награды ваших игроков</b><span class="pill">${T.players.length}</span></div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trsec"><b>Достижения</b><span class="pill">${done} / ${A.length}</span></div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div>`}
@@ -6257,6 +6257,25 @@ html.light .trhero{background:linear-gradient(150deg,#fff,#dcebfc);border-color:
 .ttl.on{border-color:#e0b53a;background:linear-gradient(160deg,rgba(255,226,122,.22),rgba(217,162,29,.08));box-shadow:0 2px 8px rgba(217,162,29,.25)}html.light .ttl.on{background:linear-gradient(160deg,#fff7d9,#ffeaa5)}
 .ttl.lock svg{filter:grayscale(1);opacity:.28}.ttl.cur:not(.on){border-style:dashed;border-color:var(--acc)}
 html.light .plq,html.light .md{background:#fff;border-color:#d6e3f1;color:#0f2234}html.light .md.ok{background:#fff7d9;border-color:#e0b53a}html.light .plq em{color:#8a5a00}
-.ttx{position:absolute;top:-6px;right:-4px;min-width:22px;height:20px;border-radius:10px;background:#b45f06;color:#fff;font:800 11px/20px inherit;font-family:inherit;font-style:normal;text-align:center;padding:0 5px}
+.ttx{position:absolute;top:-6px;right:-4px;min-width:22px;height:20px;border-radius:10px;background:#b45f06;color:#fff;font-weight:800;font-size:11px;line-height:20px;font-family:inherit;font-style:normal;text-align:center;padding:0 5px}
+`;document.head.appendChild(st)})();
+
+function openCareerList(t){UI.crT=t||UI.crT||"seasons";const R=trStats(),T=coachTrophies(),uOf=h=>h.user||G.user,S=trSum(R),n=G.history.length,tab=UI.crT,
+ lgN=h=>(TRL.find(d=>d[0]===trLg(h))||[0,trLg(h)])[1],
+ trOfH=h=>{const a=[];if(h.champion===uOf(h))a.push("cup");if(h.regWinner===uOf(h))a.push("reg");if(h.awardsSea&&h.awardsSea.coach&&h.awardsSea.coach[1]===uOf(h))a.push("coach");return a},
+ ico=a=>a.map(k=>`<i class="cri ${k}">${nIc(k==="cup"?"trophy":k==="reg"?"shield":"star",13)}</i>`).join(""),
+ grid=s=>`<div class="trrn">${[s.GP,s.W,s.OTL,s.L,s.GF,s.GA,s.PTS].map(v=>`<span>${v}</span>`).join("")}</div>`,
+ cn=k=>k+" "+(k===1?"сезон":k>=2&&k<=4?"сезона":"сезонов");let rows="";
+ if(tab==="seasons")rows=R.slice().reverse().map(r=>`<div class="trrow"><div class="trrt"><b>${esc(r.h.season)} · ${esc(r.u)}</b>${ico(trOfH(r.h))}</div><small class="crs">${esc(lgN(r.h))} · ${r.h.places&&r.h.places[r.u]?r.h.places[r.u]+"-е место · ":""}${esc((r.h.res&&r.h.res[r.u])||"Не попал в плей-офф")}</small>${grid(r)}</div>`).join("");
+ else{const key=tab==="lgs"?r=>trLg(r.h):r=>r.u,m={};R.forEach(r=>{(m[key(r)]=m[key(r)]||[]).push(r)});rows=Object.entries(m).map(([k,L])=>{const s=trSum(L),tro=L.reduce((a,r)=>a+trOfH(r.h).length,0),name=tab==="lgs"?(TRL.find(d=>d[0]===k)||[0,k])[1]:k;return `<div class="trrow"><div class="trrt"><b>${esc(name)}</b><span>${cn(L.length)}</span>${tro?`<em>${nIc("trophy",13)} ${tro}</em>`:""}</div>${grid(s)}</div>`}).join("")}
+ $("hp").innerHTML=`<div class="pdc"><div class="topbar nh"><button class="back ib" onclick="closeHelp()" aria-label="Назад">${nIc("chev",20)}</button><div class="grow"><b>Карьера</b><small>${cn(n)} · ${S.GP} матчей</small></div><span class="pill">${S.GP?Math.round(S.W/S.GP*100):0}% побед</span></div><div class="seg">${[["seasons","Сезоны"],["clubs","Клубы"],["lgs","Лиги"]].map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="openCareerList('${k}')">${l}</button>`).join("")}</div><div class="trtbl"><div class="trth"><span>И</span><span>В</span><span>ПО</span><span>П</span><span>ЗГ</span><span>ПГ</span><span>О</span></div>${rows||'<p class="muted" style="margin:12px 2px">Пока нет завершённых сезонов.</p>'}</div></div>`;$("hp").className="on anim"}
+(function(){const st=document.createElement("style");st.id="rd461";st.textContent=`
+button,input,select,textarea{font-family:inherit}
+.trth{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.trrow.lk{cursor:pointer}.trrow.lk:active{opacity:.7}.trrt .chv{flex:none;color:var(--mut);display:inline-flex}
+.crs{display:block;color:var(--mut);font-size:11.5px;margin:-1px 0 4px;line-height:1.25}
+.cri{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;font-style:normal}
+.cri.cup{background:rgba(224,181,58,.2);color:#d9a21d}.cri.reg{background:var(--accsoft);color:var(--acc)}.cri.coach{background:rgba(125,188,242,.2);color:#5aa2e0}
+html.light .cri.reg{color:#1668d8}
 `;document.head.appendChild(st)})();
 </script></body></html>
