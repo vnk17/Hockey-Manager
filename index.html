@@ -2024,7 +2024,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.62.0",APP_BUILD="24.12.2026 · 23:30 МСК";
+const APP_VER="0.63.0",APP_BUILD="25.12.2026 · 00:40 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2212,7 +2212,7 @@ function runMatch(info){
    if(s.p&&s.p!==p){leave(side,i,i+1);s.x=CX+(side?126:-126);s.y=Y1+20}s.p=p;s.n=p.num||"";s.c=p.cpt||0}};
  const S=LIVE;Object.assign(S,{gm:0,cur:-1,score:[0,0],hold:0,after:null,path:[],gdone:true,sdone:true,celebrate:0,puck:[CX,CY],trail:[],over:null,overT:0,end:false,speed:1,parts:[],lamp:null,so:false,fin:false,dead:false,soMode:false,soI:0,soT:0,soDone:-1,soRes:[[],[]]});
  const U=T[G.user];Object.assign(S,{M,us:a===G.user?0:1,lsel:null,snap:{G:U.p.G.slice(),D:U.p.D.slice(),F:U.p.F.slice()}});
- S.reNums=()=>setNums(S.us);try{S.momOn=G.moments!==false;S.momTot=S.momLeft=rnd()<.5?1:2;S.momLast=0}catch(_){S.momOn=false;S.momLeft=0}const arenas=arenaBoard(info,S);arenas(true);
+ S.reNums=()=>setNums(S.us);try{S.momOn=G.moments!==false;S.momTot=S.momLeft=5+Math.floor(rnd()*3);S.momLast=0}catch(_){S.momOn=false;S.momLeft=0}const arenas=arenaBoard(info,S);arenas(true);
  const SP=[.8,1.6,3.2],SPN=["низкая","средняя","высокая"],SOS=[.45,.7,1];
  const setSpd=()=>{[0,1,2].forEach(k=>{$("spd"+k).className=k===S.speed?"on":""})};[0,1,2].forEach(k=>{$("spd"+k).onclick=()=>{if(S.end)return;S.speed=k;setSpd()}});setSpd();
  const feed=$("feed");S.say=t=>{};
@@ -2286,7 +2286,7 @@ function runMatch(info){
   const lab=a0!==0?`Большинство · ${shortClub(names[fav])} · ${counts[fav]} на ${counts[1-fav]}`:co?counts.join(" на "):"Равные составы · 5 на 5";
   el.textContent=lab;el.className=a0||co?"ppi on":"ppi"};
  function emptyBadges(pull){["sa","sb"].forEach((id,i)=>{if(pull[i])$(id).dataset.empty="Пустые ворота";else delete $(id).dataset.empty})}
- function startMinute(){try{const mp=momPick(M,S);if(mp){S.momLeft--;S.momLast=M.min+1;M.mf={side:mp.side,defer:true,why:mp.why}}}catch(_){}const r=S.r=matchStep(M);if(r.mom&&!S.skipped){S.paused=true;S.momWait=1;try{momDecide(r,M,S,()=>momentScene(r,M,S,()=>{window.__momDec=null;window.__momPos=null;S.paused=false;S.momWait=0;S.resume=true;startMinute2(r)}),()=>{S.paused=false;S.momWait=0;S.resume=true;startMinute2(r)})}catch(e){console.error(e);try{momResolve(M,r,false)}catch(_){}S.paused=false;S.momWait=0;startMinute2(r)}return}startMinute2(r)}
+ function startMinute(){try{const mp=momPick(M,S);if(mp){S.momLeft--;S.momLast=M.min+1;M.mf={side:mp.side,defer:true,why:mp.why}}}catch(_){}const r=S.r=matchStep(M);if(r.mom&&!S.skipped){S.paused=true;S.momWait=1;try{momDecide(r,M,S,()=>momentScene(r,M,S,()=>{window.__momDec=null;window.__momPos=null;window.__momDefDec=null;S.paused=false;S.momWait=0;S.resume=true;startMinute2(r)}),()=>{S.paused=false;S.momWait=0;S.resume=true;startMinute2(r)})}catch(e){console.error(e);try{momResolve(M,r,false)}catch(_){}S.paused=false;S.momWait=0;startMinute2(r)}return}startMinute2(r)}
  function startMinute2(r){penSync(r.pre);try{fxPen(r.pre);if(!S._fo){S._fo=1;fxFace()}}catch(_){}emptyBadges(r.pull);S.possession=r.play.side;(S.pm=S.pm||[0,0])[S.possession]++;try{liveStats()}catch(_){}S.gdone=!r.goal;S.sdone=!r.play.shot;S.origin=S.puck.slice()}
  const posAt=t=>{const play=S.r.play,side=play.side,d=side?-1:1,actors=sk[side],loc=p=>{const s=actors.team.find(q=>q.p===p)||actors.g;return [s.x+d*10,s.y+3]},lerp=(a,b,u)=>a.map((v,j)=>v+(b[j]-v)*smooth(cl(u,0,1)));
   const chain=play.chain,z=cl(t/.58,0,.9999)*chain.length,j=Math.floor(z),p=chain[j],dest=loc(p);
@@ -4837,13 +4837,15 @@ function loanBlock(){const L=loanInfo();if(!L)return"";const T=me(),POS={G:0,D:1
 const _scLn=screenContracts;screenContracts=function(){return _scLn()+loanBlock()};
 /* ===== v0.18.1: опасный момент в стиле Mini Soccer Star (свайп-бросок) ===== */
 function momPlan(){const n=rnd()<.5?1:2;return n===2?[ri(8,28),ri(34,54)]:[ri(8,54)]}
-function momPick(M,S){try{if(!S.momOn||S.skipped||(M.mf&&M.mf.defer))return null;const m=M.min+1;if(m<5||m>57||S.momLeft<=0)return null;if(S.momLast&&m-S.momLast<8)return null;
+function momPick(M,S){try{if(!S.momOn||S.skipped||(M.mf&&M.mf.defer))return null;const m=M.min+1;if(m<4||m>58||S.momLeft<=0)return null;
+ if(!S.momPlan){const n=Math.max(1,S.momTot||5),pl=[];for(let i=0;i<n;i++)pl.push(Math.round(4+(i+.15)*(52/n)+rnd()*Math.min(5,52/n*.5)));S.momPlan=pl;S.momA=0;S.momD=0}
+ if(!S.momPlan.length||m<S.momPlan[0])return null;
  const us=S.us,op=1-us,bu=M.box[us].length,bo=M.box[op].length,diff=M.score[us]-M.score[op],late=m>=50;if(M.pull[us]||M.pull[op])return null;
- let wA=.4,wD=.28,why="Острый эпизод";
- if(bo>bu){wA=3.4;wD=.15;why="Большинство: ваша атака"}else if(bu>bo){wD=3.4;wA=.35;why="Меньшинство: соперник давит"}
+ let wA=.5,wD=.45,why="Острый эпизод";
+ if(bo>bu){wA=3.4;wD=.3;why="Большинство: ваша атака"}else if(bu>bo){wD=3.4;wA=.35;why="Меньшинство: соперник давит"}
  else if(late&&diff===0){wA=2.4;wD=2.4;why="Концовка при равном счёте"}else if(late&&diff<0&&diff>=-2){wA=2.6;wD=.6;why="Отыгрыш: вы проигрываете "+M.score[us]+":"+M.score[op]}else if(late&&diff>0&&diff<=2){wA=.8;wD=2.8;why="Удержать победу"}
- const h=Math.min(.45,.04*(wA+wD)*(m>=40&&S.momLeft>=S.momTot?2.2:1));if(rnd()>=h)return null;
- const side=rnd()<wA/(wA+wD)?us:op;return{side,why}}catch(e){return null}}
+ let pA=wA/(wA+wD);if(S.momA-S.momD>=1)pA*=.35;else if(S.momD-S.momA>=1)pA=pA+(1-pA)*.65;
+ const side=rnd()<pA?us:op;S.momPlan.shift();if(side===us)S.momA++;else S.momD++;return{side,why}}catch(e){return null}}
 function momForce(M,i,play,out){const why=M.mf&&M.mf.why;const u=M.onIce[i],Q=M.P[1-i];let s=play.shooter;if(s.pos!=="F"){const F=u.players.filter(p=>p.pos==="F").sort((a,b)=>eff(b)-eff(a));if(F.length)s=F[0]}
  const ch=play.chain.filter(p=>p!==s);ch.push(s);play.chain=ch;play.shooter=s;play.shot=true;M.shots[i]++;Q.Gp.sa++;s.sh=(s.sh||0)+1;out.play=play;out.mom={side:i,play,why};M.mf.defer=false;M.mf.done=1}
 function momResolve(M,r,goal,scorer,assister,kind){const mo=r.mom;if(!mo||mo.done)return;mo.done=true;const i=mo.side,pl=mo.play;
@@ -4885,8 +4887,8 @@ function momCalc(sh0,gk,pw,xf,yf,xi,adv){adv=Math.max(-1,Math.min(1,adv||0));con
 function momDefTarget(){const mm=momMem(),W=[.17,.08,.17,.17,.12,.17],k=DIFF>=2?.85:DIFF>=1?.5:0,w=W.map((bw,z)=>bw*(1-k*momShare(mm.gd,z))+.01),t=w.reduce((x,y)=>x+y,0);let q=rnd()*t,z=0;for(;z<5&&q>w[z];z++)q-=w[z];
  const col=z%3,row=z>2?1:0,s=col===0?-1:col===2?1:(rnd()<.5?-1:1);let x=col===1?160+s*rnd()*22:160+s*(32+rnd()*38),y=row?150+rnd()*34:98+rnd()*38;if(DIFF>=1&&rnd()<.1){x=160+(rnd()-.5)*14;y=176+rnd()*8}return[x,y]}
 function momCalcDef(sh0,gk,ex,ey,Tx,Ty,pw,adv){adv=Math.max(-1,Math.min(1,adv||0));const clp=(v,a,b)=>Math.max(a,Math.min(b,v)),gs=()=>(rnd()+rnd()+rnd()-1.5)/.75,GLx=80,GRx=240,GTy=90,GBy=190;
- const sdp=clp((100-eff(sh0))/500,.03,.12)*80*.9;let x1=ex+gs()*sdp*.8,y1=ey+gs()*sdp;
- const gXw=clp(160+(Tx-160)*1.0,GLx+12,GRx-12),low=Ty>GBy-34,rch=clp(1+(eff(gk)-eff(sh0))/250,.8,1.2)*(.92+.2*pw),P={drop:low?1:.12,lean:clp((gXw-160)/80*.1,-.12,.12),side:Math.abs(Tx-gXw)<3?(rnd()<.5?-1:1):(Tx<gXw?-1:1),tx:Tx-gXw,ty:Ty-(GBy+3),reach:clp(rch*(1-.08*adv),.5,1)*(low?.55:1),stick:low?1:0,bl:window.__bl||0};
+ const DD=window.__momDefDec,sdp=clp((100-eff(sh0))/500,.03,.12)*80*.9*(DD?DD.acc:1);let x1=ex+gs()*sdp*.8,y1=ey+gs()*sdp;
+ const gXw=clp(160+(Tx-160)*1.0,GLx+12,GRx-12),low=Ty>GBy-34,rch=clp(1+(eff(gk)-eff(sh0))/250,.8,1.2)*(.92+.2*pw)*(DD?DD.rch:1),P={drop:low?1:.12,lean:clp((gXw-160)/80*.1,-.12,.12),side:Math.abs(Tx-gXw)<3?(rnd()<.5?-1:1):(Tx<gXw?-1:1),tx:Tx-gXw,ty:Ty-(GBy+3),reach:clp(rch*(1-.08*adv),.5,1)*(low?.55:1),stick:low?1:0,bl:window.__bl||0};
  let res,kind=null;
  if(x1<GLx-6||x1>GRx+6||y1<GTy-6||y1>GBy+10)res="miss";
  else if((Math.abs(x1-GLx)<=5||Math.abs(x1-GRx)<=5||Math.abs(y1-GTy)<=5)&&rnd()<.6){res="post";if(Math.abs(x1-GLx)<=5)x1=GLx;else if(Math.abs(x1-GRx)<=5)x1=GRx;else y1=GTy}
@@ -6368,7 +6370,7 @@ function momDecScenario(r,M,S,forceK){const mo=r.mom,pl=mo.play,sh0=pl.shooter,u
  return{title:"Отскок у ворот",text:`Вратарь выбил шайбу в слот. ${me} рядом с ней, соперники бегут к воротам.`,def:0,opts:[
   {t:"Добить сразу",d:"Без подготовки",run:()=>({ok:true,dec:{acc:1.05,gd:.05,rd:.05},msg:"Добиваете с лёта!"})},
   {t:"Подработать и бросить",d:"Можно не успеть",run:()=>{if(rnd()<.55)return{ok:true,dec:{acc:.72,gd:.22,rd:.2},msg:"Шайба под клюшкой — бросок в свободный угол!"};return{ok:false,msg:"Вратарь накрыл шайбу."}}}]}}
-function momDecide(r,M,S,go,skip){window.__momPos=null;let sc=null;try{const mo=r.mom;if(!mo||mo.side!==S.us||rnd()>.65||!M.onIce||!M.onIce[mo.side]){go();return}const kk=momDecKind(r,M);if(kk!=="brk"){momMap(r,M,S,kk,go,skip);return}sc=momDecScenario(r,M,S,"brk")}catch(e){console.error(e);go();return}
+function momDecide(r,M,S,go,skip){window.__momPos=null;window.__momDefDec=null;let sc=null;try{const mo=r.mom;if(!mo||!M.onIce||!M.onIce[mo.side]||rnd()>.95){go();return}if(mo.side!==S.us){momDefMap(r,M,S,go,skip);return}const kk=momDecKind(r,M);if(kk!=="brk"){momMap(r,M,S,kk,go,skip);return}sc=momDecScenario(r,M,S,"brk")}catch(e){console.error(e);go();return}
  const el=document.createElement("div");el.id="momdec";el.style.cssText="position:fixed;inset:0;z-index:10001;background:rgba(5,10,16,.88);display:flex;align-items:center;justify-content:center;padding:12px";
  el.innerHTML=`<div style="width:min(380px,100%);background:#141b22;border:1px solid #2c3a47;border-radius:16px;padding:14px 14px 16px;color:#e8eef3"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:17px">⚡ ${esc(sc.title)}</b><small style="opacity:.7">${M.min}′ · ${M.score[0]}:${M.score[1]}</small></div><p style="margin:8px 0 12px;font-size:14px;line-height:1.4;opacity:.93" id="momdx">${esc(sc.text)}</p><div id="momdo" style="display:grid;gap:8px"></div><div style="height:5px;background:#24303b;border-radius:3px;margin-top:12px;overflow:hidden"><i id="momdt" style="display:block;height:100%;width:100%;background:#b4ff00"></i></div><div style="font-size:11px;opacity:.55;margin-top:6px">Время на решение ограничено</div></div>`;
  document.body.appendChild(el);const box=el.querySelector("#momdo"),bar=el.querySelector("#momdt"),tx=el.querySelector("#momdx");let done=false,t0=performance.now(),raf=0;const LIM=9000;
@@ -6432,4 +6434,45 @@ function momMap(r,M,S,kind,go,skip){const mo=r.mom,pl=mo.play,sh0=pl.shooter,u=M
  el.querySelector("#momdself").onclick=()=>{route=[nodes[0]];dr();finish()};el.querySelector("#momdrst").onclick=()=>{if(done)return;route=[nodes[0]];dr()};
  let tl=performance.now();const tick=()=>{if(done)return;const now=performance.now(),dt=Math.min(.05,(now-tl)/1000);tl=now;const f=1-(now-t0)/LIM;bar.style.width=Math.max(0,f*100)+"%";if(f<=0){route=[nodes[0]];finish();return}const tg=route[route.length-1];for(const q of defs){const dx=tg.x-q.x,dy=tg.y-q.y,d=Math.hypot(dx,dy);if(d>38){q.x+=dx/d*7*dt;q.y+=dy/d*7*dt}}dr();raf=requestAnimationFrame(tick)};dr();raf=requestAnimationFrame(tick);
  window.__momMapDbg={nodes,defs,route:()=>route,risk,finish}}
+
+function momDefMap(r,M,S,go,skip){const mo=r.mom,pl=mo.play,sh0=pl.shooter,side=mo.side,us=S.us,clp=(v,a,b)=>Math.max(a,Math.min(b,v)),J=v=>(rnd()-.5)*v;
+ const ours=M.onIce[us].players.filter(p=>p.pos!=="G").sort((a,b)=>(a.pos==="D"?0:1)-(b.pos==="D"?0:1)||eff(b)-eff(a)).slice(0,3),opps=M.onIce[side].players.filter(p=>p.pos!=="G"&&p!==sh0).sort((a,b)=>(b.pos==="F"?1:0)-(a.pos==="F"?1:0)||eff(b)-eff(a)).slice(0,3);
+ if(!ours.length)throw new Error("no defenders");
+ const cm=(PAL[M.side[us].name]||["#1a6fe0","#fff"])[0],co=(PAL[M.side[side].name]||["#d33","#fff"])[0];
+ const dpos=[[118,128],[204,132],[160,184]],apos=[[165+J(60),214],[88,160],[240,172],[160,126]];
+ const dn=ours.map((p,i)=>({p,x:dpos[i][0]+J(8),y:dpos[i][1]+J(8)})),an=[sh0,...opps].map((p,i)=>({p,x:apos[i][0]+J(8),y:apos[i][1]+J(8),car:i===0})),gl={x:160,y:56};
+ const el=document.createElement("div");el.id="momdec";el.style.cssText="position:fixed;inset:0;z-index:10001;background:rgba(5,10,16,.9);display:flex;align-items:center;justify-content:center;padding:10px";
+ el.innerHTML=`<div style="width:min(360px,100%);background:#141b22;border:1px solid #2c3a47;border-radius:16px;padding:12px 12px 14px;color:#e8eef3"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">🛡 Оборона</b><small style="opacity:.7">${M.min}′ · ${M.score[0]}:${M.score[1]}</small></div><p id="momdx" style="margin:6px 0 8px;font-size:13px;line-height:1.35;opacity:.92">${esc(mo.why||"Соперник в атаке")}. Ведите пальцем от своего игрока к сопернику: к игроку с шайбой — прессинг, к остальным — опека.</p><canvas id="mommap" width="320" height="360" style="width:100%;border-radius:12px;touch-action:none;display:block"></canvas><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="momdok" style="flex:1">Готово</button><button class="btn ghost" id="momdrst" style="flex:1">Сбросить</button></div><div style="height:5px;background:#24303b;border-radius:3px;margin-top:10px;overflow:hidden"><i id="momdt" style="display:block;height:100%;width:100%;background:#ff8a80"></i></div><div style="font-size:11px;opacity:.6;margin-top:6px">Красные % — шанс гола у каждого соперника. Опека снижает его. Нападающие приближаются к воротам.</div></div>`;
+ document.body.appendChild(el);const cv=el.querySelector("#mommap"),c=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=320*dpr;cv.height=360*dpr;c.setTransform(dpr,0,0,dpr,0,0);const bar=el.querySelector("#momdt"),tx=el.querySelector("#momdx");
+ const asg=ours.map(()=>-1);window.__momDefDbg={dn,an,asg};let dragI=-1,cur=null,done=false,t0=performance.now(),tl=t0,raf=0;const LIM=12000;
+ const rr=(x,y,w,h,q)=>{c.beginPath();c.moveTo(x+q,y);c.arcTo(x+w,y,x+w,y+h,q);c.arcTo(x+w,y+h,x,y+h,q);c.arcTo(x,y+h,x,y,q);c.arcTo(x,y,x+w,y,q);c.closePath()};
+ const cov=j=>asg.some((a,i)=>a===j&&j>0),threat=j=>{const n=an[j],dxm=n.x-160,dym=Math.max(8,n.y-40),dg=Math.hypot(dxm,dym),deg=Math.atan2(Math.abs(dxm),dym)*180/Math.PI,nr=clp((230-dg)/190,0,1);let nd=1e9;for(const d of dn)nd=Math.min(nd,Math.hypot(d.x-n.x,d.y-n.y));const open=clp(nd/55,0,1),close=clp((deg-25)/50,0,1);let q=clp(.05+.22*nr+.1*open-.1*close+(eff(n.p)-70)/450,.02,.55);if(cov(j))q*=.4;if(j===0&&asg.some(a=>a===0))q*=.8;return q};
+ const near=(x,y,n)=>Math.hypot(x-n.x,y-n.y)<20;
+ const dr=()=>{c.clearRect(0,0,320,360);const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,"#f6fbff");g.addColorStop(1,"#e4eef8");c.fillStyle=g;c.fillRect(0,0,320,360);
+  c.strokeStyle="#d9626f";c.lineWidth=2;c.beginPath();c.moveTo(0,40);c.lineTo(320,40);c.stroke();c.strokeStyle="#2f6fd0";c.lineWidth=5;c.beginPath();c.moveTo(0,338);c.lineTo(320,338);c.stroke();
+  for(const x of[80,240]){c.strokeStyle="#d9626f";c.lineWidth=1.5;c.beginPath();c.arc(x,150,50,0,6.3);c.stroke();c.fillStyle="#d9626f";c.beginPath();c.arc(x,150,4,0,6.3);c.fill()}
+  c.fillStyle="rgba(120,185,235,.6)";c.strokeStyle="#d9626f";c.lineWidth=1.5;c.beginPath();c.arc(160,40,30,0,Math.PI);c.closePath();c.fill();c.stroke();c.fillStyle="#fff";c.strokeStyle="#5b6a7e";c.lineWidth=1.2;c.fillRect(138,20,44,20);c.strokeRect(138,20,44,20);
+  const P=(x,y,col,num,ring)=>{c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(x+2,y+3,13,10,0,0,6.3);c.fill();c.fillStyle=col;c.strokeStyle="#0d1420";c.lineWidth=2;c.beginPath();c.arc(x,y,12,0,6.3);c.fill();c.stroke();if(ring){c.strokeStyle=ring;c.lineWidth=2.5;c.beginPath();c.arc(x,y,17,0,6.3);c.stroke()}c.fillStyle=lum(col)>150?"#101820":"#fff";c.font="800 10px Arial";c.textAlign="center";c.fillText(num,x,y+3.5)};
+  P(gl.x,gl.y,cm,"В","#556");
+  asg.forEach((a,i)=>{if(a<0)return;const d=dn[i],t=an[a],car=a===0,col=car?"#ff7a3a":"#2f6fd0";c.strokeStyle=col;c.lineWidth=3.5;c.setLineDash(car?[]:[8,5]);c.beginPath();c.moveTo(d.x,d.y);c.lineTo(t.x,t.y);c.stroke();c.setLineDash([]);c.fillStyle=col;c.font="800 10px Arial";c.textAlign="center";c.fillText(car?"ПРЕССИНГ":"ОПЕКА",(d.x+t.x)/2+10,(d.y+t.y)/2-6)});
+  if(dragI>=0&&cur){c.strokeStyle="rgba(30,60,110,.7)";c.lineWidth=3;c.setLineDash([7,5]);c.beginPath();c.moveTo(dn[dragI].x,dn[dragI].y);c.lineTo(cur.x,cur.y);c.stroke();c.setLineDash([])}
+  an.forEach((n,j)=>{P(n.x,n.y,co,String(n.p.num||""),n.car?"#ffd34e":(cov(j)?"#2f6fd0":null));const q=threat(j),t=Math.round(q*100)+"%";c.font="800 10px Arial";const w=c.measureText(t).width+8;c.fillStyle=q>.3?"#d63a3a":q>.17?"#e6a817":"#27ae60";rr(n.x-w/2,n.y-34,w,13,6);c.fill();c.fillStyle="#fff";c.textAlign="center";c.fillText(t,n.x,n.y-24)});
+  dn.forEach((n,i)=>{P(n.x,n.y,cm,String(n.p.num||""),asg[i]>=0?"#7fe3ff":null)});
+  const c0=an[0];c.fillStyle="#0c0f14";c.beginPath();c.arc(c0.x+14,c0.y-10,4,0,6.3);c.fill();c.strokeStyle="#fff";c.lineWidth=1;c.stroke();
+  c.fillStyle="#12304f";c.font="700 10px Arial";c.textAlign="left";dn.concat(an).forEach(n=>c.fillText(momNm(n.p),n.x-14,n.y+25))};
+ const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*320/b.width,y:(e.clientY-b.top)*360/b.height}};
+ const finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);el.querySelector("#momdok").disabled=true;let msg="",abort=false,decx={acc:1,rch:1};
+  const pi=asg.findIndex(a=>a===0);
+  if(pi>=0){const q=clp(.4+(eff(dn[pi].p)-eff(sh0))/220,.15,.7);if(rnd()<q){abort=true;msg=`${momNm(dn[pi].p)} вышел в прессинг и отобрал шайбу!`}else{decx.acc*=.92;decx.rch*=.92;msg=`${momNm(sh0)} обыграл ${momNm(dn[pi].p)}. `}}
+  if(!abort){const w=an.map((n,j)=>Math.max(.02,threat(j))*(j===0?1.15:1)),tot=w.reduce((a,b)=>a+b,0);let q=rnd()*tot,k=0;for(;k<w.length-1&&q>w[k];k++)q-=w[k];const sp=an[k].p;
+   if(k>0){try{momRoute(r,[sh0,sp])}catch(e){console.error(e)}msg+=`Пас на ${momNm(sp)} — он бросает.`}else msg+=`${momNm(sh0)} бросает.`;
+   const cv_=cov(k),op=clp(1-(Math.min(...dn.map(d=>Math.hypot(d.x-an[k].x,d.y-an[k].y)))/55),0,1);decx.acc*=cv_?1.25:.92+.1*op;decx.rch*=cv_?1.12:.96;if(cv_)msg+=" Опека мешает.";else msg+=" Он свободен.";window.__momDefDec=decx}
+  tx.innerHTML=`<b style="color:${abort?"#b4ff00":"#ffb74d"}">${esc(msg)}</b>`;
+  setTimeout(()=>{try{el.remove()}catch(_){}if(abort){try{momAbort(M,r)}catch(e){console.error(e)}window.__momDefDec=null;skip()}else go()},1600)};
+ cv.addEventListener("pointerdown",e=>{if(done)return;const p=pos(e);const i=dn.findIndex(n=>near(p.x,p.y,n));if(i<0)return;dragI=i;cur=p;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();dr()});
+ cv.addEventListener("pointermove",e=>{if(dragI<0||done)return;cur=pos(e);dr()});
+ const up=e=>{if(dragI<0||done)return;const p=pos(e),j=an.findIndex(n=>near(p.x,p.y,n));if(j>=0)asg[dragI]=j;dragI=-1;cur=null;dr()};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",()=>{dragI=-1;cur=null;dr()});
+ el.querySelector("#momdok").onclick=finish;el.querySelector("#momdrst").onclick=()=>{if(done)return;asg.fill(-1);dr()};
+ const tick=()=>{if(done)return;const now=performance.now(),dt=Math.min(.05,(now-tl)/1000);tl=now;const f=1-(now-t0)/LIM;bar.style.width=Math.max(0,f*100)+"%";if(f<=0){finish();return}for(let j=1;j<an.length;j++){const n=an[j];n.y=Math.max(100,n.y-5*dt);n.x+=(160-n.x)*.02*dt}dr();raf=requestAnimationFrame(tick)};dr();raf=requestAnimationFrame(tick)}
 </script></body></html>
