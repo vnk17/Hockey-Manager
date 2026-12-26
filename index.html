@@ -2029,7 +2029,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.80.2",APP_BUILD="26.12.2026 · 16:05 МСК";
+const APP_VER="0.80.3",APP_BUILD="26.12.2026 · 16:35 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2221,7 +2221,7 @@ function runMatch(info){
  const SP=[.8,1.6,3.2],SPN=["низкая","средняя","высокая"],SOS=[.45,.7,1];
  const setSpd=()=>{[0,1,2].forEach(k=>{$("spd"+k).className=k===S.speed?"on":""})};[0,1,2].forEach(k=>{$("spd"+k).onclick=()=>{if(S.end)return;S.speed=k;setSpd()}});setSpd();
  const feed=$("feed");S.say=t=>{};
- const addFeed=e=>{const d=document.createElement("div");d.innerHTML=`${logoN(e.team,16)} <span class="fm">${e.m}'</span> <b>${esc(e.scorer)}</b>${e.ass.length?` <small>(${esc(e.ass.join(", "))})</small>`:""}${e.en?` <small>· в пустые ворота</small>`:""}${e.zone?` <small style="opacity:.75">· ${SQ_L[e.zone]||""}</small>`:""}${e.xg!=null?` <small style="opacity:.75">· xG ${(+e.xg).toFixed(2)}</small>`:""}${e.pp?` <span class="gtag pp">гол в большинстве</span>`:e.sh?` <span class="gtag sh">гол в меньшинстве</span>`:""}`;feed.appendChild(d);feed.scrollTop=feed.scrollHeight};
+ const addFeed=e=>{const d=document.createElement("div");d.innerHTML=`${logoN(e.team,16)} <span class="fm">${e.m}'</span> <b>${esc(e.scorer)}</b>${e.ass.length?` <small>(${esc(e.ass.join(", "))})</small>`:""}${e.en?` <small>· в пустые ворота</small>`:""}${e.pp?` <span class="gtag pp">гол в большинстве</span>`:e.sh?` <span class="gtag sh">гол в меньшинстве</span>`:""}`;feed.appendChild(d);feed.scrollTop=feed.scrollHeight};
  const setScore=()=>{$("sa").textContent=S.score[0];$("sb").textContent=S.score[1]};
  const lab=()=>{if(!$("per"))return;const gm=S.gm;let per,rem;if(gm<60){per=(Math.floor(gm/20)+1)+"-й ПЕРИОД";rem=20-(gm%20)}else{per="ОВЕРТАЙМ";rem=Math.max(0,info.po?20-((gm-60)%20):5-(gm-60))}
   $("per").textContent=per;const mm=Math.floor(rem),ss=Math.floor((rem-mm)*60)%60;$("clk").textContent=String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0")};
@@ -2298,7 +2298,7 @@ function runMatch(info){
   S.carrier=p;if(t<.58){if(play.rebound&&j===1&&z-j<.45)return lerp([side?GL+17:GR-17,CY],dest,(z-j)/.45);return lerp(j?loc(chain[j-1]):S.origin,dest,(z-j)/.48)}
   if(!play.shot)return loc(play.shooter);S.carrier=null;return lerp(loc(play.shooter),[side?GL+(S.r.goal?-5:17):GR-(S.r.goal?-5:17),CY+(S.r.goal?6:23)*play.wing],(t-.58)/.17)};
  function doGoal(){S.gdone=true;const e=S.r.goal;if(!e)return;try{fxGoal(e)}catch(_){}S.score[e.side]++;addFeed(e);setScore();
-  over("ГОЛ!",e.scorer+" • "+e.team+(e.ass.length?"\nассистенты: "+e.ass.join(", "):"")+(e.en?"\nв пустые ворота":e.pp?"\nгол в большинстве":e.sh?"\nгол в меньшинстве":"")+(e.zone?"\n"+(SQ_L[e.zone]||""):"")+(e.xg!=null?"\nxG момента: "+(+e.xg).toFixed(2):""),"#b4ff00",2400);
+  over("ГОЛ!",e.scorer+" • "+e.team+(e.ass.length?"\nассистенты: "+e.ass.join(", "):"")+(e.en?"\nв пустые ворота":e.pp?"\nгол в большинстве":e.sh?"\nгол в меньшинстве":""),"#b4ff00",2400);
   const now=performance.now();S.celebrate=now+2400;S.cside=e.side;S.hold=now+2400;S.after="goal";S.lamp=[e.side,now+2400];
   if(e.side===0)for(let i=0;i<70;i++)S.parts.push({x:S.puck[0],y:S.puck[1],vx:(rnd()-.5)*8,vy:-1-rnd()*7,l:35+rnd()*25,c:pick(["#b4ff00","#fff","#ff8a00",pc(a)])});
   else for(let i=0;i<38;i++)S.parts.push({x:CX+135+rnd()*200,y:10+rnd()*24,vx:(rnd()-.5)*3,vy:-.5+rnd()*2.5,l:30+rnd()*25,c:pick([pc(b),"#fff",c2b])})}
