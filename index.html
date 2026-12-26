@@ -734,12 +734,12 @@ function matchStep(M){
    attempt();if(!out.goal&&!empty&&rnd()<.055){const next=pick(M.onIce[i].players.filter(p=>p!==play.shooter&&p.pos==="F").concat(M.onIce[i].players.filter(p=>p!==play.shooter)));play.chain=[play.shooter,next];play.shooter=next;play.rebound=true;_rb=true;attempt()}}}
  for(let i=0;i<2&&!out.goal;i++)if(M.pull[i]&&rnd()<.11){const j=1-i,play=possession(M,j,adv[j],true);play.shot=true;M.shots[j]++;play.shooter.sh=(play.shooter.sh||0)+1;xgAdd(M,j,play.shooter,null,.7);M.curXg=.7;resolve(j,play,true)}
  for(let i=0;i<2;i++){const P=M.P[i],ta=tacOf(M,i),lam=.36*Math.exp(.35*tn(ta.press)+.15*tn(ta.tempo)+.1*tn(ta.defence));
-  if(rnd()<lam){const h=pick(M.onIce[i].players);h.ht=(h.ht||0)+1;M.hits[i]++}}
+  if(rnd()<lam*keyK(M)){const h=pick(M.onIce[i].players);h.ht=(h.ht||0)+1;M.hits[i]++}}
  if(out.goal){const gi=out.goal.side;if(adv[gi]>0){M.ppg[gi]++;out.goal.pp=true;if(M.lastS)M.lastS.ppg=(M.lastS.ppg||0)+1;const q=M.box[1-gi],first=q.reduce((u,v)=>u.left<=v.left?u:v);if(first.left>2)first.left=3;else q.splice(q.indexOf(first),1)}else if(adv[gi]<0)out.goal.sh=true}
  for(let i=0;i<2;i++){M.box[i].forEach(x=>x.left--);M.box[i]=M.box[i].filter(x=>x.left>0)}
  if(m<=59)for(let i=0;i<2;i++){const ta=tacOf(M,i),P=M.P[i];if(M.box[i].length>=2)continue;
   const lam=.040*Math.exp(.30*tn(ta.press)+.12*tn(ta.tempo))*(M.playoff?.9:1)*(adv[i]<0?(PKS[styOf(M,i).pk]||PKS.std).pen:1);
-  if(rnd()<lam){const cand=[...P.fl.flat(),...P.dl.flat()].filter(p=>!M.box[i].some(x=>x.p===p));
+  if(rnd()<lam*keyK(M)){const cand=[...P.fl.flat(),...P.dl.flat()].filter(p=>!M.box[i].some(x=>x.p===p));
    const w=cand.map(p=>(p.pos==="D"?1.15:1)*(1+Math.min(.6,(p.ht||0)/200))*(1.4-Math.min(.5,Math.max(0,(p.ovr-50)/100))));
    const pl=wchoice(cand,w),dur=rnd()<.09?4:2;
    M.box[i].push({p:pl,left:dur,dur,pos:pl.pos});pl.pim=(pl.pim||0)+dur;M.pim[i]+=dur;M.ppo[1-i]+=dur/2}}
@@ -2030,7 +2030,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="0.82.1",APP_BUILD="26.12.2026 · 23:40 МСК";
+const APP_VER="0.83.0",APP_BUILD="27.12.2026 · 00:30 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -2526,6 +2526,7 @@ function mailCard(m){
  const chatB=m.chatFail?"":`<button class="mb chb" onclick="chatOpen(${m.id})">💬 Чат</button>`;
  let head,body="",acts="";
  if(m.kind==="info"){head=`<span class="mcav">👔</span><b>Руководство</b><small>${esc(m.sub)}</small>`;body=boardBody(m);acts=b("ok","Понятно")}
+ else if(m.kind==="mot"){head=`<span class="mcav">🗣</span><b>${esc(m.name)}</b><small>разговор с игроком</small>`;body=esc(m.text);acts=m.opts.map((o,k)=>b(o[0],o[1],k===0?"":"ghost")).join("")}
  else if(m.kind==="offer"){head=`<span class="mcav">${logoN(m.club,28)}</span><b>${esc(m.club)}</b><small>предложение клуба</small>`;body=`Клуб «${esc(m.club)}» приглашает вас на пост главного тренера.${m.lg||m.tag?`<br>${offerLine(m)}`:""}<br>Цель: ${esc(m.goal||m.rank+"-е место")}, бюджет ${m.bud} тыс.$. Можно принять или отказаться. Шайбы для этого не требуются.`;acts=b("ok","Принять")+b("no","Отказаться","ghost")}
  else if(m.kind==="fin"){
   if(m.sub==="ad"){head=`<span class="mcav">💼</span><b>${esc(m.who)}</b><small>реклама</small>`;body=`Предлагают разместить свой логотип на бортах и в эфире арены на несколько матчей. Разовая выплата — <b class="pos">${m.amt} тыс.$</b>.`;acts=b("ok","Согласиться")+b("no","Отказаться","ghost")}
@@ -2553,7 +2554,7 @@ function renderMail(){if(UI.chat){const m=(G.mail||[]).find(x=>x.id===UI.chat);i
 function mailDone(m,res,toastTxt){m.st="done";m.res=res;save();render(true);renderMail();if(toastTxt)toast(toastTxt)}
 function unh(p,d){p.unh=(p.unh||0)+(d==null?1:d)}
 function toStart(p){const L=me().p[p.pos],n=STARTERS[p.pos],i=L.indexOf(p);if(i<0||i<n)return null;let j=0;for(let k=1;k<n;k++)if(L[k].ovr<L[j].ovr)j=k;const out=L[j];[L[i],L[j]]=[L[j],L[i]];return out}
-function mailAct(id,act){const m=(G.mail||[]).find(x=>x.id===id);if(!m||m.st!=="open")return;if(m.kind==="offer")return offerAct(m,act);
+function mailAct(id,act){const m=(G.mail||[]).find(x=>x.id===id);if(!m||m.st!=="open")return;if(m.kind==="offer")return offerAct(m,act);if(m.kind==="mot")return motAct(m,act);
  if(m.kind==="info"){m.st="done";m.res=m.text;save();render(true);renderMail();return}
  if(m.kind==="fin"&&m.sub==="div")return divAct(m,act);if(m.kind==="fin"){
   if(m.sub==="ad"){if(act==="ok"){G.budget+=m.amt;finOne(G,`Реклама: ${m.who}`,m.amt);return mailDone(m,`Реклама «${m.who}»: +${m.amt} тыс.$`,"+"+m.amt+" тыс.$")}return mailDone(m,"Вы отказались")}
@@ -6781,9 +6782,9 @@ function openRumors(){const R=G.rum||[],ov=$("ov"),tx=r=>r.ty==="out"?`${esc(r.n
 const fanOf=G_=>G_.fan||(G_.fan={m:55,u:50,log:[]});
 const fanFill=G_=>{const f=fanOf(G_);return(f.m-55)/45*.04+(f.u-50)/50*.015};
 function fanLog(f,t){f.log.unshift(seasonLabel(G)+": "+t);f.log=f.log.slice(0,6)}
-function fanRes(G_,a,b,ga,gb,ot,po){if(a!==G_.user&&b!==G_.user)return;const f=fanOf(G_),home=a===G_.user,my=home?ga:gb,op=home?gb:ga,w=my>op,k=po?1.5:1;
+function fanRes(G_,a,b,ga,gb,ot,po){if(a!==G_.user&&b!==G_.user)return;const f=fanOf(G_),home=a===G_.user,my=home?ga:gb,op=home?gb:ga,w=my>op,ki=(typeof keyInfo==="function"&&!po)?keyInfo(a,b):null,k=(po?1.5:1)*(ki?(ki.kind==="derby"?2:1.4):1);
  f.m=clamp(f.m+(w?1.2:ot?-.4:-1.2)*k*(home?1.3:.8),0,100);f.u=clamp(f.u+(w?.5:-.5)*k+(home&&G_.price>BASEP*1.15?-(G_.price/BASEP-1.1)*3:0),0,100);
- f.st=w?Math.max(1,(f.st||0)+1):Math.min(-1,(f.st||0)-1);if(f.st===-4&&!f.ev3){f.ev3=1;fanLog(f,"четыре поражения подряд: трибуны свистят");boardMail(G_,"Болельщики","Четыре поражения подряд. Трибуны недовольны, заполняемость падает.")}if(f.st>0)f.ev3=0}
+ f.st=w?Math.max(1,(f.st||0)+1):Math.min(-1,(f.st||0)-1);if(f.st===-4&&!f.ev3){f.ev3=1;fanLog(f,"четыре поражения подряд: трибуны свистят");boardMail(G_,"Болельщики","Четыре поражения подряд. Трибуны недовольны, заполняемость падает.")}if(f.st>0)f.ev3=0;if(ki&&ki.kind==="derby"&&home){if(w){f.u=clamp(f.u+1.5,0,100);fanLog(f,"победа в дерби дома: трибуны в восторге")}else fanLog(f,"поражение в дерби дома: трибуны недовольны")}}
 {const _rc9b=record;record=function(g,a,b,ga,gb,ot){_rc9b.apply(this,arguments);try{if(g===G)fanRes(g,a,b,ga,gb,ot,false)}catch(e){}}}
 {const _sr9b=serRecord;serRecord=function(s,home,ga,gb,ot){_sr9b.apply(this,arguments);try{const o=home===s.a?s.b:s.a;fanRes(G,home,o,ga,gb,ot,true)}catch(e){}}}
 {const _fs9b=finishSeason;finishSeason=function(G_){const r=_fs9b(G_);try{const f=fanOf(G_),res=GSTAGES.indexOf(G_.post.results[G_.user]||"Не попал в плей-офф");if(f.m<35&&res<=2){addTrust(G_,-3);fanLog(f,"давление трибун: доверие −3%")}else if(f.m>75&&res>=3){addTrust(G_,2);fanLog(f,"полные трибуны поддержали команду: доверие +2%")}
@@ -6797,4 +6798,46 @@ function roleTag(p){try{if(p.pos!=="F"||!G||!G.teams[G.user]||!G.teams[G.user].p
 function setRoleP(id,r){const p=G.teams[G.user].p.F.find(x=>x.id===id);if(!p)return;p.role=r||null;save();render(true);renderP()}
 {const _rp=renderP;renderP=function(){_rp();try{const f=PD&&G.teams[G.user].p.F.find(x=>x.id===PD);if(!f)return;const r=roleOf(f),h=$("pd").querySelector("h4");if(!h)return;const d=document.createElement("div");d.innerHTML=`<h4>Роль</h4><div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">${[[null,"Универсал"],["sn","Снайпер"],["pm","Плеймейкер"],["tk","Силовой"],["pp","Большинство"]].map(([k,l])=>`<button class="btn ${r===k?"big":"ghost"}" style="padding:7px 11px;font-size:12.5px" onclick="setRoleP(${f.id},${k?`'${k}'`:"null"})">${l}</button>`).join("")}</div><p class="muted sm" style="margin:8px 0 0">${r?ROLES[r][0]+": "+ROLES[r][1]:"Без особой роли"}</p></div>`;h.parentNode.insertBefore(d,h)}catch(e){console.error(e)}}}
 (function(){const st=document.createElement("style");st.textContent=`i.rl{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 4px;border-radius:6px;margin-left:4px;background:rgba(180,255,0,.16);color:#b4ff00;vertical-align:1px}`;document.head.appendChild(st)})();
+
+/* ===== v0.83.0: дерби, фарм-подсказки, мотивация игроков ===== */
+const keyK=M=>{const k=M&&M.key;return k?(k.kind==="derby"?1.3:1.1):1};
+function benchYoung(){const T=G.teams[G.user],out=[];for(const pos of["F","D","G"]){const st=pos==="F"?12:pos==="D"?6:1;T.p[pos].forEach((p,i)=>{if(i>=st&&p.age<=22&&!(p.inj>0))out.push(p)})}return out}
+function farmDownMany(ids){const f=farmInfo();if(!f)return;let n=0;for(const id of ids){const T=me(),p=all_(T).find(x=>x.id===id);if(!p||all_(f.ft).length>=MAXR||!canRemove(T,p))continue;farmMove(id,false);n++}toast(n?`В фарм отправлено: ${n}`:"Никого не удалось отправить")}
+function farmAdvice(){try{const f=farmInfo();if(!f)return"";const T=me(),by=benchYoung().filter(p=>canRemove(T,p)),up=[];
+ for(const pos of["F","D","G"]){const st=pos==="F"?12:pos==="D"?6:1,S=T.p[pos].slice(0,st).filter(p=>!(p.inj>0));if(!S.length)continue;const w=S.reduce((a,p)=>Math.min(a,p.ovr),99),inj=T.p[pos].slice(0,st).filter(p=>p.inj>0).length;all_(f.ft).filter(p=>p.pos===pos&&!(p.inj>0)&&(p.ovr>=w+2||inj>0&&p.ovr>=w-4)).slice(0,3).forEach(p=>up.push([p,inj>0?"травмы в основе":"сильнее слабейшего в основе"]))}
+ const row=(p,btn,t)=>`<div class="prg"><span class="prgi" style="font-size:12px;font-weight:800">${p.pos}</span><div class="grow"><b>${esc(short(p.n))}</b><small>${p.age} л. · рейтинг ${p.ovr}${t?" · "+esc(t):""}</small></div>${btn}</div>`;
+ return `<div class="spl"><div class="sph"><b>Подсказки по фарму</b></div><small>Молодые игроки до 22 лет вне стартовых звеньев почти не играют. В фарме они выходят в каждом матче и по итогам сезона получают прибавку к росту.</small></div>
+ <h4>Молодые на скамейке${by.length?` (${by.length})`:""}</h4>${by.length?by.map(p=>row(p,`<button class="mb ghost" onclick="farmDown(${p.id})">В фарм</button>`,"не играет")).join("")+`<button class="btn big" style="margin:6px 0" onclick="farmDownMany([${by.map(p=>p.id).join(",")}])">Отправить всех в фарм</button>`:`<p class="muted sm" style="margin:2px 4px">Таких игроков нет.</p>`}
+ <h4>Готовы к вызову</h4>${up.length?up.map(([p,t])=>row(p,`<button class="mb" onclick="farmUp(${p.id})">В основу</button>`,t)).join(""):`<p class="muted sm" style="margin:2px 4px">Пока никто не сильнее игроков основы.</p>`}`}catch(e){return""}}
+{const _sf=screenFarm;screenFarm=function(){return farmAdvice()+_sf()}}
+/* мотивация */
+function motiv(p){try{const T=G.teams[G.user];if(!T||!T.p[p.pos]||T.p[p.pos].indexOf(p)<0)return null;const top=[...all_(T)].sort((a,b)=>b.ovr-a.ovr).slice(0,3);
+ if(top.includes(p)&&p.age<=34)return{k:"star",t:"Хочет зарплату",d:"звезда: ждёт достойный контракт"};if(p.age>=30)return{k:"vet",t:"Хочет титул",d:"ветеран: хочет бороться за трофеи"};if(p.age<=23)return{k:"young",t:"Хочет играть",d:"молодой: нужно игровое время"}}catch(e){}return null}
+{const _em=extMood;extMood=function(G_,p){const r=_em(G_,p);try{const m=motiv(p);if(m){const T=G_.teams[G_.user],st=standings(G_).findIndex(x=>x.name===G_.user)+1;let d=0,t="";
+ if(m.k==="vet"){d=st&&st<=4?7:st>=9?-9:0;t=d>0?"Ветеран: клуб борется за титул":d<0?"Ветеран: клуб далёк от титула":""}
+ else if(m.k==="young"){const i=T.p[p.pos].indexOf(p),sv=i<STARTERS[p.pos];d=sv?6:-10;t=sv?"Молодой: играет много":"Молодой: хочет играть больше"}
+ else{const fair=salary(p)*1.1;d=p.sal>=fair?6:p.sal<fair*.85?-10:-2;t=d>0?"Звезда: зарплата устраивает":"Звезда: хочет больше денег"}
+ if(d){r.f.push([t,d]);r.v=Math.max(15,Math.min(95,r.v+d))}}}catch(e){}return r}}
+function motTick(G_){try{if(G_.phase!=="regular"||G_.round<4||rnd()>.2)return;G_.motN=G_.motN||{s:-1,n:0};if(G_.motN.s!==G_.season)G_.motN={s:G_.season,n:0};if(G_.motN.n>=4)return;
+ if((G_.mail||[]).some(m=>m.kind==="mot"&&m.st==="open"))return;const T=G_.teams[G_.user],cl_=clock(G_),st=standings(G_).findIndex(x=>x.name===G_.user)+1,n=Object.keys(G_.teams).length,all=all_(T).filter(p=>p.mt!==G_.season&&!(p.inj>0));let rec=null;const r0=rnd();
+ const young=benchYoung().filter(p=>p.mt!==G_.season),stars=all.filter(p=>motiv(p)&&motiv(p).k==="star"&&p.sal<salary(p)*1.1),vets=all.filter(p=>motiv(p)&&motiv(p).k==="vet"&&p.ovr>=60&&st>Math.ceil(n*.4)&&G_.round>=12);
+ if(r0<.4&&young.length){const p=pick(young);rec={t:"young",pid:p.id,name:p.n,text:`${p.n} (${p.age} л., рейтинг ${p.ovr}) не выходит на лёд и просит играть. Что ответите?`,opts:[["a","Дать место в звене"],["b","Отправить в фарм"],["c","Объяснить, что нужно ждать"]]}}
+ else if(r0<.7&&stars.length){const p=pick(stars);rec={t:"star",pid:p.id,name:p.n,text:`${p.n} (рейтинг ${p.ovr}) считает, что получает меньше, чем заслуживает, и просит повышения зарплаты на 20%.`,opts:[["a","Повысить зарплату на 20%"],["b","Отказать"]]}}
+ else if(vets.length){const p=pick(vets);rec={t:"vet",pid:p.id,name:p.n,text:`${p.n} (${p.age} л.) недоволен местом клуба в таблице (${st}-е) и хочет бороться за титул.`,opts:[["a","Поговорить как капитан"],["b","Пообещать выйти в 1/2 финала"],["c","Отмахнуться"]]}}
+ if(!rec)return;const pl=all_(T).find(x=>x.id===rec.pid);if(pl)pl.mt=G_.season;G_.mid=(G_.mid||0)+1;G_.mail.push(Object.assign({id:G_.mid,kind:"mot",st:"open",sub:"mot",exp:cl_+10},rec));G_.motN.n++;toast("✉️ "+rec.name+" просит разговора")}catch(e){console.error(e)}}
+{const _sr9c=stepRound;stepRound=function(G_){const r=_sr9c(G_);try{motTick(G_)}catch(e){}return r}}
+function motAct(m,act){const T=G.teams[G.user],p=all_(T).find(x=>x.id===m.pid);if(!p)return mailDone(m,"Игрок уже не в клубе");let res="";
+ if(m.t==="young"){if(act==="a"){const pos=p.pos,st=pos==="F"?12:pos==="D"?6:1,L=T.p[pos],cand=L.slice(0,st).map((q,i)=>[q,i]).sort((a,b)=>a[0].ovr-b[0].ovr)[0];if(cand){const j=L.indexOf(p),i=cand[1];[L[i],L[j]]=[L[j],L[i]];p.mood=Math.min(5,(p.mood||0)+2);res=short(p.n)+" вышел в стартовое звено. Игрок доволен, но "+short(cand[0].n)+" пересел на скамейку."}else res="Свободных мест в звеньях нет."}
+  else if(act==="b"){if(farmInfo()&&canRemove(T,p)&&all_(farmInfo().ft).length<MAXR){farmMove(p.id,false);res=short(p.n)+" отправлен в фарм набираться игровой практики."}else{p.mood=(p.mood||0)-1;res="Отправить в фарм не получилось: игрок разочарован."}}
+  else{if(rnd()<.55){p.mood=(p.mood||0)-1;res=short(p.n)+" согласился подождать."}else{p.mood=(p.mood||0)-2;p.sulk=4;p.unh=(p.unh||0)+1;res=short(p.n)+" обиделся: ждать он не хочет."}}}
+ else if(m.t==="star"){if(act==="a"){p.sal=Math.round(p.sal*1.2*10)/10;p.mood=Math.min(5,(p.mood||0)+2);p.unh=0;res=short(p.n)+" доволен: зарплата теперь "+p.sal+"."}else{p.mood=(p.mood||0)-2;p.unh=(p.unh||0)+1;if(rnd()<.4){p.sulk=5;res=short(p.n)+" недоволен отказом и играет вполсилы."}else res=short(p.n)+" принял отказ, но обиду запомнил."}}
+ else{if(act==="a"){if(rnd()<.7){p.mood=Math.min(5,(p.mood||0)+1);res="Разговор помог: "+short(p.n)+" успокоился."}else{p.mood=(p.mood||0)-1;res="Разговор не убедил ветерана."}}
+  else if(act==="b"){p.prom={s:G.season,need:3};p.mood=Math.min(5,(p.mood||0)+2);res="Вы пообещали выйти в 1/2 финала. Если не выполните, ветеран разочаруется."}
+  else{p.mood=(p.mood||0)-2;p.unh=(p.unh||0)+1;res=short(p.n)+" недоволен: его просто отмахнулись."}}
+ mailDone(m,res)}
+{const _fs9c=finishSeason;finishSeason=function(G_){const r=_fs9c(G_);try{const idx=GSTAGES.indexOf((G_.post&&G_.post.results[G_.user])||"Не попал в плей-офф");for(const p of all_(G_.teams[G_.user])){if(p.prom&&p.prom.s===G_.season){if(idx>=p.prom.need){p.mood=Math.min(5,(p.mood||0)+2);boardMail(G_,"Раздевалка","Обещание выполнено: "+short(p.n)+" доволен.")}else{p.mood=(p.mood||0)-3;p.unh=(p.unh||0)+1;boardMail(G_,"Раздевалка","Обещание не выполнено: "+short(p.n)+" разочарован.")}p.prom=null}}}catch(e){console.error(e)}return r}}
+{const _rp3=renderP;renderP=function(){_rp3();try{const f=PD&&all_(G.teams[G.user]).find(x=>x.id===PD);if(!f)return;const m=motiv(f),h=$("pd").querySelector("h4");if(!m||!h)return;const em=extMood(G,f),d=document.createElement("div");d.innerHTML=`<h4>Мотивация</h4><div class="card"><b>${m.t}</b><p class="muted sm" style="margin:4px 0 0">${m.d}. Готовность продлить контракт: ${em.v}%.</p></div>`;h.parentNode.insertBefore(d,h)}catch(e){console.error(e)}}}
+
+{const _ns10=newSeason;newSeason=function(G_){const fg=[];try{const f=farmInfo();if(f)for(const p of all_(f.ft)){if(p.age<=23&&(p.gp||0)>=20){const gv=growth(G_,p,G_.teams[G_.user]);fg.push([p.id,Math.max(0,Math.round(gv.d))])}}}catch(e){}
+ const r=_ns10(G_);try{const f=fg.length&&farmInfo();if(f)for(const [id,d] of fg){const p=all_(f.ft).find(x=>x.id===id);if(p&&d>0){p.ovr=Math.min(94,p.ovr+d);p.dv=(p.dv||0)+d;p.dvw=(p.dvw?p.dvw+", ":"")+"игровая практика в фарме"}}}catch(e){}return r}}
 </script></body></html>
