@@ -2046,7 +2046,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="1.5.1",APP_BUILD="29.12.2026 · 15:44 МСК";
+const APP_VER="1.5.2",APP_BUILD="29.12.2026 · 15:54 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -8961,7 +8961,7 @@ bcard=function(p,pos,i,ro){const S=!ro&&UI.sel,sl=S&&S[0]===pos&&S[1]===i,tg=S&&
 /* окна матча: лёд ужимается ровно настолько, чтобы кнопки остались на экране */
 const vh22=()=>Math.round(window.visualViewport&&Math.abs((visualViewport.scale||1)-1)<.02?visualViewport.height:innerHeight);
 function fit22(el,re){const d=el.firstElementChild,cv=d&&d.querySelector("canvas");if(!d)return;const H=vh22(),A=H-12;el.style.setProperty("bottom","auto","important");el.style.setProperty("height",H+"px","important");
- if(re){el.classList.remove("t22","tt22");if(cv)cv.style.removeProperty("width")}
+ if(re){el.classList.remove("t22","tt22");if(cv){if(cv.dataset.w22==null)cv.dataset.w22=cv.style.width||"";cv.style.removeProperty("width");if(cv.dataset.w22)cv.style.width=cv.dataset.w22}}
  const full=()=>d.scrollHeight+d.offsetHeight-d.clientHeight;if(full()<=A)return;
  const go=mn=>{if(!cv||!cv.offsetHeight)return;const h=cv.offsetHeight,w=cv.offsetWidth,n=Math.max(mn,h-(full()-A)-1);if(n>=h)return;cv.style.setProperty("width",Math.floor(w*n/h)+"px","important");cv.style.setProperty("margin-left","auto","important");cv.style.setProperty("margin-right","auto","important")};
  go(300);if(full()>A){el.classList.add("t22")}if(full()>A)go(230);if(full()>A){el.classList.add("tt22");go(180)}}
@@ -8990,7 +8990,7 @@ html.light .tk22 .v22{background:#fff}
 .us11 .up .tk22,.up .tk22{--s:42px;margin:2px auto 3px}.up .tk22 .v22{right:-8px}
 .sus13 .tk22,.suc13 .tk22{--s:46px}.sus13.on .r22{box-shadow:0 0 0 3px #7bd000,0 0 14px rgba(123,208,0,.8)}.sus13 .tk22,.sus13 .tk22 span{padding:0;margin:0;max-width:none;box-shadow:none}.sus13 .tk22{background:none!important}.sus13 .tk22 .v22,.suc13 .tk22 .v22{display:block}
 #mom,#momdec,#momi{overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}#momdec{padding-top:6px!important;padding-bottom:6px!important}#mom>div,#momdec>div{margin-top:auto;margin-bottom:auto;flex-shrink:0;max-height:none!important;box-sizing:border-box}
-#mom .moms{min-height:0}#momdec button{min-height:44px}#momdec #momdok{background:linear-gradient(180deg,#c6ff33,#9fdc00);border-color:transparent;color:#122000;font-weight:800}#momdec #momdok:disabled{opacity:.5}
+#mom canvas,#momdec canvas{max-width:100%}#momdec canvas.momst{max-width:min(100%,44vh)!important}#mom .moms{min-height:0}#momdec button{min-height:44px}#momdec #momdok{background:linear-gradient(180deg,#c6ff33,#9fdc00);border-color:transparent;color:#122000;font-weight:800}#momdec #momdok:disabled{opacity:.5}
 .t22 #momdx{font-size:12px!important;margin:2px 0 6px!important}.t22 #momstep{padding:7px 10px!important;font-size:13px!important;margin-bottom:6px!important}.tt22 #momdx{display:none}
 .suc13 button>em{left:5px!important;right:auto!important;top:5px!important}
 .tpbar{background:linear-gradient(rgba(5,8,11,0),#05080b 22%)!important;z-index:5}html.light .tpbar{background:linear-gradient(rgba(225,232,239,0),#e1e8ef 22%)!important}
