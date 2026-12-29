@@ -2044,7 +2044,7 @@ function trophyScreen(){const T=coachTrophies(),n=G.history.length,uOf=h=>h.user
  <div class="trt">Приз лучшему тренеру</div>${trShelf(coaches,empt(trPlaque("#3a4854","#27323c",56)),4)}
  <div class="trt">Награды ваших игроков · ${T.players.length}</div>${grp.length?`<div class="trpl">${grp.map(([l,a],i)=>`<button class="plq" onclick="trInfo('plq',${i})">${trMedal("#ffe27a","#c8921a",34,1)}<div class="grow"><b>${esc(l)}</b><small>${a.slice(-2).reverse().map(y=>esc(short(y.who))).join(", ")}</small></div><em>×${a.length}</em></button>`).join("")}</div>`:`<div class="tempty">${trMedal("","",30,0)}<span>Пока пусто: игроки вашего клуба ещё не получали наград</span></div>`}
  <div class="trt">Достижения · ${done} из ${A.length}</div><div class="trmd">${A.map(([t,d,v,m])=>`<button class="md ${v>=m?"ok":""}" onclick="showInfo('${t}','${d} · ${v>=m?"получено":v+" из "+m}')">${trMedal("#ffe27a","#c8921a",44,v>=m)}<b>${t}</b><s><i style="width:${v/m*100}%"></i></s></button>`).join("")}</div></div>`}
-const APP_VER="1.2.0",APP_BUILD="29.12.2026 · 12:40 МСК";
+const APP_VER="1.2.1",APP_BUILD="29.12.2026 · 13:05 МСК";
 function newGameAsk(){askConfirm("Начать новую игру?","Сохранение будет удалено.","Удалить",()=>{try{SV.del();localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);localStorage.removeItem(META)}catch(e){}G=null;UI.setup=false;UI.pick=null;render()},true)}
 function toMainMenu(){save();G=null;UI.setup=false;UI.pick=null;UI.trophy=false;UI.hof=false;render()}
 function screenMenu(){if(UI.trophy)return trophyScreen();if(UI.hof)return hofPage();const df=DIFFS[G.diff==null?2:G.diff][1],T=coachTrophies();
@@ -7303,7 +7303,7 @@ let hkNum=(c,num,x,y,px,main,trim)=>{const m=hkMain(main),L=lum(m)>150;c.font="9
 
 /* портреты */
 const hkFC={};let hkFS=null;
-{const _hf=hkFace;hkFace=function(p,club){if(!HKI.ok)return _hf(p,club);try{const id=String(p.id!=null?p.id:p.n||"x"),cl=club||p.club||((findP(p.id)||{}).t||{}).name||"",pal=PAL[cl]||["#44505c","#dddddd"],h=spHash("f"+id),age=+p.age||26;let v=h%10;if(p.pos==="G")v=10+h%3;else if(v===8&&age<31)v=h%7;else if(age<22&&[2,3,5].includes(v))v=[0,6,7][h%3];const k="hf"+v+"_"+spHash(pal[0]+pal[1]);
+{const _hf=hkFace;hkFace=function(p,club){if(!HKI.ok)return _hf(p,club);try{const id=String(p.id!=null?p.id:p.n||"x"),cl=club||p.club||((findP(p.id)||{}).t||{}).name||"",pal=PAL[cl]||["#44505c","#dddddd"],h=spHash("f"+id),age=+p.age||26;let v=h%10;if(p.pos==="G")v=10+h%3;else if(v===8&&age<31)v=h%7;else if(age<22&&[2,3,5].includes(v))v=[0,6,7][h%3];const k="hf"+v+"_"+spHash(pal[0]+pal[1]+(pal.xk?kdKey20(pal.d):""));
  if(!hkFC[k]){hkFC[k]=1;const s=HKS["f"+v],t=hkTint("f"+v,pal[0],pal[1]),W=168,c=document.createElement("canvas");c.width=c.height=W;const g=c.getContext("2d"),m=pal[0],L=lum(m),q=g.createLinearGradient(0,0,W,W);q.addColorStop(0,L<60?"#8494a3":L>170?"#5b6b7b":shadeHex(m,.62));q.addColorStop(1,L<60?"#4b5966":L>170?"#26313d":shadeHex(m,.26));g.fillStyle=q;g.fillRect(0,0,W,W);g.fillStyle="rgba(255,255,255,.07)";g.beginPath();g.moveTo(0,0);g.lineTo(W*.62,0);g.lineTo(W*.2,W);g.lineTo(0,W);g.fill();const z=(W-6)/s.h;g.drawImage(t,(W-s.w*z)/2,6,s.w*z,s.h*z);if(!hkFS){hkFS=document.createElement("style");document.head.appendChild(hkFS)}const u=c.toDataURL("image/webp",.86);hkFC[k]=u;hkFS.sheet.insertRule(`.${k}{background-image:url(${u})}`,hkFS.sheet.cssRules.length)}
  return`<i class="hkf hkfi ${k}"></i>`}catch(e){return _hf(p,club)}}}
 {const _hi=hkImg;hkImg=function(s){const m=/hf\d+_\w+/.exec(s||"");return m&&hkFC[m[0]]?scLoad(hkFC[m[0]]):_hi(s)}}
@@ -7622,7 +7622,7 @@ function xkFor(){const k=xkOwn();if(k&&k.m&&k.m.k===xkMk()&&XKT[k.m.v])return k.
 /* палитра клуба: вне матча домашняя, в матче выбранная на игру */
 function xkSync(v){try{if(XKO&&(XKO.r!==PAL||!G||XKO.n!==G.user||!xkOwn())){if(XKO.r[XKO.n]&&XKO.r[XKO.n].xk)XKO.r[XKO.n]=XKO.v;XKO=null}
  if(!G||!G.teams||!xkOwn())return;if(!XKO)XKO={n:G.user,r:PAL,v:PAL[G.user]||["#44505c","#dddddd"]};
- const k=xkSet()[v||"h"],c=PAL[G.user];if(!c||!c.xk||c[0]!==k.c1||c[1]!==k.c2){const q=[k.c1,k.c2];q.xk=1;PAL[G.user]=q}}catch(e){console.error(e)}}
+ const k=xkSet()[v||"h"],c=PAL[G.user];if(!c||!c.xk||kdKey20(c.d)!==kdKey20(k)){const q=[k.c1,k.c2];q.xk=1;q.d=k;PAL[G.user]=q}}catch(e){console.error(e)}}
 {const _r=render;render=function(){if(!LIVE&&!document.querySelector("#ov .mcc,#ov .prep,#xs.xdk"))xkSync();return _r.apply(this,arguments)}}
 {const _o=openMC;openMC=function(){xkSync(xkFor());return _o.apply(this,arguments)}}
 {const _s=startPlay;startPlay=function(){const k=xkOwn();UI.xkv=k&&k.m&&k.m.k===xkMk()&&XKT[k.m.v]?k.m.v:null;xkSync(xkFor());return _s.apply(this,arguments)}}
@@ -7663,7 +7663,7 @@ function openKit(v){UI.xkt={v:XKT[v]?v:"h",c:"c1",S:xkSet()};xkScr(true)}
 function xkScr(top){const u=UI.xkt,k=u.S[u.v],F=xkFans(u.S),own=xkOwn(),el=$("xs"),y=!top&&el&&el.firstChild?el.firstChild.scrollTop:0,used=own&&own.s===G.season,ch=!xkSame(u.S,xkSet()),org=xkOrg(G.user),near=c=>XKC.some(q=>xkD(q[0],c)<26),
  pal=[...org.filter((c,i)=>!near(c)&&(i===0||xkD(c,org[0])>26)).map(c=>[c,"Цвет клуба"]),...XKC],cur=k[u.c],hit=pal.reduce((b,q)=>xkD(q[0],cur)<xkD(b[0],cur)?q:b),pr=(()=>{try{return me().p}catch(e){return null}})(),fp=pr?[pr.F[0],pr.D[0],pr.G[0]].filter(Boolean):[];
  const sale=used?(own.n>0?`Продажи в этом сезоне уже посчитаны: мерч ${own.p<0?"−":"+"}${Math.abs(own.p)}%, осталось домашних матчей: ${own.n}`:"Продажи новой формы считаются раз в сезон, следующий раз в новом"):!ch?"Измените форму, и в магазине появится новинка":F.p?`Мерч ${F.p>0?"вырастет":"просядет"} на ${Math.abs(F.p)}% в первые 5 домашних матчей`:"На продажи мерча форма не повлияет";
- let faces="";const kp=PAL[G.user];try{const q=[k.c1,k.c2];q.xk=1;PAL[G.user]=q;faces=fp.map(p=>`<span class="xkf">${hkFace(p,G.user)}</span>`).join("")}catch(e){}finally{PAL[G.user]=kp}
+ let faces="";const kp=PAL[G.user];try{const q=[k.c1,k.c2];q.xk=1;q.d=k;PAL[G.user]=q;faces=fp.map(p=>`<span class="xkf">${hkFace(p,G.user)}</span>`).join("")}catch(e){}finally{PAL[G.user]=kp}
  const til=(f,n,M)=>`<button class="xkb" onclick="xkNext('${f}')" aria-label="${n}: ${M[k[f]]}. Сменить"><small>${n}</small><b>${M[k[f]]}</b><i>${nIc("swap",16)}</i></button>`;
  const d=xShow(`<div class="xkh"><div><b>Форма клуба</b><small>${esc(G.user)}, сезон ${seasonLabel(G)}</small></div><button class="xcl" onclick="xkX()" aria-label="Закрыть">✕</button></div>
  <div class="xkw"><div class="xks" role="tablist">${Object.keys(XKT).map(q=>`<button role="tab" aria-selected="${q===u.v}" class="${q===u.v?"on":""}" onclick="UI.xkt.v='${q}';xkScr()">${XKT[q]}</button>`).join("")}</div>
@@ -8092,8 +8092,8 @@ function strk12(g){if(!g.length)return"";const w=g[g.length-1].w;let n=0;for(let
 function tb12(h){const x=document.createElement("div");x.innerHTML=h;const tb=[...x.querySelectorAll(".tbl")].find(t=>t.querySelector(".pl"));if(!tb)return h;const md=UI.tb12||"s",Z={playoff:0,playin:1,out:2},rows=[],out=[];
  [...tb.children].forEach(e=>{if(e.classList.contains("zdiv")){const z=["playoff","playin","out"].find(q=>e.classList.contains(q));out.push(`<div class="tz12 z${Z[z]}">${esc(e.textContent.trim())}</div>`);return}if(!e.classList.contains("tr"))return;const n=((e.getAttribute("onclick")||"").match(/openT\('(.*)'\)/)||[])[1],t=G.teams[n];if(!t)return;const z=((e.querySelector(".pl").className.match(/z-(\w+)/)||[])[1])||"out",r={t,n,z:Z[z],p:+e.querySelector(".pl").textContent};rows.push(r);out.push(r)});if(!rows.length)return h;
  const sgn=v=>(v>0?"+":v<0?"−":"")+Math.abs(v),fm=(g,sc)=>`<span class="tf12 ${sc?"sc":""}">${g.slice(-5).map(q=>`<i class="${q.w?"W":q.ot?"O":"L"}">${sc?q.gf+":"+q.ga:""}</i>`).join("")}</span>`;
- const H={s:["И","±","О"],f:["И","В","ВО","ПО","П","±","О"],m:["5 последних","Серия"]}[md],line=r=>{const t=r.t,d=t.GF-t.GA,g=md==="f"?[]:clubGames(r.n);return `<button class="tr12 z${r.z} ${r.n===G.user?"me":""}" onclick="openT('${esc(r.n)}')"><i>${r.p}</i>${logo(r.n,md==="f"?22:28)}<span class="tn12"><b>${esc(r.n)}</b>${md==="s"?fm(g):md==="m"?`<small>${t.PTS} ${pl12(t.PTS,"очко","очка","очков")}</small>`:`<small>${t.GF}–${t.GA}</small>`}</span>${md==="m"?fm(g,1)+`<em class="${g.length&&g[g.length-1].w?"pos":"neg"}">${strk12(g)}</em>`:(md==="s"?[t.GP]:[t.GP,t.W,t.OTW,t.OTL,t.L]).map(v=>`<span>${v}</span>`).join("")+`<span class="${d>0?"pos":d<0?"neg":""}">${sgn(d)}</span><strong>${t.PTS}</strong>`}</button>`};
- const nw=document.createElement("div");nw.innerHTML=chips12([["s","Коротко"],["f","Полная"],["m","Форма"]],md,"setTb12","sg")+`<div class="tb12 m-${md}"><div class="th12"><span></span><span></span><span>Команда</span>${H.map(q=>`<span>${q}</span>`).join("")}</div>${out.map(r=>typeof r==="string"?r:line(r)).join("")}</div>`;tb.replaceWith(...nw.childNodes);return x.innerHTML}
+ const H={s:["Форма","И","±","О"],f:["И","В","ВО","ПО","П","±","О"],m:["5 последних","Серия"]}[md],line=r=>{const t=r.t,d=t.GF-t.GA,g=md==="f"?[]:clubGames(r.n);return `<button class="tr12 z${r.z} ${r.n===G.user?"me":""}" onclick="openT('${esc(r.n)}')"><i>${r.p}</i>${logo(r.n,md==="f"?22:28)}<span class="tn12"><b>${esc(r.n)}</b>${md==="s"?"":md==="m"?`<small>${t.PTS} ${pl12(t.PTS,"очко","очка","очков")}</small>`:`<small>${t.GF}–${t.GA}</small>`}</span>${md==="m"?fm(g,1)+`<em class="${g.length&&g[g.length-1].w?"pos":"neg"}">${strk12(g)}</em>`:(md==="s"?fm(g):"")+(md==="s"?[t.GP]:[t.GP,t.W,t.OTW,t.OTL,t.L]).map(v=>`<span>${v}</span>`).join("")+`<span class="${d>0?"pos":d<0?"neg":""}">${sgn(d)}</span><strong>${t.PTS}</strong>`}</button>`};
+ const nw=document.createElement("div");nw.innerHTML=chips12([["s","Коротко"],["f","Полная"],["m","Форма"]],md,"setTb12","sg")+`<div class="tb12 m-${md}${md==="s"?" k20":""}"><div class="th12"><span></span><span></span><span>Команда</span>${H.map(q=>`<span>${q}</span>`).join("")}</div>${out.map(r=>typeof r==="string"?r:line(r)).join("")}</div>`;tb.replaceWith(...nw.childNodes);return x.innerHTML}
 {const _l=screenLiga;screenLiga=function(){const h=_l.apply(this,arguments);try{if(typeof h==="string"&&UI.sub.liga==="table"&&!wcOn()&&h.indexOf('class="tbl"')>=0)return tb12(h)}catch(e){console.error(e)}return h}}
 
 document.head.insertAdjacentHTML("beforeend",`<style>
@@ -8825,6 +8825,56 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #xs .rlh b{display:block;font-size:18px}#xs .rlh small{font-size:13px;color:var(--mut)}#xs .rlo{display:flex;flex-direction:column;gap:8px}#xs .rlo>button{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px 11px 11px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);min-height:64px}#xs .rlo .on{border-color:var(--acc);background:var(--accsoft)}.rlo .ic,.rc19 .ic{flex:none;width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--r);color:#0b1116}#xs .rlo .rx19{flex:1;min-width:0}#xs .rlo .rx19 b{display:flex;align-items:center;gap:8px;font-size:15.5px;flex-wrap:wrap}#xs .rlo small{display:block;font-size:13px;color:var(--mut);line-height:1.3}#xs .rlo .ef{margin-top:2px}#xs .rlo strong{color:var(--tx)}#xs .rlo q{quotes:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;background:var(--acc);color:var(--on-acc)}#xs .rlo .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut)}#xs .rlo .on .ck{border:7px solid var(--acc)}
 #pd .rc19{display:flex;align-items:center;gap:12px}#pd .rc19>div{flex:1;min-width:0}#pd .rc19 b{display:block;font-size:16px}#pd .rc19 small{display:block;font-size:13px;color:var(--mut);line-height:1.3}#pd .rc19 button{flex:none;min-height:44px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--acc);font:inherit;font-weight:800;font-size:14px}
 @media(prefers-reduced-motion:reduce){#xs .rb span{transition:none}}
+</style>`);
+
+/* ===== v1.2.1: форма на льду точно как в настройках, лёгкая короткая таблица ===== */
+/* рисунок своей формы, если цвета принадлежат ей */
+function kdOf20(m,t){try{const p=G&&PAL[G.user];return p&&p.xk&&p.d&&p[0]===m&&p[1]===t?p.d:null}catch(e){return null}}
+const kdKey20=k=>k?[k.c1,k.c2,k.s,k.y,k.k].join():"";
+/* цвета зон: основной, второй, плечи, край полосы, середина полосы, ворот; те же правила, что у свитера в настройках */
+function kdCol20(k){const c=h=>{const v=hkRgb(h),l=v[0]*.3+v[1]*.59+v[2]*.11,a=l<70?.35*(1-l/70)*60:0;return v.map(x=>x+a)},A=c(k.c1),B=c(k.c2),C=c(xkC3(k)),S={w3:[C,B],one:[B,B],two:[C,A],no:[A,A]}[k.s]||[C,B];return[A,B,{c1:A,c2:B,c3:C}[k.y]||B,S[0],S[1],k.k==="tone"?B:C]}
+const YK20={g0:60,g1:60,g2:60,g3:60,g4:60,g5:60,g6:60,g7:60,g8:60,g9:60,g10:60,g12:60,g13:60,g11:60,s0:60,s1:60,d0:60,d1:62,t2:15},YB20={g2:[80,200],g12:[55,170],g13:[70,175],w0:[55,170],w1:[50,130],w2:[90,200],t0:[17,72],t1:[40,100]},rg20={};
+/* разметка фигурки: 0 форма, 1 второй цвет (щитки), 2 плечи, 3 край полосы, 4 середина, 5 ворот */
+function reg20(key,img,W,H,atlas){if(rg20[key])return rg20[key];const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,W,H);const d=g.getImageData(0,0,W,H).data,N=W*H,R=new Uint8Array(N),K=new Uint8Array(N),L=new Int32Array(N),hs=new Uint32Array(256);
+ for(let i=0,j=0;j<N;i+=4,j++){if(d[i+3]<60)continue;const r=d[i],q=d[i+1],b=d[i+2],v=q>b?q:b;if(v<26||(1-r/v-.15)/.3<.5)continue;const z=(q/(q+b+1)-.4)/.2;K[j]=z>.5?2:1;if(z<.2&&d[i+3]>200)hs[v]++}
+ let n=0,s=0,md=205;for(let v=0;v<256;v++)n+=hs[v];for(let v=0;v<256;v++){s+=hs[v];if(s>n*.6){md=v;break}}
+ const face=/^f\d/.test(key),gk=/^g\d/.test(key),bx=YB20[key],yl=YK20[key],st=[],band=new Uint8Array(N);let id=0;
+ for(let j=0;j<N;j++){if(K[j]!==2||L[j])continue;id++;const P=[j];L[j]=id;let x0=W,x1=0,y0=H,y1=0;for(let h=0;h<P.length;h++){const p=P[h],x=p%W,y=(p-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const u=x+a,v=y+b,o=v*W+u;if(u>=0&&v>=0&&u<W&&v<H&&K[o]===2&&!L[o]){L[o]=id;P.push(o)}}}
+  let t=3;if(face)t=2;else if(atlas){/* мелкие кадры: плечи толстые, полосы тонкие */let mx=0;for(const p of P){let r=1;while(r<6&&K[p-r]===2&&K[p+r]===2&&K[p-r*W]===2&&K[p+r*W]===2)r++;if(r>mx)mx=r}t=mx>=4?2:3}
+  else if(gk&&(y0>=144||x1<68&&P.length<120))t=1;else if(bx?x0>=bx[0]&&x1<=bx[1]&&y0<(key==="w1"?200:key==="w2"?170:key[0]==="w"?90:key[0]==="t"?80:100):yl!=null&&(key==="t2"?y0<15:y0<yl))t=2;
+  for(const p of P){R[p]=t;if(t===3)band[p]=1}}
+ /* полоса целиком: просвет между двумя линиями закрывается, край чуть шире */
+ const r=atlas?2:7,grow=(M,k,v)=>{let A=M;for(let s=0;s<k;s++){const B=A.slice();for(let j=W;j<N-W;j++)if(A[j]!==v&&(A[j-1]===v||A[j+1]===v||A[j-W]===v||A[j+W]===v))B[j]=v;A=B}return A};
+ let M=grow(grow(band,r,1),r,0);for(let j=0;j<N;j++)if(band[j])M[j]=1;
+ if(atlas){for(let j=0;j<N;j++)if(M[j]&&!band[j]&&K[j]===1)R[j]=4}else{
+  /* у защитника спереди на подоле полосы не было: ведём её вдоль нижнего края свитера */
+  const hm={d0:[64,152,150,200],d1:[50,146,150,196]}[key];if(hm)for(let x=hm[0];x<=hm[1];x++){let y=hm[3];while(y>hm[2]-30&&K[y*W+x]!==1)y--;if(y>hm[2]-12)for(let q=y-19;q<y-5;q++)if(K[q*W+x]===1)M[q*W+x]=1}
+  M=grow(M,2,1);const X=new Uint8Array(N);for(let j=0;j<N;j++){if(R[j]===2||R[j]===1)M[j]=0;X[j]=K[j]&&!M[j]?1:0}
+  const E=grow(X,gk?4:5,1);for(let j=0;j<N;j++)if(M[j]&&d[j*4+3]>40)R[j]=E[j]?3:4;
+  /* ворот на портрете: кромка плеч у шеи */
+  if(face)for(let x=30;x<W-30;x++){let y=100;while(y<H&&R[y*W+x]!==2)y++;const k=11+Math.max(0,8-Math.abs(x-W/2)*.5);for(let q=y;q<Math.min(H,y+k);q++)if(R[q*W+x]===2)R[q*W+x]=5}}
+ return rg20[key]={R,K,md:Math.max(120,Math.min(235,md))}}
+function paint20(d,q,W,H,C,atlas,dk){const{R,K,md}=q,N=W*H,dv=atlas?205:md;for(let j=0,i=0;j<N;j++,i+=4){if(!d[i+3])continue;const r=d[i],g=d[i+1],b=d[i+2],v=g>b?g:b,c=R[j];let f=v<14?0:(1-r/v-.15)/.3;f=f<=0?0:Math.min(1,f)*Math.min(1,(v-12)/25);const gap=c===4&&!atlas&&v<90&&r<70;if(gap)f=1;
+  if(f>0){let z=(g/(g+b+1)-.4)/.2;z=z<0?0:z>1?1:z;const o=C[c],e=c>1?gap?.86:Math.max(c===3||c===4?.74:.42,v/(z>.5?205:dv)):v/(z>.5?205:dv),l=e>1?1:e,h=e>1?(e-1)*.55:0;let x=o;
+   /* мягкий край зоны */
+   if(j>W&&j<N-W){const a=C[R[j-1]],s=C[R[j+1]],u=C[R[j-W]],w=C[R[j+W]];if(a!==o||s!==o||u!==o||w!==o){const y=(p,k)=>K[p]?C[R[p]][k]:o[k];x=[0,1,2].map(k=>(o[k]*2+y(j-1,k)+y(j+1,k)+y(j-W,k)+y(j+W,k))/6)}}
+   for(let k=0;k<3;k++){const t=x[k]*l+(255-x[k])*h;d[i+k]=d[i+k]*(1-f)+t*f}}if(dk)for(let k=0;k<3;k++)d[i+k]*=1-dk}}
+{const _t=hkTint;hkTint=function(n,main,trim){const k=HKI.ok&&HKS[n]&&/^[gsdtfw]\d/.test(n)?kdOf20(main,trim):null;if(!k)return _t.apply(this,arguments);const key=n+"#"+kdKey20(k);let c=hkTC.get(key);if(c)return c;try{const s=HKS[n];c=document.createElement("canvas");c.width=s.w;c.height=s.h;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(HKI[n],0,0,s.w,s.h);const im=g.getImageData(0,0,s.w,s.h);paint20(im.data,reg20(n,HKI[n],s.w,s.h),s.w,s.h,kdCol20(k));g.putImageData(im,0,0);if(hkTC.size>140)hkTC.delete(hkTC.keys().next().value);hkTC.set(key,c);return c}catch(e){console.error(e);return _t.apply(this,arguments)}}}
+{const _t=r3Tint;r3Tint=function(k,main,trim,dk){const q=k==="p"&&R3.ok?kdOf20(main,trim):null;if(!q)return _t.apply(this,arguments);const key="p#"+kdKey20(q)+(dk||0);let o=R3.tc.get(key);if(o)return o;try{const D=R3D.p,c=document.createElement("canvas");c.width=D.w;c.height=D.h;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(R3.im.p,0,0);const im=g.getImageData(0,0,D.w,D.h);paint20(im.data,reg20("r3p",R3.im.p,D.w,D.h,1),D.w,D.h,kdCol20(q),1,dk);g.putImageData(im,0,0);o=document.createElement("canvas");o.width=D.w;o.height=D.h;o.getContext("2d").drawImage(c,0,0);if(R3.tc.size>11)R3.tc.delete(R3.tc.keys().next().value);R3.tc.set(key,o);return o}catch(e){console.error(e);return _t.apply(this,arguments)}}}
+/* одни и те же цвета в матче, на карте момента и в сцене броска; переодевается только соперник */
+{const _l=xkLive;xkLive=function(a,b,n){if(xkOwn()&&(a===G.user||b===G.user))return _l.apply(this,arguments);const D=["#44505c","#dddddd"],A=PAL[a]||D,B=PAL[b]||D,W="#f2f5f8";if(n!==b)return[A[0],A[1]];return[[W,B[0]],[B[0],B[1]]].find(q=>xkD(q[0],A[0])>=130)||["#e8b800","#111111"]}}
+let MK20=null;
+{const _r=runMatch;runMatch=function(info){MK20=info&&info.mine?[info.mine.a,info.mine.b]:null;return _r.apply(this,arguments)}}
+{const _m=momKits;momKits=function(a,b){try{if(LIVE&&MK20&&a!==b&&MK20.includes(a)&&MK20.includes(b)){const f=n=>xkLive(MK20[0],MK20[1],n);return{us:f(a),op:f(b)}}if(b===G.user&&a!==b){const k=_m(b,a);return{us:k.op,op:k.us}}}catch(e){}return _m.apply(this,arguments)}}
+
+document.head.insertAdjacentHTML("beforeend",`<style>
+.tb12.m-s{--g:20px 24px minmax(0,1fr) 24px 32px 28px;border-radius:18px;padding:2px 6px 6px}.tb12.m-s.k20{--g:18px 24px minmax(0,1fr) 34px 19px 30px 26px}.m-s.k20 .th12,.m-s.k20 .tr12{gap:6px}.m-s.k20 .th12 span{letter-spacing:-.2px}
+.m-s .th12,.m-s .tr12{gap:8px;padding-left:6px;padding-right:8px}.m-s .th12{height:32px;font-size:11.5px}.m-s .th12 span:last-child,.m-s .tr12 strong{text-align:right}
+.m-s .tr12{min-height:44px;font-size:12.5px;border-top:0;border-radius:12px;color:var(--mut)}.m-s .tr12:before{display:none}.m-s .tr12+.tr12:after{content:"";position:absolute;left:54px;right:8px;top:0;height:1px;background:color-mix(in srgb,var(--line) 65%,transparent)}.m-s .tr12.me:after,.m-s .tr12.me+.tr12:after{display:none}
+.m-s .tr12>i{font-size:12.5px;font-weight:700;color:var(--zc)}.m-s .tr12.z2>i{color:var(--mut)}html.light .m-s .tr12.z0>i{color:#17703a}html.light .m-s .tr12.z1>i{color:#8a4b00}
+.m-s .tn12 b{font-size:13px;font-weight:600;letter-spacing:-.2px;line-height:1.2}.m-s .tr12 strong{font-size:14.5px;font-weight:800;color:var(--tx)}.m-s .tr12.me .tn12 b{font-weight:800}.m-s .tr12.me strong{color:var(--acc)}
+.m-s .tz12{display:flex;align-items:center;gap:8px;background:none;border:0;padding:9px 8px 3px 6px;font-size:11.5px;font-weight:600;color:var(--mut)!important}.m-s .tz12:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--zc);margin-left:7px}.m-s .tz12:after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--line) 65%,transparent)}.m-s .th12+.tz12{padding-top:2px}
+.k20 .tn12{padding-left:3px}.k20 .tf12{margin:0;gap:2px;justify-content:center}.k20 .tf12 i{width:5px;height:5px;flex:none;border-radius:50%}
 </style>`);
 
 </script></body></html>
